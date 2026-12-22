@@ -175,60 +175,58 @@ describe('German Unit 1 repair: saved review cards', () => {
       ]),
     );
 
+  const taughtIn = (target: string) =>
+    foundationLessons.find(
+      (lesson) =>
+        lesson.id.startsWith('de-a1-u1-') && lesson.phrases.some((item) => item.target === target),
+    );
+  const cardOf = (progress: FoundationProgress, target: string) => {
+    const lesson = taughtIn(target)!;
+    return progress[lesson.id]?.cards?.[lesson.phrases.findIndex((item) => item.target === target)];
+  };
+
+  it('gives a new learner cards only for what the lesson taught', () => {
+    for (const lesson of foundationLessons)
+      if (lesson.id.startsWith('de-a1-') && lesson.format === 'steps')
+        expect(lesson.phrases.map((phrase) => phrase.target)).toEqual(
+          lesson.steps.flatMap((step) =>
+            step.kind === 'teach' ? step.items.map((item) => item.target) : [],
+          ),
+        );
+  });
+
   it.each([false, true])('keeps each old phrase’s schedule with keyed progress = %s', (keyed) => {
     const progress = saved(keyed);
     const parsed = parseFoundationProgress(progress);
-    for (const [id, targets] of Object.entries(oldTargets)) {
-      const lesson = foundationLessons.find((item) => item.id === id)!;
-      expect(lesson.phrases.slice(0, targets.length).map((phrase) => phrase.target)).toEqual(
-        targets,
-      );
-      expect(parsed[id].cardKeys).toEqual(targets.map(phraseKey));
-      expect(parsed[id].cards).toEqual(progress[id].cards);
-      expect(parsed[id].attempts).toEqual([]);
-      expect(parsed[id].step).toBe(0);
-    }
-    expect(parsed['de-a1-u1-greetings']).toBeUndefined();
+    const gone: string[] = [];
+    for (const [id, targets] of Object.entries(oldTargets))
+      targets.forEach((target, index) => {
+        if (!taughtIn(target)) gone.push(target);
+        else expect(cardOf(parsed, target)).toEqual(progress[id].cards![index]);
+      });
+    // Only heard in passing now, or two cards instead of one.
+    expect(gone).toEqual([
+      'Gut, danke. Und dir?',
+      'Moin!',
+      'Servus!',
+      'Grüß Gott!',
+      'Hä?',
+      'Herr / Frau',
+    ]);
     const reviewed = dueCards(parsed, 'DE', today + 100).map(
       ({ lesson, phraseIndex }) => lesson.phrases[phraseIndex].target,
     );
-    expect(reviewed).toHaveLength(34);
-    expect(new Set(reviewed).size).toBe(34);
-    expect(reviewed).toEqual(expect.arrayContaining(Object.values(oldTargets).flat()));
-    for (const target of ['Gut, danke.', 'Und dir?', 'der Nachname', 'Herr', 'Frau'])
-      expect(reviewed).not.toContain(target);
+    expect([...reviewed].sort()).toEqual(
+      Object.values(oldTargets)
+        .flat()
+        .filter((target) => !gone.includes(target))
+        .sort(),
+    );
     const roundTrip = parseFoundationProgress(parsed);
     for (const id of Object.keys(parsed)) {
       expect(roundTrip[id].cards).toEqual(parsed[id].cards);
       expect(roundTrip[id].cardKeys).toEqual(parsed[id].cardKeys);
     }
-  });
-
-  it('keeps a new phrase’s own schedule independent of the old greeting schedules', () => {
-    const progress = saved(true);
-    const parsed = parseFoundationProgress({
-      ...progress,
-      'de-a1-u1-greetings': {
-        ...freshFoundationEntry(),
-        cards: [[0, today]],
-        cardKeys: [phraseKey('Auf Wiedersehen, Frau Wagner!')],
-      },
-    });
-    const lesson = foundationLessons.find((item) => item.id === 'de-a1-u1-greetings')!;
-    expect(parsed[lesson.id].cards).toEqual([[0, today]]);
-    expect(parsed[lesson.id].cardKeys).toEqual([phraseKey('Auf Wiedersehen, Frau Wagner!')]);
-    const seeded = seedCards(lesson, parsed[lesson.id], today, parsed);
-    expect(seeded.cards).toEqual([
-      [0, today],
-      [0, today + 1],
-    ]);
-    expect(seeded.cardKeys).toEqual(lesson.phrases.map((phrase) => phraseKey(phrase.target)));
-    for (const id of Object.keys(oldTargets)) expect(parsed[id].cards).toEqual(progress[id].cards);
-    const reviewed = dueCards(parsed, 'DE', today + 100).map(
-      ({ lesson, phraseIndex }) => lesson.phrases[phraseIndex].target,
-    );
-    expect(reviewed).toHaveLength(35);
-    expect(new Set(reviewed).size).toBe(35);
   });
 
   it.each(Object.keys(oldTargets))(
@@ -246,15 +244,14 @@ describe('German Unit 1 repair: saved review cards', () => {
     },
   );
 
-  it.each(Object.entries(oldTargets))(
-    'adds new cards only after the saved cards when %s is completed again',
-    (id, targets) => {
+  it.each(Object.keys(oldTargets))(
+    'adds cards only for new phrases when %s is completed again',
+    (id) => {
       const lesson = foundationLessons.find((item) => item.id === id)!;
       const progress = parseFoundationProgress(saved(false));
       const seeded = seedCards(lesson, progress[id], today, progress);
-      expect(seeded.cards.slice(0, targets.length)).toEqual(progress[id].cards);
-      expect(seeded.cards.slice(targets.length)).toEqual(
-        lesson.phrases.slice(targets.length).map(() => [0, today + 1]),
+      expect(seeded.cards).toEqual(
+        lesson.phrases.map((_, index) => progress[id].cards?.[index] ?? [0, today + 1]),
       );
       expect(seeded.cardKeys).toEqual(lesson.phrases.map((phrase) => phraseKey(phrase.target)));
     },

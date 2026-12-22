@@ -41,7 +41,7 @@ The database allocates requests atomically under a per-kind/day lock. Clients ca
 
 Days reset at midnight UTC. Upstream failures still consume an allocated request. An assessment may try the configured provider and one fallback, so request counts are not identical to provider-call counts.
 
-Assessment output is bounded to 2,000 generated tokens. xAI uses `grok-4.6` with documented low reasoning effort for this short, latency-sensitive task; the existing Tough Coach prompt is retained. A live synthetic transcript test succeeded through xAI after this setting change. The OpenAI fallback also passed a separate live test. Neither is evidence of rubric calibration or teaching effectiveness.
+Assessment output is bounded to 2,000 generated tokens. Since December 2026 OpenAI (`gpt-6-luna`) goes first and xAI is the fallback, for cost and because `gpt-4o-mini` shuts down on 14 January 2027. xAI uses `grok-4.6` with documented low reasoning effort for this short, latency-sensitive task; the existing Tough Coach prompt is retained. A live synthetic transcript test succeeded through xAI after this setting change. The OpenAI fallback also passed a separate live test. Neither is evidence of rubric calibration or teaching effectiveness.
 
 These defaults are conservative starting values, not a capacity forecast. Voice now reserves one active call per user and at most four globally under a database lock. The server stores the provider call ID privately and sets a five-minute expiry. The client stops locally at that deadline and requests authenticated, ownership-checked hangup when leaving. A durable worker also hangs up expired calls every minute, including calls whose client disappeared. Failed hangups retain their lease for retry. A stale worker heartbeat blocks new calls after three minutes. Scheduler/provider outages can delay termination; this is not a hard currency budget. CAPTCHA/anonymous-signup abuse controls, provider spending settings, retention policy and alerting still require owner review before public release.
 
@@ -82,3 +82,11 @@ The synthetic live and physical-device checks do not establish provider quality,
 ## Preview APK size
 
 The `preview` EAS profile sets `ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a`, so sideloaded tester APKs contain only 64-bit ARM code (about a third of the universal size). These APKs will not install on 32-bit-only phones or x86 emulators and Chromebooks. For such a tester, build a one-off universal APK by removing that variable. `production` builds keep all ABIs; Google Play delivers only the ABI each device needs.
+
+## Held versions
+
+Eight SDK 57 packages are held one patch behind, on purpose, in `expo.install.exclude` in `package.json`: `expo`, `expo-asset`, `expo-constants`, `expo-glass-effect`, `expo-notifications`, `expo-router`, `expo-splash-screen` and `expo-updates`. Expo released their patches on 5 November 2026, during the Film redesign. Most of them are native, so upgrading would change the native fingerprint. They are held so the native layer stays fixed while the redesign is built and checked; the upgrade goes into the store build that ships the redesign. The exclude keeps `expo-doctor`, and so `npm run validate`, passing while they are held.
+
+One of them matters for the release: `expo-updates` 57.0.27 fixes an Android startup crash, `Compiling JS failed: Buffer is smaller than the size stated in the file header`, caused by a truncated update asset (expo/expo#51715).
+
+Before the redesign ships, remove the exclude and upgrade all eight in the next store build, with the full checks.

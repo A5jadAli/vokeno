@@ -209,6 +209,16 @@ export function practiceStreak(log: PracticeLog, today: string): StreakSummary {
 /** `before` is a day before the learner's first practice: not missed, just not started. */
 export type WeekDayState = 'done' | 'rest' | 'missed' | 'today' | 'future' | 'before';
 
+/** Each day's state in words, for the screen reader. */
+export const weekDayStateNames: Record<WeekDayState, string> = {
+  done: 'practised',
+  rest: 'rest day',
+  missed: 'no practice',
+  today: 'today, not yet practised',
+  future: 'coming up',
+  before: 'before you started',
+};
+
 /** Monday to Sunday of the current week, for the small row of day dots. */
 export function weekView(log: PracticeLog, today: string) {
   const todayNumber = dayNumberOf(today);

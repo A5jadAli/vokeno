@@ -14,6 +14,9 @@ verify_jwt = true
 [functions.writing-feedback]
 verify_jwt = true
 
+[functions.speech-check]
+verify_jwt = true
+
 [functions.delete-account]
 verify_jwt = true
 

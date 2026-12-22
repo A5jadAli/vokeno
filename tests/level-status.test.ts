@@ -21,12 +21,12 @@ describe('honest level labels', () => {
     expect(levelNote('ES', 'A1')).toMatch(/DELE A1/);
   });
 
-  it('names a level whose units are all built, but says the exam checks are still to come', () => {
+  it('names a level whose units are all built, but says what it does not promise', () => {
     expect(levelLabel('DE', 'A1')).toBe('A1');
     expect(isStarterLevel('DE', 'A1')).toBe(true);
     expect(levelNote('DE', 'A1')).toMatch(/All A1 units are here/);
     expect(levelNote('DE', 'A1')).toMatch(
-      /not yet mean you are ready for the Goethe-Zertifikat A1/,
+      /native teacher has not reviewed them.*whether you are ready for the Goethe-Zertifikat A1/,
     );
   });
 

@@ -1,300 +1,204 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { LevelPill } from '@/components/course-view';
+import { Eyebrow, Group, GroupRow, LevelPill, WeekStrip } from '@/components/film';
+import { BottomSheet } from '@/components/bottom-sheet';
+import { lessonText, More } from '@/components/lesson-ui';
 import { ProgressFill } from '@/components/motion';
-import { StreakStrip } from '@/components/streak-strip';
-import { SyncStatusNotice } from '@/components/sync-status';
-import { TabHeader } from '@/components/tab-header';
+import { LanguagePicker } from '@/components/tab-header';
 import { AppScreen, useRevealInScroll } from '@/components/voka-ui';
-import { FontSize, LineHeight, Palette, Radius, space, VokaFonts } from '@/constants/theme';
+import {
+  FontSize,
+  Grade,
+  LineHeight,
+  OnStage,
+  Palette,
+  Radius,
+  space,
+  VokaFonts,
+} from '@/constants/theme';
+import { useAssessmentStore } from '@/features/assessment/store';
+import { useAuthSession } from '@/features/auth/use-auth-session';
 import { testDateFor, useCoachingStore } from '@/features/coaching/store';
-import { curriculumUnits } from '@/features/curriculum/catalog';
 import { useHabits } from '@/features/habits/use-habits';
 import {
   courseLevels,
   coursePosition,
-  groupsAround,
+  courseUnits,
   levelProgress,
 } from '@/features/journey/course';
-import {
-  languageDetails,
-  languageTracks,
-  trackColors,
-  type LanguageTrack,
-} from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
-import { listeningScenarios } from '@/features/listening/scenarios';
-import { daysUntilTest, formatTestDate } from '@/features/profile/test-date';
-import { useProgressStore } from '@/features/progress/store';
+import { showsUnfinished } from '@/features/launch/open';
+import { getProfileDisplayName, getProfileInitials } from '@/features/profile/name';
+import { formatTestDate } from '@/features/profile/test-date';
 import { reviewSummary } from '@/features/review/schedule';
+import { passOn } from '@/features/pass/access';
 
-/** Progress: what you have learned in this language, then this week, then the rest. */
-export default function ProgressScreen() {
+/** You (S6): what you can do now, this week, and everything about you and the app. */
+export default function YouScreen() {
   const router = useRouter();
-  const [streakInfo, setStreakInfo] = useState(false);
   const { focus } = useLocalSearchParams<{ focus?: string }>();
-  const streakSection = useRef<View>(null);
+  const weekSection = useRef<View>(null);
+  const [streakInfo, setStreakInfo] = useState(false);
+  const [signalsOpen, setSignalsOpen] = useState(false);
   const [track, setTrack] = useSelectedLanguage();
+  const { loading, session } = useAuthSession();
+  const signedIn = Boolean(session && !session.user.is_anonymous);
+  const name = getProfileDisplayName({
+    email: session?.user.email,
+    isPermanent: signedIn,
+    metadata: session?.user.user_metadata,
+  });
   const progress = useCoachingStore((state) => state.foundations);
-  const preferences = useCoachingStore((state) => state.preferences);
-  const practisedUnits = useCoachingStore((state) => state.completedUnitIds);
+  const startAt = useCoachingStore((state) => state.preferences[track].startAt);
   const signals = useCoachingStore((state) => state.signals).filter(
     (signal) => signal.track === track,
   );
-  const writingDays = useCoachingStore((state) => state.writingPracticeDates.length);
   const testDate = useCoachingStore((state) => testDateFor(state, track));
-  const heard = useProgressStore((state) => state.completedScenarioIds);
-  const habits = useHabits(track);
-  const colors = trackColors[track];
-  const language = languageDetails[track].name;
-  const position = coursePosition(progress, track, preferences[track].startAt);
+  const assessed = useAssessmentStore((state) => state.assessments[track]);
+  const { streak, week } = useHabits(track);
+  const position = coursePosition(progress, track, startAt);
   const levels = courseLevels(track, progress);
   const here =
     levels.find((section) => section.groups.some((group) => group.id === position.unit?.id)) ??
-    levels.find((section) => section.groups.length > 0);
+    levels.find((section) => section.groups.length > 0)!;
+  const { text, value } = levelProgress(here);
+  const canDo = courseUnits(track, progress)
+    .filter((unit) => unit.kind === 'unit' && unit.done === unit.lessons.length)
+    .slice(-3)
+    .map((unit) => unit.canDo);
   const words = reviewSummary(progress, track);
-  const dialogues = listeningScenarios.filter((scenario) => scenario.track === track);
-  const conversations = curriculumUnits.filter((unit) => unit.track === track);
-  const daysLeft = daysUntilTest(testDate);
-  const stats = [
-    {
-      value: words.learning,
-      label: 'phrases learned',
-      detail: words.strong ? `${words.strong} well remembered` : 'in your review queue',
-    },
-    {
-      value: heard.filter((id) => dialogues.some((item) => item.id === id)).length,
-      label: 'dialogues heard',
-      detail: `of ${dialogues.length}`,
-    },
-    {
-      value: conversations.filter((unit) => practisedUnits.includes(unit.id)).length,
-      // Short enough to stay whole at large text sizes ("conversations" broke mid-word).
-      label: 'calls',
-      detail: `of ${conversations.length}`,
-    },
-  ].filter((stat) => stat.value > 0);
+  const go = (href: string) => router.push(href as Href);
 
   return (
-    <AppScreen activeNav="progress">
-      <RevealOnOpen target={streakSection} when={focus === 'streak'} />
-      <TabHeader title="Progress" track={track} onTrack={setTrack} />
-      <SyncStatusNotice />
-
-      <Animated.View entering={FadeInDown.duration(220)} style={styles.card}>
-        <Text style={styles.eyebrow}>{language} course</Text>
-        <Text style={styles.big}>
-          {position.finishedLessons} of {position.totalLessons} lessons
-        </Text>
-        <ProgressFill
-          value={position.finishedLessons / Math.max(1, position.totalLessons)}
-          color={colors.deep}
-          track={Palette.soft}
-          height={10}
-        />
-        <Text style={styles.meta}>
-          {here?.reached
-            ? `${here.level} reached`
-            : `Working towards ${here?.level ?? levels[0].level}`}
-          {position.next ? ` · now in ${position.unit?.label ?? position.next.lesson.level}` : ''}
-          {position.coveredLessons ? ` · ${position.coveredLessons} covered by a checkpoint` : ''}
-        </Text>
-        {/* The same levels and counts as Course, so the two tabs always agree. */}
-        <View style={styles.unitList}>
-          {levels.map((section) => {
-            const { text, value } = levelProgress(section);
-            const built = section.groups.length > 0;
-            return (
-              <View key={section.level} style={styles.levelBlock}>
-                {/* Pill and name together, then the bar with its count, as on Course. */}
-                <View style={styles.unitRow}>
-                  <View style={styles.levelHead}>
-                    <LevelPill label={section.label} built={built} track={track} />
-                    <Text style={[styles.levelName, !built && styles.later]}>{section.name}</Text>
-                  </View>
-                  {/* A bar only for the level you are in; the others say where they stand. */}
-                  {built && section === here ? (
-                    <View style={styles.levelBar}>
-                      <View style={styles.unitBar}>
-                        <ProgressFill
-                          value={value}
-                          color={colors.deep}
-                          track={Palette.soft}
-                          height={6}
-                        />
-                      </View>
-                      <Text style={styles.unitCount}>{text}</Text>
-                    </View>
-                  ) : (
-                    <Text style={[styles.unitCount, styles.laterNote]}>
-                      {built ? text : 'Coming later'}
-                    </Text>
-                  )}
-                </View>
-                {/* The units around you, as on Course; the whole list is one tap away there. */}
-                {section === here
-                  ? groupsAround(section.groups, position.unit?.id).map((unit) => (
-                      <View key={unit.id} style={[styles.unitRow, styles.unitInLevel]}>
-                        {/* Name and count on one line, the bar below, so names keep the full width. */}
-                        <View style={styles.unitTop}>
-                          <Text style={styles.unitName} numberOfLines={2}>
-                            {unit.label}
-                          </Text>
-                          <Text style={styles.unitCount}>
-                            {unit.done}/{unit.lessons.length}
-                          </Text>
-                        </View>
-                        <View style={styles.unitBar}>
-                          <ProgressFill
-                            value={unit.done / unit.lessons.length}
-                            color={colors.deep}
-                            track={Palette.soft}
-                            height={6}
-                          />
-                        </View>
-                      </View>
-                    ))
-                  : null}
-              </View>
-            );
-          })}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push(`/sprint?track=${track}` as Href)}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        >
-          <Text style={styles.linkText}>Open the course</Text>
-          <MaterialCommunityIcons color={Palette.ink} name="chevron-right" size={20} />
-        </Pressable>
-      </Animated.View>
-
-      {/* Only what there is to count: a row of zeros discourages more than it informs. */}
-      {stats.length ? (
-        <View style={styles.stats}>
-          {stats.map((stat) => (
-            <Stat key={stat.label} {...stat} />
-          ))}
-        </View>
-      ) : null}
-
-      {/* Opened from the streak chip, Progress lands here rather than at its top. */}
-      <View ref={streakSection}>
-        <Text accessibilityRole="header" style={styles.sectionTitle}>
-          This week
-        </Text>
-      </View>
-      <StreakStrip streak={habits.streak} week={habits.week} />
-      {/* How the streak works, on request rather than under every visit. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: streakInfo }}
-        aria-expanded={streakInfo}
-        onPress={() => setStreakInfo(!streakInfo)}
-        style={({ pressed }) => [styles.infoRow, pressed && styles.pressed]}
-      >
-        <MaterialCommunityIcons color={Palette.secondary} name="information-outline" size={18} />
-        <Text style={styles.infoLink}>How the streak works</Text>
-      </Pressable>
-      {streakInfo ? (
-        <Text style={styles.note}>
-          It counts days you practise any language. One missed day a week is covered as a rest day,
-          and nothing you have learned is lost when a run ends. Writing days so far: {writingDays}.
-        </Text>
-      ) : null}
-
-      {testDate ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Change goal date"
-          onPress={() => router.push('/test-date' as Href)}
-          style={({ pressed }) => [styles.card, styles.row, pressed && styles.pressed]}
-        >
-          <MaterialCommunityIcons color={Palette.ink} name="calendar-clock" size={24} />
-          <View style={styles.rowCopy}>
-            <Text style={styles.eyebrow}>Goal date · {formatTestDate(testDate)}</Text>
-            <Text style={styles.rowTitle}>
-              {daysLeft !== null && daysLeft < 0
-                ? 'This date has passed · tap to update'
-                : daysLeft === 0
-                  ? 'Your test is today'
-                  : `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to go`}
+    <AppScreen activeNav="you">
+      <RevealOnOpen target={weekSection} when={focus === 'streak'} />
+      <View style={styles.page}>
+        <View style={styles.header}>
+          <View importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+            <Text maxFontSizeMultiplier={1.2} style={styles.initials}>
+              {loading ? '' : getProfileInitials(name)}
             </Text>
           </View>
-          <MaterialCommunityIcons color={Palette.muted} name="chevron-right" size={20} />
-        </Pressable>
-      ) : null}
-
-      {signals.length ? (
-        <View style={styles.card}>
-          <Text style={styles.eyebrow}>What Vokeno noticed when you spoke</Text>
-          {signals.slice(0, 3).map((signal) => (
-            <View key={signal.label} style={styles.signal}>
-              <Text style={styles.rowTitle}>
-                {signal.label} · {signal.count}×
-              </Text>
-              <Text style={styles.meta}>{signal.reason}</Text>
-            </View>
-          ))}
+          <View style={styles.grow}>
+            <Text accessibilityRole="header" numberOfLines={2} style={lessonText.prompt}>
+              {loading ? ' ' : signedIn ? name : 'You'}
+            </Text>
+          </View>
+          <LanguagePicker onChange={setTrack} track={track} />
         </View>
-      ) : null}
 
-      <Text accessibilityRole="header" style={styles.sectionTitle}>
-        Your other languages
-      </Text>
-      <View style={styles.others}>
-        {languageTracks
-          .filter((item) => item !== track)
-          .map((item) => (
-            <OtherLanguage key={item} track={item} onOpen={() => setTrack(item)} />
-          ))}
+        <View style={styles.card}>
+          <View style={styles.levelTop}>
+            <LevelPill label={here.level} track={track} />
+            <Text style={styles.level}>
+              {here.reached ? `${here.level} finished` : `Working towards ${here.level}`}
+            </Text>
+          </View>
+          <View style={styles.bar}>
+            <ProgressFill color={Grade[track].grade} value={value} />
+          </View>
+          <Text style={lessonText.small}>
+            {[text, words.learning ? `${words.learning} phrases learned` : '']
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          {canDo.length ? (
+            <View style={styles.canDo}>
+              <Eyebrow>You can now</Eyebrow>
+              {canDo.map((item) => (
+                <Text key={item} style={styles.canDoText}>
+                  {item}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        {/* Opened from the streak chip, this screen lands here rather than at its top. */}
+        <View ref={weekSection} style={styles.section}>
+          <Eyebrow>
+            {streak.current
+              ? `${streak.current} ${streak.current === 1 ? 'day' : 'days'} in a row`
+              : 'This week'}
+          </Eyebrow>
+          <WeekStrip days={week} />
+          {streakInfo ? (
+            <Text style={lessonText.small}>
+              Days you practise any language. One missed day a week counts as a rest day, and
+              nothing you have learned is lost when a run ends.
+              {streak.best > streak.current ? ` Your longest run is ${streak.best} days.` : ''}
+            </Text>
+          ) : null}
+          <More onPress={() => setStreakInfo(!streakInfo)} open={streakInfo} />
+        </View>
+
+        <Group>
+          {signedIn ? null : (
+            <GroupRow
+              icon="user-plus"
+              meta="Keep your progress on every phone"
+              onPress={() => go('/auth')}
+              title="Sign in"
+            />
+          )}
+          {signals.length ? (
+            <GroupRow
+              icon="chat-circle"
+              meta="From your calls"
+              onPress={() => setSignalsOpen(true)}
+              title="What Vokeno noticed"
+            />
+          ) : null}
+          <GroupRow
+            icon="calendar-blank"
+            meta={testDate ? formatTestDate(testDate) : 'Not set'}
+            onPress={() => go('/test-date')}
+            title="Goal date"
+          />
+          <GroupRow
+            icon="microphone"
+            onPress={() => go('/accent')}
+            title="Speaking style and goals"
+          />
+          {assessed || showsUnfinished ? (
+            <GroupRow
+              icon="gauge"
+              onPress={() =>
+                go(assessed ? `/assessment-result?track=${track}` : `/level-check?track=${track}`)
+              }
+              title={assessed ? 'Your spoken level check' : 'Spoken level check'}
+            />
+          ) : null}
+          <GroupRow icon="brain" onPress={() => go('/coach-memory')} title="Coach memory" />
+          {passOn ? (
+            <GroupRow icon="star" onPress={() => go('/pass')} title="German A1 Pass" />
+          ) : null}
+          <GroupRow icon="gear" onPress={() => go('/settings')} title="Settings" />
+        </Group>
       </View>
+
+      <BottomSheet closeLabel="Close" onClose={() => setSignalsOpen(false)} visible={signalsOpen}>
+        {() => (
+          <>
+            <Text accessibilityRole="header" style={lessonText.prompt}>
+              What Vokeno noticed
+            </Text>
+            {signals.slice(0, 3).map((signal) => (
+              <View key={signal.label} style={styles.signal}>
+                <Text style={lessonText.line}>{signal.label}</Text>
+                <Text style={lessonText.lead}>{signal.reason}</Text>
+              </View>
+            ))}
+          </>
+        )}
+      </BottomSheet>
     </AppScreen>
   );
 }
 
-function OtherLanguage({ track, onOpen }: { track: LanguageTrack; onOpen: () => void }) {
-  const progress = useCoachingStore((state) => state.foundations);
-  const startAt = useCoachingStore((state) => state.preferences[track].startAt);
-  const position = coursePosition(progress, track, startAt);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Show ${languageDetails[track].name} progress`}
-      onPress={onOpen}
-      style={({ pressed }) => [styles.other, pressed && styles.pressed]}
-    >
-      <View style={[styles.badge, { backgroundColor: trackColors[track].accent }]}>
-        <Text style={[styles.badgeText, { color: trackColors[track].onAccent }]}>{track}</Text>
-      </View>
-      <View style={styles.rowCopy}>
-        <Text style={styles.rowTitle}>{languageDetails[track].name}</Text>
-        <Text style={styles.meta}>
-          {position.started
-            ? `${position.finishedLessons} of ${position.totalLessons} lessons done`
-            : 'Not started'}
-        </Text>
-      </View>
-      <MaterialCommunityIcons color={Palette.muted} name="chevron-right" size={20} />
-    </Pressable>
-  );
-}
-
-function Stat({ value, label, detail }: { value: number; label: string; detail: string }) {
-  return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={styles.statDetail}>{detail}</Text>
-    </View>
-  );
-}
-
-/** Scrolls to a section once, on arrival (from the streak chip, to the streak). */
+/** Scrolls to a section once, on arrival (from the streak chip, to the week). */
 function RevealOnOpen({ target, when }: { target: RefObject<View | null>; when: boolean }) {
   const reveal = useRevealInScroll();
   useEffect(() => {
@@ -304,146 +208,45 @@ function RevealOnOpen({ target, when }: { target: RefObject<View | null>; when: 
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    gap: space(2),
-    marginHorizontal: space(4),
-    marginTop: space(2),
-    padding: space(4),
+  page: {
+    gap: space(5),
+    paddingBottom: space(6),
+    paddingHorizontal: space(4),
+    paddingTop: space(3),
   },
-  eyebrow: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-  },
-  big: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.title,
-    lineHeight: LineHeight.title,
-  },
-  meta: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
-  unitList: { gap: space(4), marginTop: space(1) },
-  levelBlock: { gap: space(2) },
-  levelHead: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
-  levelBar: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  levelName: {
-    color: Palette.ink,
-    flexShrink: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  later: { color: Palette.secondary },
-  // Lined up with the cards above and below it.
-  infoRow: {
+  header: { alignItems: 'center', flexDirection: 'row', gap: space(3) },
+  avatar: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: space(1.5),
-    marginHorizontal: space(4),
-    minHeight: 44,
+    backgroundColor: Palette.raised,
+    borderRadius: Radius.pill,
+    height: space(14),
+    justifyContent: 'center',
+    width: space(14),
   },
-  infoLink: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    textDecorationLine: 'underline',
-  },
-  laterNote: { textAlign: 'left' },
-  unitInLevel: { paddingLeft: space(3) },
-  unitRow: { gap: space(1.5) },
-  unitTop: { alignItems: 'flex-start', flexDirection: 'row', gap: space(2) },
-  unitName: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
-  unitBar: { flex: 1, flexDirection: 'row' },
-  unitCount: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.label,
-    minWidth: 28,
-    textAlign: 'right',
-  },
-  link: { alignItems: 'center', flexDirection: 'row', gap: space(1), minHeight: 44 },
-  linkText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.body },
-  // Three across where they fit; on small phones or large text they wrap rather than break words.
-  stats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: space(2),
-    marginHorizontal: space(4),
-    marginTop: space(3),
-  },
-  stat: {
-    backgroundColor: Palette.white,
+  initials: { color: OnStage.text, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
+  grow: { flex: 1 },
+  card: {
+    backgroundColor: Palette.surface,
     borderRadius: Radius.lg,
-    flexBasis: 112,
-    flexGrow: 1,
-    gap: space(0.5),
-    padding: space(3),
+    gap: space(2.5),
+    padding: space(4.5),
   },
-  statValue: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.title },
-  statLabel: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.caption },
-  statDetail: { color: Palette.secondary, fontFamily: VokaFonts.body, fontSize: FontSize.caption },
-  sectionTitle: {
-    color: Palette.ink,
+  levelTop: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
+  level: {
+    color: OnStage.text,
+    flex: 1,
     fontFamily: VokaFonts.bodyBold,
     fontSize: FontSize.heading,
-    marginBottom: space(3),
-    marginHorizontal: space(5),
-    marginTop: space(6),
+    lineHeight: LineHeight.heading,
   },
-  note: {
-    color: Palette.secondary,
+  bar: { flexDirection: 'row' },
+  canDo: { gap: space(1.5), marginTop: space(1) },
+  canDoText: {
+    color: OnStage.text,
     fontFamily: VokaFonts.body,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
-    marginHorizontal: space(6),
   },
-  row: { alignItems: 'center', flexDirection: 'row' },
-  rowCopy: { flex: 1, gap: space(0.5) },
-  rowTitle: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.body },
-  signal: {
-    borderTopColor: Palette.line,
-    borderTopWidth: 1,
-    gap: space(0.5),
-    paddingTop: space(2),
-  },
-  others: {
-    gap: space(2),
-    marginHorizontal: space(4),
-    marginTop: space(2),
-    marginBottom: space(4),
-  },
-  other: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(3),
-    minHeight: 64,
-    padding: space(3),
-  },
-  badge: {
-    alignItems: 'center',
-    borderRadius: Radius.md,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-  },
-  badgeText: { fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  pressed: { opacity: 0.7 },
+  section: { gap: space(2.5) },
+  signal: { gap: space(0.5) },
 });

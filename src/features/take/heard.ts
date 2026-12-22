@@ -172,7 +172,9 @@ function alignSaid(line: string[], said: string[], track: LanguageTrack) {
         j++;
         continue;
       }
-      const clipped = line.find((token) => `${token}e` === word && !token.endsWith('e'));
+      // Not when the line has the full word too: "ein Zimmer für eine Nacht".
+      const clipped =
+        !line.includes(word) && line.find((token) => `${token}e` === word && !token.endsWith('e'));
       if (clipped) {
         out.push(clipped);
         continue;

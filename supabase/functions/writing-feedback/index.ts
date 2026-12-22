@@ -56,7 +56,7 @@ function instructions(taskId: string, text: string) {
     'Write all feedback in clear, simple English so a learner can understand it. Quote the learner’s words exactly in "original".',
     'Criteria: Task = covers every part of the task with the right tone for the reader; Organisation = structure, paragraphing and linking; Vocabulary = range, precision and natural collocations; Grammar = range and accuracy.',
     'Rate each criterion qualitatively. Never give a band score, CEFR level, percentage or number.',
-    'Corrections: the most important real errors first (meaning, grammar, word order, register), at most five. If there are no errors, suggest a more natural phrasing instead.',
+    'Corrections: the most important real errors first (meaning, grammar, word order, register), at most five. If there are no errors, suggest a more natural phrasing instead. A correction keeps what the learner meant: if the text misses part of the task, say so under Task, never as a correction.',
     `improvedVersion: rewrite the text slightly above the learner’s level in natural, current ${language}, keeping their ideas, structure and length close to the original.`,
     'nextStep: one concrete thing to practise next.',
     'Be precise: check every rule you state about spelling, accents, capitals or grammar against each word you name. Never give a word as an example of a rule it does not follow (for example, do not list domingo among Spanish words with an accent).',
@@ -85,7 +85,7 @@ async function requestFeedback(
             ? (Deno.env.get('XAI_ASSESSMENT_MODEL') ?? 'grok-4.6')
             : (Deno.env.get('OPENAI_WRITING_MODEL') ??
               Deno.env.get('OPENAI_ASSESSMENT_MODEL') ??
-              'gpt-4o-mini'),
+              'gpt-6-luna'),
         ...(provider.name === 'xai'
           ? { prompt_cache_key: `writing-${userHash}`, reasoning: { effort: 'low' } }
           : { safety_identifier: userHash }),
@@ -146,10 +146,10 @@ export default {
 
     const xAiKey = Deno.env.get('XAI_API_KEY');
     const openAiKey = Deno.env.get('OPENAI_API_KEY');
-    const provider = xAiKey
-      ? { apiKey: xAiKey, name: 'xai' as const }
-      : openAiKey
-        ? { apiKey: openAiKey, name: 'openai' as const }
+    const provider = openAiKey
+      ? { apiKey: openAiKey, name: 'openai' as const }
+      : xAiKey
+        ? { apiKey: xAiKey, name: 'xai' as const }
         : undefined;
     if (!provider)
       return Response.json({ error: 'Writing feedback is not configured.' }, { status: 503 });
@@ -174,8 +174,8 @@ export default {
     const userHash = await hash(userId);
     const prompt = instructions(taskId, text);
     let feedback = await requestFeedback(provider, userHash, prompt);
-    if (!feedback && provider.name === 'xai' && openAiKey)
-      feedback = await requestFeedback({ apiKey: openAiKey, name: 'openai' }, userHash, prompt);
+    if (!feedback && provider.name === 'openai' && xAiKey)
+      feedback = await requestFeedback({ apiKey: xAiKey, name: 'xai' }, userHash, prompt);
     if (!feedback)
       return Response.json(
         { error: 'Feedback could not be created. Please try again.' },

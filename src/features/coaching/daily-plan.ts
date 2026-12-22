@@ -20,7 +20,9 @@ import {
 import { suggestedConversation, suggestedScenario } from '@/features/journey/practice';
 import type { LanguageTrack } from '@/features/language/config';
 import { listeningScenarios } from '@/features/listening/scenarios';
-import { reviewSummary, REVIEW_SESSION_SIZE } from '@/features/review/schedule';
+import { reviewMinutes, reviewSize, reviewSummary } from '@/features/review/schedule';
+import { storiesFor, storyById } from '@/features/story/catalog';
+import { readyStories } from '@/features/story/engine';
 import { getUnitCall, unitCalls } from '../../../supabase/functions/_shared/unit-calls';
 
 export type PlanStepKind = 'lesson' | 'review' | 'listening' | 'speaking';
@@ -82,6 +84,9 @@ function languageLog(log: PracticeLog, track: LanguageTrack): PracticeLog {
   );
 }
 
+/** Three German review sessions' worth of cards. */
+const CATCH_UP_DUE = 60;
+
 /** The plan for today: one to three small steps that grow as the habit forms. */
 export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
   const { track, progress, now } = input;
@@ -119,7 +124,7 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
           ? 'Pick up where you left off.'
           : lesson.outcome,
       href: `/foundation/${id}`,
-      action: finished ? 'Open lesson' : resuming ? 'Continue lesson' : 'Start lesson',
+      action: finished ? 'Play again' : resuming ? 'Continue scene' : 'Play scene',
       minutes: lessonMinutes(lesson),
       done: finished,
     };
@@ -129,7 +134,7 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
     const key: ActivityKey = `review:${track}`;
     const due = reviewSummary(progress, track, day).due;
     const finished = done(key) || due === 0;
-    const count = Math.min(due, REVIEW_SESSION_SIZE);
+    const count = reviewSize(track, due);
     return {
       kind: 'review',
       key,
@@ -141,7 +146,7 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
           : 'A quick refresh of words you know.',
       href: `/review?track=${track}`,
       action: finished ? 'Review again' : 'Start review',
-      minutes: 3,
+      minutes: reviewMinutes(count),
       done: finished,
     };
   };
@@ -168,6 +173,18 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
     const call = getUnitCall(id);
     const key: ActivityKey = `speaking:${id}`;
     const finished = done(key);
+    const story = storyById(id);
+    if (story)
+      return {
+        kind: 'speaking',
+        key,
+        title: `Story ${story.number}: ${story.title}`,
+        why: finished ? 'Done. Other endings are waiting.' : story.setting,
+        href: `/story/${id}`,
+        action: finished ? 'Play again' : 'Play episode',
+        minutes: 5,
+        done: finished,
+      };
     return {
       kind: 'speaking',
       key,
@@ -228,8 +245,13 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
   const speakingKey: ActivityKey = `speaking:${linkedCall?.id ?? speakingUnit?.id ?? track}`;
   // Listening and speaking take turns by day, so practice never feels the same twice.
   const eligibleSpeaking = track === 'EN' && level === 'A1' && !linkedCall ? null : speakingKey;
-  const practice =
-    day % 2 === 0 ? [listeningKey, eligibleSpeaking] : [eligibleSpeaking, listeningKey];
+  const stories = readyStories(storiesFor(track), progress, input.completedUnitIds);
+  const storyKey: ActivityKey | null = stories.length ? `speaking:${stories[0].id}` : null;
+  const practice = storyKey
+    ? [storyKey, listeningKey]
+    : day % 2 === 0
+      ? [listeningKey, eligibleSpeaking]
+      : [eligibleSpeaking, listeningKey];
   // A learner who has not finished a single lesson always starts with one.
   const firstSteps = position.finishedLessons === 0 && nextLessonKey;
   // A goal date can need more than one new lesson a day: the lessons after the next one join the
@@ -242,6 +264,16 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
           .slice(0, Math.max(0, Math.min(2, (input.lessonsToday ?? 1) - 1)))
       : [];
 
+  // With one or two steps a day, a new episode takes the lesson's place for that day, so speaking
+  // is never what gets left out; the lesson stays one tap away as the extra. Someone with several
+  // episodes waiting gets them every other day. In German, a day also goes without new words when
+  // more are due than three sessions can hold. A goal date keeps its lesson either way.
+  const paced = track === 'DE' && !input.lessonsToday && !firstSteps && !returning;
+  const storyDay =
+    paced && storyKey && stage !== 'momentum' && (stories.length === 1 || day % 2 === 0);
+  const catchUp = paced && reviewSummary(progress, track, day).due > CATCH_UP_DUE;
+  const newLessonKey = storyDay || catchUp ? null : nextLessonKey;
+
   // Due phrases always come first: a short review before new words is what turns a lesson into
   // long-term memory (spaced retrieval), and the first review, the day after, matters most. So
   // even a one-step day in the warm-up stage grows to review plus the next lesson.
@@ -252,8 +284,8 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
         : firstSteps
           ? [nextLessonKey]
           : stage === 'warm-up'
-            ? [reviewKey, nextLessonKey ?? practice[0], ...extraLessons]
-            : [reviewKey, nextLessonKey, ...extraLessons, practice[0], practice[1]];
+            ? [reviewKey, newLessonKey ?? practice[0], ...extraLessons]
+            : [reviewKey, newLessonKey, ...extraLessons, practice[0], practice[1]];
     const size =
       stageSteps[returning || firstSteps ? 'warm-up' : stage] +
       (reviewKey && stage === 'warm-up' && !returning && !firstSteps ? 1 : 0) +

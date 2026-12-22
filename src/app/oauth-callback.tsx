@@ -1,4 +1,3 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +5,7 @@ import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-nativ
 
 import { ActionBar, lessonText, PrimaryButton } from '@/components/lesson-ui';
 import { AppScreen } from '@/components/voka-ui';
-import { Palette, Radius, space } from '@/constants/theme';
+import { Palette, space } from '@/constants/theme';
 import { completeGoogleSignIn, startGoogleSignIn } from '@/features/auth/google';
 
 /** Where Google sign-in returns to. Finishes the session, then moves on to the profile. */
@@ -75,9 +74,6 @@ export default function OAuthCallbackScreen() {
       <View style={styles.body}>
         {failure ? (
           <>
-            <View style={styles.badge}>
-              <MaterialCommunityIcons name="alert-circle-outline" size={40} color={Palette.ink} />
-            </View>
             <Text accessibilityRole="header" style={[lessonText.title, styles.center]}>
               Google sign-in didn’t finish
             </Text>
@@ -87,7 +83,7 @@ export default function OAuthCallbackScreen() {
           </>
         ) : (
           <>
-            <ActivityIndicator color={Palette.ink} size="large" />
+            <ActivityIndicator color={Palette.paper} size="large" />
             <Text accessibilityLiveRegion="polite" style={[lessonText.lead, styles.center]}>
               {note}
             </Text>
@@ -107,13 +103,4 @@ const styles = StyleSheet.create({
     padding: space(7),
   },
   center: { textAlign: 'center' },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    height: 88,
-    justifyContent: 'center',
-    marginBottom: space(2),
-    width: 88,
-  },
 });

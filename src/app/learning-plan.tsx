@@ -1,15 +1,12 @@
 import { type Href, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import {
-  ActionBar,
-  ActionRow,
-  InfoCard,
-  lessonText,
-  PrimaryButton,
-  SectionLabel,
-} from '@/components/lesson-ui';
-import { AppScreen, HeaderBack } from '@/components/voka-ui';
+import { ScreenTrack } from '@/components/accent-context';
+import { AnswerChoice } from '@/components/answer-choice';
+import { Eyebrow } from '@/components/film';
+import { LanguageSwitch } from '@/components/language-switch';
+import { ActionBar, InfoCard, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { Page, PageSection } from '@/components/page';
 import { space } from '@/constants/theme';
 import { learningRecommendation } from '@/features/coaching/recommendation';
 import { useCoachingStore, type StartingAbility, type StudyGoal } from '@/features/coaching/store';
@@ -17,7 +14,6 @@ import { foundationLessons } from '@/features/foundations/catalog';
 import { lessonIdFromHref } from '@/features/journey/course';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { languageDetails } from '@/features/language/config';
-import { LanguageSwitch } from '@/components/language-switch';
 import {
   englishReferenceLabel,
   englishReferences,
@@ -69,110 +65,84 @@ export default function LearningPlanScreen() {
     router.replace(next.href as Href);
   };
   return (
-    <AppScreen
-      showNav={false}
-      footer={
-        <ActionBar>
-          <PrimaryButton
-            title={isLesson ? 'Start this lesson' : 'Start practice'}
-            accessibilityLabel={`Start: ${next.title}`}
-            icon="arrow-right"
-            onPress={start}
-          />
-        </ActionBar>
-      }
-    >
-      <View style={styles.header}>
-        <HeaderBack />
-      </View>
-      <View style={styles.body}>
-        <Text accessibilityRole="header" style={lessonText.title}>
-          How much {language} do you know?
-        </Text>
-        <Text style={lessonText.lead}>
-          This sets your first lesson. You can change it any time from Course.
-        </Text>
-
-        <LanguageSwitch groupLabel="Language" onChange={setTrack} role="radio" track={track} />
-
-        <View style={styles.group}>
+    <ScreenTrack track={track}>
+      <Page
+        footer={
+          <ActionBar>
+            <PrimaryButton
+              accessibilityLabel={`Start: ${next.title}`}
+              onPress={start}
+              title={isLesson ? 'Start the first scene' : 'Start practice'}
+            />
+            <TextButton
+              onPress={() => router.push(`/placement?track=${track}` as Href)}
+              title="Not sure? Take the 5-minute check"
+            />
+          </ActionBar>
+        }
+        title={`How much ${language} do you know?`}
+      >
+        <LanguageSwitch onChange={setTrack} track={track} />
+        <View accessibilityRole="radiogroup" style={styles.group}>
           {abilities.map(([value, label]) => (
-            <ActionRow
+            <AnswerChoice
               key={value}
-              title={label}
-              choice
-              selected={ability === value}
+              label={label}
               onPress={() => setChoices(track, value, goal)}
+              selected={ability === value}
             />
           ))}
         </View>
-        <ActionRow
-          icon="compass-outline"
-          title="Not sure? Take the 5-minute check"
-          onPress={() => router.push(`/placement?track=${track}` as Href)}
-        />
-
         {track === 'EN' && ability === 'new' ? (
-          <InfoCard icon="information-outline" title="This course needs basic English">
-            Lessons are explained in English. Three short warm-up units check your basics: meet
+          <InfoCard icon="info" title="This course needs basic English">
+            Lessons are explained in English. Three short warm-up scenes check your basics: meet
             someone, share a little about yourself and order a drink. The course itself starts at
             A2.
           </InfoCard>
         ) : null}
-
-        <InfoCard
-          icon="arrow-right-circle-outline"
-          title={`You will start with: ${next.title}`}
-          tone="tint"
-        >
-          {next.why}
-        </InfoCard>
-
-        <SectionLabel>What is it for? (optional)</SectionLabel>
-        <View style={styles.group}>
-          {goals.map(([value, label]) => (
-            <ActionRow
-              key={value}
-              title={label}
-              choice
-              selected={goal === value}
-              onPress={() => setChoices(track, ability, value)}
-            />
-          ))}
+        <View style={styles.start}>
+          <Eyebrow>You start with</Eyebrow>
+          <Text style={lessonText.prompt}>{next.title}</Text>
+          <Text style={lessonText.lead}>{next.why}</Text>
         </View>
+        {/* English has separate routes by purpose; the other courses are one route for all. */}
         {track === 'EN' ? (
-          <View style={styles.group}>
-            <SectionLabel>Your speaking model</SectionLabel>
-            {englishReferences.map((reference) => (
-              <ActionRow
-                key={reference}
-                title={englishReferenceLabel[reference]}
-                choice
-                selected={englishReference === reference}
-                onPress={() => setEnglishReference(reference)}
-              />
-            ))}
-            <Text style={lessonText.small}>
-              Both are valid. Scene speakers keep their own accents. Change your model any time in
-              Speaking profile.
-            </Text>
-          </View>
+          <>
+            <PageSection title="What is it for? (optional)">
+              <View accessibilityRole="radiogroup" style={styles.group}>
+                {goals.map(([value, label]) => (
+                  <AnswerChoice
+                    key={value}
+                    label={label}
+                    onPress={() => setChoices(track, ability, value)}
+                    selected={goal === value}
+                  />
+                ))}
+              </View>
+            </PageSection>
+            <PageSection title="Your speaking model">
+              <View accessibilityRole="radiogroup" style={styles.group}>
+                {englishReferences.map((reference) => (
+                  <AnswerChoice
+                    key={reference}
+                    label={englishReferenceLabel[reference]}
+                    onPress={() => setEnglishReference(reference)}
+                    selected={englishReference === reference}
+                  />
+                ))}
+              </View>
+              <Text style={lessonText.small}>
+                Both are valid. Scene speakers keep their own accents.
+              </Text>
+            </PageSection>
+          </>
         ) : null}
-        <Text style={lessonText.small}>
-          Practice supports learning; it is not a certified CEFR level or exam result.
-        </Text>
-      </View>
-    </AppScreen>
+      </Page>
+    </ScreenTrack>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: space(4), paddingTop: space(2) },
-  body: {
-    gap: space(4),
-    paddingBottom: space(8),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
-  },
-  group: { gap: space(2) },
+  group: { gap: space(3) },
+  start: { gap: space(1.5) },
 });

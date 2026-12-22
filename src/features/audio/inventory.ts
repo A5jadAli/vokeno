@@ -9,8 +9,10 @@ import {
 import type { LanguageTrack } from '@/features/language/config';
 import { listeningScenarios, type ListeningScenario } from '@/features/listening/scenarios';
 import { placementItems } from '@/features/placement/items';
+import { allStories, learnerVoice } from '@/features/story/catalog';
+import type { Story } from '@/features/story/types';
 
-import { levelCheckSentences, listeningWarmUpSample, vocabularyDeck } from './spoken-texts';
+import { levelCheckSentences, listeningWarmUpSample } from './spoken-texts';
 import type { EnglishReference } from '../../../supabase/functions/_shared/english-reference';
 
 export type SpokenLine = {
@@ -69,15 +71,28 @@ export function scenarioLines(scenario: ListeningScenario): SpokenLine[] {
   }));
 }
 
+/** Everyone's lines in an episode, and each reply as the learner would say it. */
+export function storyLines(story: Story): SpokenLine[] {
+  const { lines, add } = collector();
+  for (const turn of story.turns) {
+    turn.lines.forEach((line) => add(story.track, line.say, line.who));
+    for (const reply of turn.replies) {
+      add(story.track, reply.say, learnerVoice);
+      reply.then.forEach((line) => add(story.track, line.say, line.who));
+    }
+  }
+  return lines;
+}
+
 export function spokenLines(): SpokenLine[] {
   const { lines, add } = collector();
   for (const lesson of foundationLessons) lines.push(...lessonLines(lesson));
   for (const scenario of listeningScenarios) lines.push(...scenarioLines(scenario));
+  for (const story of allStories) lines.push(...storyLines(story));
   for (const track of ['EN', 'DE', 'ES'] as const) {
     placementItems[track].forEach((item) => add(track, item.audio));
     add(track, levelCheckSentences[track].sentence);
   }
-  vocabularyDeck.forEach((card) => add('DE', card.word));
   add('EN', listeningWarmUpSample);
   return lines.flatMap((line): SpokenLine[] =>
     line.track === 'EN' && !line.speaker ? [line, { ...line, reference: 'en-US' }] : [line],

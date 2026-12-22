@@ -1,6 +1,7 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 import { withSupabase } from '@supabase/server';
 import { claimAiBudget, readBoundedJson } from '../_shared/ai-budget.ts';
+import { rudeCoach } from '../_shared/coach-tone.ts';
 import {
   englishCoachBrief,
   englishGoalBrief,
@@ -11,6 +12,7 @@ import {
   type EnglishReference,
 } from '../_shared/english-reference.ts';
 import type { Database } from '../_shared/database.types.ts';
+import type { PassAccess } from '../_shared/pass.ts';
 import { hangUpCall, providerCallId } from '../_shared/voice-control.ts';
 import { syncSubscription } from '../_shared/subscription-service.ts';
 import { examinerBrief, getSpeakingCard, type SpeakingCard } from '../_shared/speaking-cards.ts';
@@ -260,11 +262,11 @@ async function reviewCall(apiKey: string, userId: string, call: UnitCall, turns:
       signal: AbortSignal.timeout(timeout),
     }).catch(() => null);
   const identifier = await safetyIdentifier(userId);
-  // The review model writes the corrections learners trust; the assessment model is the fallback.
-  let upstream = await request(Deno.env.get('OPENAI_REVIEW_MODEL') ?? 'gpt-6.1-sol', 40_000);
+  // The large model costs about 15 times as much for the same corrections, so it is the fallback.
+  let upstream = await request(Deno.env.get('OPENAI_REVIEW_MODEL') ?? 'gpt-6-luna', 25_000);
   if (!upstream?.ok) {
     if (upstream) console.error('Call review model failed', upstream.status, await upstream.text());
-    upstream = await request(Deno.env.get('OPENAI_ASSESSMENT_MODEL') ?? 'gpt-4o-mini', 25_000);
+    upstream = await request('gpt-6.1-sol', 40_000);
   }
   if (!upstream?.ok) {
     if (upstream) console.error('Call review failed', upstream.status);
@@ -300,7 +302,6 @@ function sessionInstructions(
   goal: Goal,
   unitId?: UnitId,
   diagnostic = false,
-  toughCoach = false,
   card?: SpeakingCard,
   englishReference: EnglishReference = 'en-GB',
   englishGoal?: EnglishGoal,
@@ -321,10 +322,7 @@ function sessionInstructions(
   const diagnosticBrief = diagnostic
     ? 'This is a brief adaptive diagnostic. Gather several samples before estimating a broad CEFR range. State clearly that it is not a certified result.'
     : '';
-  const toneBrief = toughCoach
-    ? `The learner explicitly opted into Tough Coach. Be direct, energetic and playfully witty. You may use one brief, light roast about the learner's current practice behaviour or the specific language stumble, followed immediately by an actionable retry. Never target identity, nationality, accent, appearance, intelligence, disability, trauma, or any protected trait; never humiliate, threaten, swear at them, or imply they cannot learn. If they sound upset or ask you to stop, return to warm coaching immediately.`
-    : 'Use encouraging, specific feedback without teasing the learner.';
-  return `You are Vokeno, a warm language conversation coach. Run ${settings.scenario}.
+  return `You are Vokeno, a language conversation coach. Run ${settings.scenario}.
 
 Speak naturally, with connected speech and current everyday expressions, but never imitate a named living person. Match the learner's demonstrated level. Keep each turn brief, usually one or two sentences, so the learner speaks most of the time. Ask natural follow-up questions instead of lecturing.
 
@@ -334,9 +332,9 @@ Adapt delivery to the demonstrated level: at A1–A2 speak slowly and clearly in
 
 Coach intelligibility and comprehensibility, not accent erasure. Consider both articulation and prosody: sound contrasts, word stress, sentence prominence, rhythm, chunking, and intonation. Give at most one high-impact delivery tip at a time, using qualitative language. Never invent a pronunciation percentage or claim phoneme-level certainty from ordinary conversation audio. Use ${settings.language === 'de' ? 'German by default, with brief English help only when needed; accept standard and intelligible regional variation' : settings.language === 'es' ? 'Spanish by default, with brief English help only when needed; accept intelligible Spanish regional variation' : englishCoachBrief(englishReference)}.
 
-${track === 'EN' && englishGoal ? englishGoalBrief[englishGoal] : goalBrief} ${unitBrief} ${diagnosticBrief} ${toneBrief}
+${track === 'EN' && englishGoal ? englishGoalBrief[englishGoal] : goalBrief} ${unitBrief} ${diagnosticBrief}
 
-Do not claim to be human. Do not ask for sensitive personal information. Start the role-play immediately.`;
+Say names and words whole, never split into syllables unless the learner asks. Do not claim to be human. Do not ask for sensitive personal information. Start the role-play immediately.`;
 }
 
 async function assessTranscript(
@@ -359,10 +357,9 @@ async function assessTranscript(
     .map((turn) => `${turn.role === 'user' ? 'LEARNER' : 'VOKENO'}: ${turn.text.trim()}`)
     .join('\n');
   const userHash = await safetyIdentifier(userId);
-  const feedbackStyle =
-    provider.name === 'xai' && toughCoach
-      ? 'The learner explicitly selected Tough Coach. Make the summary high-energy, blunt and playfully unhinged in a learning-first way: use at most one vivid metaphor or light roast about this specific practice attempt, then give a concrete next move. Never shame, swear at, humiliate, or insult the learner, their identity, intelligence, nationality, disability, or accent.'
-      : 'Keep the summary encouraging, clear, and specific without teasing the learner.';
+  const feedbackStyle = toughCoach
+    ? 'The learner explicitly selected Tough Coach. Make the summary high-energy, blunt and playfully unhinged in a learning-first way: use at most one vivid metaphor or light roast about this specific practice attempt, then give a concrete next move. Never shame, swear at, humiliate, or insult the learner, their identity, intelligence, nationality, disability, or accent.'
+    : 'Keep the summary encouraging, clear, and specific without teasing the learner.';
   const providerResult = await fetch(
     provider.name === 'xai'
       ? 'https://api.x.ai/v1/responses'
@@ -384,7 +381,7 @@ async function assessTranscript(
         model:
           provider.name === 'xai'
             ? (Deno.env.get('XAI_ASSESSMENT_MODEL') ?? 'grok-4.6')
-            : (Deno.env.get('OPENAI_ASSESSMENT_MODEL') ?? 'gpt-4o-mini'),
+            : (Deno.env.get('OPENAI_ASSESSMENT_MODEL') ?? 'gpt-6-luna'),
         ...(provider.name === 'xai'
           ? { prompt_cache_key: `assessment-${userHash}`, reasoning: { effort: 'low' } }
           : { safety_identifier: userHash }),
@@ -561,7 +558,16 @@ export default {
           p_user_id: userId,
           p_lease_id: lease.id,
         });
-      return Response.json({ closed: true });
+      // What the call left: its seconds, or the free call given back when it never got going.
+      const pass = await context.supabaseAdmin.rpc('voka_pass', {
+        p_action: 'read',
+        p_user_id: userId,
+      });
+      const { owned, secondsLeft, freeCallUsed } = (pass.data ?? {}) as Partial<PassAccess>;
+      return Response.json({
+        closed: true,
+        ...(typeof owned === 'boolean' ? { pass: { owned, secondsLeft, freeCallUsed } } : {}),
+      });
     }
     if (body.action === 'review') {
       // The after-call card for a lesson-linked call: corrections, one tip, things to remember.
@@ -589,10 +595,10 @@ export default {
       return reviewCall(openAiKey, userId, call, turns);
     }
     if (body.action === 'assess') {
-      const provider = xAiKey
-        ? { apiKey: xAiKey, name: 'xai' as const }
-        : openAiKey
-          ? { apiKey: openAiKey, name: 'openai' as const }
+      const provider = openAiKey
+        ? { apiKey: openAiKey, name: 'openai' as const }
+        : xAiKey
+          ? { apiKey: xAiKey, name: 'xai' as const }
           : undefined;
       if (!provider) {
         return Response.json(
@@ -625,10 +631,10 @@ export default {
           { status: budget.status, headers: { 'Retry-After': String(budget.retryAfter) } },
         );
       const response = await assessTranscript(provider, userId, track, turns, toughCoach);
-      if (provider.name === 'xai' && !response.ok && response.status >= 500 && openAiKey) {
-        console.warn('xAI assessment unavailable; retrying with OpenAI.');
+      if (provider.name === 'openai' && !response.ok && response.status >= 500 && xAiKey) {
+        console.warn('OpenAI assessment unavailable; retrying with xAI.');
         const fallback = await assessTranscript(
-          { apiKey: openAiKey, name: 'openai' },
+          { apiKey: xAiKey, name: 'xai' },
           userId,
           track,
           turns,
@@ -689,6 +695,30 @@ export default {
         p_user_id: userId,
         p_lease_id: lease.id!,
       });
+    // The Pass first: releasing the lease also hands back a free call that never started.
+    const paid = await context.supabaseAdmin.rpc('voka_pass_call', {
+      p_user_id: userId,
+      p_lease_id: lease.id,
+    });
+    const passCall = paid.data as { allowed?: boolean; pass?: boolean; reason?: string } | null;
+    if (paid.error || !passCall?.allowed) {
+      await release();
+      if (paid.error || !passCall?.reason)
+        return Response.json(
+          { error: 'Live practice is temporarily unavailable. Please try again shortly.' },
+          { status: 503 },
+        );
+      return Response.json(
+        {
+          error:
+            passCall.reason === 'no-minutes'
+              ? 'Your call minutes are used up. You can add more whenever you like.'
+              : 'You have used your free call. The German A1 Pass comes with call minutes.',
+          reason: passCall.reason,
+        },
+        { status: 402 },
+      );
+    }
     const budget = await claimAiBudget(context.supabaseAdmin, userId, 'voice');
     if (!budget.allowed) {
       await release();
@@ -697,9 +727,9 @@ export default {
         { status: budget.status, headers: { 'Retry-After': String(budget.retryAfter) } },
       );
     }
-    // One free lesson-linked call per unit; Plus members are not limited here.
+    // Until the Pass is switched on: one free lesson-linked call per unit.
     let releaseCall = async () => {};
-    if (call) {
+    if (call && !passCall.pass) {
       const claim = await context.supabaseAdmin.rpc('voka_unit_call', {
         p_action: 'claim',
         p_user_id: userId,
@@ -717,8 +747,7 @@ export default {
         await release();
         return Response.json(
           {
-            error:
-              'You have used the free call for this unit. With Vokeno Plus you can repeat unit calls.',
+            error: 'You have used the free call for this scene.',
             reason: 'free-call-used',
           },
           { status: 402 },
@@ -734,11 +763,17 @@ export default {
         };
     }
     const settings = trackSettings[track];
+    // Its own instructions, not added to the polite ones (coach-tone.ts says why).
+    const rude = toughCoach && track === 'DE' && !card && !diagnostic;
+    const unit = unitId ? unitSettings[unitId] : undefined;
+    const rudeAbout = unit
+      ? `An everyday ${unit.level} conversation in Germany. Give the learner a reason to say these, never a list to repeat: ${unit.phrases.join(' | ')}`
+      : 'You work at the counter of a busy bakery in Berlin. The learner greets you, says who they are, orders something, pays and leaves.';
     const session = {
       audio: {
         input: {
           noise_reduction: { type: 'near_field' },
-          transcription: { language: settings.language, model: 'gpt-live-transcribe' },
+          transcription: { language: settings.language, model: 'gpt-transcribe' },
           turn_detection: {
             create_response: true,
             eagerness: 'medium',
@@ -746,22 +781,24 @@ export default {
             type: 'semantic_vad',
           },
         },
-        output: { voice: 'marin' },
+        output: { voice: rude ? 'sage' : 'marin' },
       },
-      instructions:
-        sessionInstructions(
-          track,
-          goal,
-          unitId,
-          diagnostic,
-          toughCoach,
-          card,
-          englishReferenceOrDefault(body.englishReference),
-          isEnglishGoal(body.englishGoal) ? body.englishGoal : undefined,
-        ) +
-        (call
-          ? `\n\nFor this call, the following takes priority over the general guidance above.\n\n${unitCallBrief(call, sanitiseMemory(body.memory))}`
-          : ''),
+      instructions: rude
+        ? rudeCoach({ call, about: rudeAbout, memory: sanitiseMemory(body.memory) })
+        : sessionInstructions(
+            track,
+            goal,
+            unitId,
+            diagnostic,
+            card,
+            englishReferenceOrDefault(body.englishReference),
+            isEnglishGoal(body.englishGoal) ? body.englishGoal : undefined,
+          ) +
+          (call
+            ? `\n\nFor this call, the following takes priority over the general guidance above.\n\n${unitCallBrief(call, sanitiseMemory(body.memory))}`
+            : '') +
+          '\n\nBe warm. Use encouraging, specific feedback without teasing the learner.',
+      ...(rude ? { reasoning: { effort: 'low' } } : {}),
       model: 'gpt-realtime-2.1',
       output_modalities: ['audio'],
       type: 'realtime',

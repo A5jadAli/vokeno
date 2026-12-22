@@ -1,8 +1,8 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { ScreenTrack } from '@/components/accent-context';
 import {
   ActionBar,
   InfoCard,
@@ -10,18 +10,10 @@ import {
   lessonText,
   PrimaryButton,
   TextButton,
-  PrimaryAccent,
 } from '@/components/lesson-ui';
-import { AppScreen, Segmented } from '@/components/voka-ui';
-import {
-  Feedback,
-  FontSize,
-  LineHeight,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { Field, PaperPage, paperText, Segmented, Slug } from '@/components/film';
+import { AppScreen } from '@/components/voka-ui';
+import { FontSize, LineHeight, OnStage, Palette, Paper, space, VokaFonts } from '@/constants/theme';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { formatClock, useMockNotes } from '@/features/speaking-mock/store';
 import {
@@ -29,7 +21,6 @@ import {
   type SpeakingCard,
   type SpeakingCardPart,
 } from '../../supabase/functions/_shared/speaking-cards';
-import { trackColors } from '@/features/language/config';
 
 type Exam = { name: string; parts: SpeakingCardPart[]; unit?: string };
 
@@ -106,13 +97,13 @@ export default function SpeakingMockScreen() {
   const [track] = useSelectedLanguage();
   const params = useLocalSearchParams<{ level?: string }>();
   return (
-    <PrimaryAccent colors={trackColors[track]}>
+    <ScreenTrack track={track}>
       <SpeakingMock
         key={`${track}-${params.level}`}
         track={track}
         exam={examFor(track, params.level)}
       />
-    </PrimaryAccent>
+    </ScreenTrack>
   );
 }
 
@@ -164,7 +155,7 @@ function SpeakingMock({ track, exam }: { track: 'DE' | 'EN' | 'ES'; exam: Exam }
             <PrimaryButton
               title="Start preparation"
               accessibilityLabel={`Start ${formatClock(card.prepSeconds * 1000)} preparation`}
-              icon="timer-outline"
+              icon="timer"
               onPress={() => {
                 setNow(Date.now());
                 setDeadline(Date.now() + card.prepSeconds * 1000);
@@ -174,72 +165,70 @@ function SpeakingMock({ track, exam }: { track: 'DE' | 'EN' | 'ES'; exam: Exam }
         </ActionBar>
       }
     >
-      <LessonTopBar progress={preparing ? 0.5 : 0.1} />
+      <LessonTopBar />
       <View style={styles.body}>
-        <Text style={lessonText.meta}>{exam.name} · practice mock</Text>
         <Text accessibilityRole="header" style={lessonText.title}>
-          Speaking mock
+          {exam.name}
         </Text>
-        <Text style={lessonText.small}>Speaking practice only, not a full exam result.</Text>
         {parts.length > 1 && !preparing ? (
           <Segmented
-            value={part}
             onChange={(value) => {
               setPart(value);
+              setShowGloss(false);
               setCard(pick(speakingCards.filter((item) => item.part === value)));
             }}
-            options={parts.map((value) => ({ value, label: partInfo[value].tab }))}
+            options={parts.map((value) => ({ value, label: partInfo[value].kicker }))}
+            value={part}
           />
         ) : null}
 
-        <View style={styles.card}>
-          <Text style={[styles.cardKicker, { color: trackColors[track].deep }]}>
-            {partInfo[card.part].kicker}
-          </Text>
+        <PaperPage>
+          <Slug>{`${partInfo[card.part].kicker} · ${partInfo[card.part].tab}`}</Slug>
           <Text style={styles.cardTitle}>{card.title}</Text>
-          {card.part === 'ielts-2' ? <Text style={styles.cardSub}>You should say:</Text> : null}
+          {card.part === 'ielts-2' ? <Text style={paperText.meaning}>You should say:</Text> : null}
           {card.bullets.map((bullet) => (
-            <View key={bullet} style={styles.bulletRow}>
-              <View style={styles.dot} />
-              <Text style={styles.bullet}>{bullet}</Text>
-            </View>
+            <Text key={bullet} style={styles.bullet}>
+              · {bullet}
+            </Text>
           ))}
-          {card.gloss ? (
-            <Pressable accessibilityRole="button" onPress={() => setShowGloss(!showGloss)}>
-              <Text style={styles.gloss}>{showGloss ? card.gloss : 'Show in English'}</Text>
-            </Pressable>
-          ) : null}
-        </View>
+          {card.gloss && showGloss ? <Text style={paperText.meaning}>{card.gloss}</Text> : null}
+        </PaperPage>
+        {card.gloss ? (
+          <TextButton
+            expanded={showGloss}
+            onPress={() => setShowGloss(!showGloss)}
+            title={showGloss ? 'Hide English' : 'Show in English'}
+          />
+        ) : null}
 
         {preparing ? (
           <>
             <View
               accessibilityLabel={`Preparation time left ${formatClock(remaining)}`}
-              style={[styles.clock, remaining === 0 && styles.clockDone]}
+              accessible
+              style={styles.clock}
             >
-              <MaterialCommunityIcons name="timer-outline" size={28} color={Palette.ink} />
-              <Text style={styles.clockText}>{formatClock(remaining)}</Text>
+              <Text style={[styles.clockText, remaining === 0 && styles.clockDone]}>
+                {formatClock(remaining)}
+              </Text>
+              <Text style={lessonText.lead}>preparation</Text>
             </View>
-            <TextInput
-              accessibilityLabel="Preparation notes"
+            <Field
+              label="Preparation notes"
               multiline
-              value={notes}
               onChangeText={(text) => setNotes(card.id, text)}
               placeholder="Keywords only, one line per point"
-              placeholderTextColor={Palette.muted}
-              style={styles.notes}
-              textAlignVertical="top"
+              track={track}
+              value={notes}
             />
-            <Text style={lessonText.small}>
-              Your notes stay visible while you speak. Write keywords, not sentences.
-            </Text>
+            <Text style={lessonText.small}>Your notes stay visible while you speak.</Text>
           </>
         ) : (
           <>
-            <InfoCard icon="information-outline" title="How the mock works">
+            <InfoCard icon="info" title="How it works">
               {partInfo[card.part].how}
             </InfoCard>
-            <TextButton title="Try a different card" onPress={() => setCard(pick(deck, card.id))} />
+            <TextButton onPress={() => setCard(pick(deck, card.id))} title="Try a different card" />
           </>
         )}
       </View>
@@ -248,80 +237,25 @@ function SpeakingMock({ track, exam }: { track: 'DE' | 'EN' | 'ES'; exam: Exam }
 }
 
 const styles = StyleSheet.create({
-  body: {
-    gap: space(4),
-    paddingBottom: space(8),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
-  },
-  card: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.ink,
-    borderRadius: Radius.xl,
-    borderWidth: 2,
-    gap: space(2),
-    padding: space(5),
-  },
-  cardKicker: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.label,
-  },
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
   cardTitle: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.title,
-    lineHeight: LineHeight.title,
-  },
-  cardSub: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.body,
-  },
-  bulletRow: { alignItems: 'flex-start', flexDirection: 'row', gap: space(2) },
-  dot: {
-    backgroundColor: Palette.ink,
-    borderRadius: Radius.pill,
-    height: 8,
-    marginTop: space(2),
-    width: 8,
+    color: Paper.text,
+    fontFamily: VokaFonts.scriptBold,
+    fontSize: FontSize.heading,
+    lineHeight: LineHeight.heading,
   },
   bullet: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyMedium,
+    color: Paper.text,
+    fontFamily: VokaFonts.script,
     fontSize: FontSize.body,
     lineHeight: LineHeight.body,
   },
-  gloss: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    textDecorationLine: 'underline',
+  clock: { alignItems: 'baseline', flexDirection: 'row', gap: space(2), justifyContent: 'center' },
+  clockText: {
+    color: OnStage.text,
+    fontFamily: VokaFonts.scriptBold,
+    fontSize: FontSize.display,
+    lineHeight: LineHeight.display,
   },
-  clock: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    gap: space(2),
-    paddingHorizontal: space(6),
-    paddingVertical: space(3),
-  },
-  clockDone: { backgroundColor: Feedback.correctBg },
-  clockText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.display },
-  notes: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-    minHeight: 140,
-    padding: space(4),
-  },
+  clockDone: { color: Palette.wrong },
 });

@@ -1,211 +1,188 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { type Href, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { AppScreen, HeaderBack } from '@/components/voka-ui';
-import { LessonAudioButton } from '@/components/lesson-audio-button';
-import { FontSize, Palette, Radius, space, VokaFonts } from '@/constants/theme';
+import { ScreenTrack } from '@/components/accent-context';
+import { AnswerChoice } from '@/components/answer-choice';
+import { PaperPage } from '@/components/film';
+import { AudioIconButton } from '@/components/lesson-audio-button';
+import {
+  ActionBar,
+  FlowNotice,
+  LessonTopBar,
+  lessonText,
+  praise,
+  PrimaryButton,
+  StepName,
+} from '@/components/lesson-ui';
+import { SessionFooter } from '@/components/session-footer';
+import { AppScreen } from '@/components/voka-ui';
+import { FontSize, LineHeight, Paper, space, VokaFonts } from '@/constants/theme';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
-import { vocabularyDeck } from '@/features/audio/spoken-texts';
 import { useCoachingStore } from '@/features/coaching/store';
+import { answeredRight, useAnswerSound } from '@/features/feedback/answer';
+import { haptic } from '@/features/feedback/haptics';
+import { getTrackLessons } from '@/features/foundations/catalog';
+import { type Article, articles, nounRound, nounsIn } from '@/features/foundations/nouns';
+import { dayNumberOf, localDay } from '@/features/habits/practice-log';
+import { isFinished } from '@/features/journey/course';
 
+/** Ten nouns from the scenes played so far: which article belongs to each (S26). */
 export default function VocabularyScreen() {
   const router = useRouter();
   const speech = useLessonAudio('DE');
-  const { prefetch } = speech;
-  useEffect(() => prefetch(vocabularyDeck.map((card) => ({ text: card.word }))), [prefetch]);
-  const [flipped, setFlipped] = useState(false);
-  const [index, setIndex] = useState(0);
-  const words = vocabularyDeck;
-  const current = words[index];
-  const move = (direction: number) => {
-    speech.stop();
-    setIndex((value) => Math.max(0, Math.min(words.length - 1, value + direction)));
-    setFlipped(false);
+  const progress = useCoachingStore((state) => state.foundations);
+  // Fixed when the screen opens, so a word never changes while the learner is answering.
+  const [round] = useState(() => {
+    const lessons = getTrackLessons('DE');
+    const played = nounsIn(lessons.filter((lesson) => isFinished(progress[lesson.id])));
+    // Before the first scenes are played there is nothing to draw from: use what they teach.
+    const nouns = played.length >= 5 ? played : nounsIn(lessons).slice(0, 10);
+    return nounRound(nouns, dayNumberOf(localDay(Date.now())));
+  });
+  const [queue, setQueue] = useState(round);
+  const [position, setPosition] = useState(0);
+  const [picked, setPicked] = useState<Article | null>(null);
+  const [firstTry, setFirstTry] = useState(0);
+  useAnswerSound();
+  const noun = queue[position];
+  const right = noun && picked === noun.article;
+  const seen = useMemo(() => new Set(queue.slice(0, position)), [queue, position]);
+
+  const pick = (article: Article) => {
+    setPicked(article);
+    if (article === noun.article) {
+      answeredRight();
+      if (!seen.has(noun)) setFirstTry(firstTry + 1);
+    } else {
+      haptic.wrong();
+      // It comes back at the end of the round, until it is known.
+      setQueue([...queue, noun]);
+    }
+    useCoachingStore.getState().recordPractice('review', 'DE');
+    void speech.play(noun.taught);
   };
-  const isLast = index === words.length - 1;
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_event, gesture) => Math.abs(gesture.dx) > 20,
-        onPanResponderRelease: (_event, gesture) => {
-          if (gesture.dx > 55) move(-1);
-          if (gesture.dx < -55) move(1);
-        },
-      }),
-    // The gesture only needs the stable move behavior for this finite deck.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-  return (
-    <AppScreen showNav={false}>
-      <View style={styles.header}>
-        <HeaderBack variant="close" />
-        <View style={styles.progressDots}>
-          {words.map((word, dot) => (
-            <View
-              key={word.word}
-              style={[
-                styles.dot,
-                dot < index && styles.dotDone,
-                dot === index && styles.dotCurrent,
-              ]}
+
+  if (!noun)
+    return (
+      <ScreenTrack track="DE">
+        <AppScreen
+          footer={
+            <SessionFooter
+              secondary={{
+                title: 'Back to Practice',
+                onPress: () => router.replace('/practice' as Href),
+              }}
+              track="DE"
             />
-          ))}
-        </View>
-        <View style={styles.spacer} />
-      </View>
-      <View style={styles.content}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Flip vocabulary card"
-          onPress={() => setFlipped((value) => !value)}
-          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-          {...panResponder.panHandlers}
+          }
+          showNav={false}
         >
-          <View style={styles.cardTop}>
-            <Text style={styles.article}>{current.article}</Text>
+          <LessonTopBar progress={1} />
+          <View style={styles.end}>
+            <Text accessibilityRole="header" style={lessonText.title}>
+              Round finished
+            </Text>
+            <Text style={[lessonText.lead, styles.centered]}>
+              {firstTry} of {round.length} right first time. New nouns come from the scenes you
+              play.
+            </Text>
           </View>
-          <Text style={styles.word}>{flipped ? current.meaning : current.word}</Text>
-          <Text style={styles.pronunciation}>
-            {flipped ? current.example : current.pronunciation}
-          </Text>
-          <View style={styles.divider} />
-          <View style={styles.translationRow}>
-            <View style={styles.receipt}>
-              <MaterialCommunityIcons color={Palette.muted} name="receipt-text-outline" size={20} />
-            </View>
-            <View>
-              <Text style={styles.translation}>{current.meaning}</Text>
-              <Text style={styles.example}>{current.example}</Text>
-            </View>
+        </AppScreen>
+      </ScreenTrack>
+    );
+
+  return (
+    <ScreenTrack track="DE">
+      <AppScreen
+        footer={
+          picked ? (
+            <ActionBar
+              feedback={
+                right
+                  ? { tone: 'correct', title: praise(position) }
+                  : { tone: 'wrong', title: `It is ${noun.article} ${noun.word}` }
+              }
+            >
+              <PrimaryButton
+                onPress={() => {
+                  speech.stop();
+                  setPicked(null);
+                  setPosition(position + 1);
+                }}
+                title="Continue"
+              />
+            </ActionBar>
+          ) : undefined
+        }
+        scrollKey={position}
+        showNav={false}
+      >
+        <LessonTopBar
+          label={`${position + 1}/${queue.length}`}
+          progress={position / queue.length}
+        />
+        <View style={styles.body}>
+          <FlowNotice>{speech.error}</FlowNotice>
+          <StepName>der, die or das?</StepName>
+          <Animated.View entering={FadeIn.duration(180)} key={position}>
+            <PaperPage style={styles.card}>
+              <Text accessibilityRole="header" style={styles.word}>
+                {picked ? `${noun.article} ${noun.word}` : noun.word}
+              </Text>
+              <Text style={styles.meaning}>{noun.meaning}</Text>
+              {picked ? (
+                <AudioIconButton
+                  label={`Hear: ${noun.taught}`}
+                  onPaper
+                  speech={speech}
+                  text={noun.taught}
+                />
+              ) : null}
+            </PaperPage>
+          </Animated.View>
+          <View style={styles.options}>
+            {articles.map((article) => (
+              <AnswerChoice
+                disabled={Boolean(picked)}
+                key={article}
+                label={article}
+                onPress={() => pick(article)}
+                result={picked === article ? (right ? 'correct' : 'incorrect') : undefined}
+                selected={picked === article}
+              />
+            ))}
           </View>
-        </Pressable>
-        <View style={{ alignSelf: 'stretch', marginTop: space(3) }}>
-          <LessonAudioButton speech={speech} text={current.word} label={`Hear ${current.word}`} />
         </View>
-        <View style={styles.swipeHint}>
-          <MaterialCommunityIcons color={Palette.muted} name="chevron-left" size={18} />
-          <Text style={styles.hint}>Swipe between cards · tap card to flip</Text>
-          <MaterialCommunityIcons color={Palette.muted} name="chevron-right" size={18} />
-        </View>
-        <Pressable
-          accessibilityLabel={isLast ? 'Finish vocabulary deck' : 'Next vocabulary card'}
-          accessibilityRole="button"
-          onPress={() => {
-            useCoachingStore.getState().recordPractice('review', 'DE');
-            if (isLast) router.replace('/sprint?track=DE');
-            else move(1);
-          }}
-          style={({ pressed }) => [styles.nextButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.nextButtonText}>{isLast ? 'Finish deck' : 'Next card'}</Text>
-          <MaterialCommunityIcons color={Palette.cream} name="chevron-right" size={21} />
-        </Pressable>
-        <Text style={styles.hint}>Practise it with the live coach</Text>
-        <Pressable
-          accessibilityLabel="Open German pronunciation coach"
-          onPress={() => router.push('/conversation?track=DE')}
-          style={({ pressed }) => [styles.mic, pressed && styles.pressed]}
-        >
-          <MaterialCommunityIcons color={Palette.lime} name="microphone" size={34} />
-        </Pressable>
-      </View>
-    </AppScreen>
+      </AppScreen>
+    </ScreenTrack>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: space(4),
-  },
-  spacer: { width: 40 },
-  progressDots: { flexDirection: 'row', gap: space(1) },
-  dot: { backgroundColor: Palette.handle, borderRadius: Radius.pill, height: 8, width: 8 },
-  dotDone: { backgroundColor: Palette.yellowDeep },
-  dotCurrent: { backgroundColor: Palette.ink },
-  content: { alignItems: 'center', flex: 1, paddingHorizontal: space(6) },
+  body: { gap: space(4), paddingBottom: space(6), paddingHorizontal: space(4) },
   card: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    marginTop: space(1),
-    padding: space(7),
-    width: '100%',
-  },
-  cardTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  article: {
-    backgroundColor: Palette.yellowTint,
-    borderRadius: Radius.pill,
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    paddingHorizontal: space(3),
-    paddingVertical: space(2),
+    alignItems: 'center',
+    gap: space(2),
+    justifyContent: 'center',
+    minHeight: space(44),
   },
   word: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
+    color: Paper.text,
+    fontFamily: VokaFonts.displayExtraBold,
     fontSize: FontSize.display,
-    marginTop: space(5),
+    lineHeight: LineHeight.display,
+    textAlign: 'center',
   },
-  pronunciation: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.body,
-    marginTop: space(2),
+  meaning: {
+    color: Paper.textSecondary,
+    fontFamily: VokaFonts.bodyItalic,
+    fontSize: FontSize.heading,
+    lineHeight: LineHeight.heading,
+    textAlign: 'center',
   },
-  divider: { backgroundColor: Palette.line, height: 1, marginVertical: space(6) },
-  translationRow: { alignItems: 'center', flexDirection: 'row', gap: space(4) },
-  receipt: {
-    alignItems: 'center',
-    backgroundColor: Palette.soft,
-    borderRadius: Radius.md,
-    height: 46,
-    justifyContent: 'center',
-    width: 46,
-  },
-  translation: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.title },
-  example: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    marginTop: space(1),
-  },
-  hint: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    marginTop: space(6),
-  },
-  swipeHint: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  nextButton: {
-    alignItems: 'center',
-    backgroundColor: Palette.ink,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(1),
-    justifyContent: 'center',
-    marginTop: space(4),
-    minHeight: 50,
-    paddingHorizontal: space(6),
-  },
-  nextButtonText: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  mic: {
-    alignItems: 'center',
-    backgroundColor: Palette.ink,
-    borderColor: Palette.ink,
-    borderRadius: Radius.pill,
-    borderWidth: 12,
-    height: 104,
-    justifyContent: 'center',
-    marginTop: space(4),
-    width: 104,
-  },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  options: { gap: space(2.5) },
+  end: { alignItems: 'center', gap: space(3), padding: space(8), paddingTop: space(24) },
+  centered: { textAlign: 'center' },
 });

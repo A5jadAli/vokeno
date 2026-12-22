@@ -11,7 +11,7 @@ import {
   foundationReviewDue,
   freshFoundationEntry,
   MAX_DRAFT_LENGTH,
-  MAX_FOUNDATION_ATTEMPTS,
+  attemptLimit,
   mergeFoundationProgress,
   parseFoundationProgress,
 } from '@/features/foundations/progress';
@@ -159,7 +159,9 @@ describe('lesson progress', () => {
     });
     expect(Object.keys(parsed)).toEqual(['greetings']);
     expect(parsed.greetings.draft).toHaveLength(MAX_DRAFT_LENGTH);
-    expect(parsed.greetings.attempts).toHaveLength(MAX_FOUNDATION_ATTEMPTS);
+    expect(parsed.greetings.attempts).toHaveLength(
+      attemptLimit(classicLessons.find((lesson) => lesson.id === 'greetings')!),
+    );
     expect(parseFoundationProgress(null)).toEqual({});
   });
 

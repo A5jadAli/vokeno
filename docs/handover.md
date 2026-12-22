@@ -1,16 +1,16 @@
 # Handover
 
-20 November 2026. For whoever continues Vokeno: the owner, or a coding model in Claude Code or Codex. Read `AGENTS.md` first; this file says where things stand and what comes next. Update it when you finish something that changes either.
+22 December 2026. For whoever continues Vokeno: the owner, or a coding model in Claude Code or Codex. Read `AGENTS.md` first; this file says where things stand and what comes next. Update it when you finish something that changes either.
 
 ## Where the courses stand
 
 No level is claimed: every one is a starter set until it passes the gates in `docs/curriculum-standards-audit.md`.
 
-| Course     | Built                                                                                                                       | Next                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| German A1  | All 20 units, written before the content standard; Unit 1 repaired to it (now five sessions); older A2 and B1 short lessons | Repair Units 2–20, each with its unit call; then two Goethe mocks |
-| Spanish A1 | Units 1–7 and Checkpoint 1; Units 6 and 7 meet the standard (Unit 7 written by the harness); older starter and A2 lessons   | Units 8–25 and Checkpoints 2–6, each with its unit call           |
-| English    | Starts at A2, for people who know basic English. Three A1 units as a warm-up; 20 older A2–B2 short lessons                  | A2 units (London setting, `docs/english-curriculum-plan.md`)      |
+| Course     | Built                                                                                                                                                                                                                        | Next                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| German A1  | 27 units, 4 checkpoints, a practice exam in two papers and a 26-episode spoken story (`docs/german-a1-review.md`, 22 December, branch `german-a1-speak`); all units meet the content standard; older A2 and B1 short lessons | Panel or native review of Units 2–27 (written by hand); unit calls for Units 2–27 |
+| Spanish A1 | Units 1–7 and Checkpoint 1; Units 6 and 7 meet the standard (Unit 7 written by the harness); older starter and A2 lessons                                                                                                    | Units 8–25 and Checkpoints 2–6, each with its unit call                           |
+| English    | Starts at A2, for people who know basic English. Three A1 units as a warm-up; 20 older A2–B2 short lessons                                                                                                                   | A2 units (London setting, `docs/english-curriculum-plan.md`)                      |
 
 Unit calls (a three-minute call with the unit's character) exist for Spanish Units 1–6 and the English warm-up. A new call reaches learners only after the owner deploys `realtime-session`.
 
@@ -33,13 +33,11 @@ Two authors are proven: Claude Code (the default, on the owner's plan) and Codex
 
 ### 2. Design: the Film redesign
 
-The app is being restyled to Design Foundation 2.0, "Film" (`docs/design-system.md` on the `design-film` branch, and the frozen spec in `docs/design/foundation-2.0/` there). The work is 32 modules, M0 to M31, each on its own branch `design-film-mN` with its own worktree.
+The app is restyled to Design Foundation 2.0, "Film" (`docs/design-system.md`, and the frozen spec in `docs/design/foundation-2.0/`). On 22 December the owner asked for the whole of it at once, for German A1: `german-a1-speak` contains `design-film` up to M4 and then every remaining screen, with pictures. It replaces the module-by-module plan below, which is kept for its history. The owner has not approved the screens yet, and the five-learner test is still open.
 
-- **Status:** M0–M3 approved. M4 (sheets, result sheet, wrong-pick shake) is built at `172d025` and waits for review; its handoff is `artifacts/redesign/m4/HANDOFF.md` in `../voka-design-film-m4`. The owner's next message to the reviewer, with decisions on M4's three questions, is in `artifacts/redesign-next-messages-2026-11-20.md` (main folder, ignored by git).
-- **The loop:** one session builds a module and writes `HANDOFF.md`. A separate session reviews it independently: it re-runs every check on a clean checkout, checks motion on the phone, and writes `FEEDBACK.md`. A module is approved only when nothing is left open.
-- **Pending for the reviewer:** five spec changes in the owner's change request (`artifacts/redesign-change-request-2026-11-15.md` in the main folder, ignored by git), to apply as spec 2.0.10 once M4 is approved.
-- **When M4 is approved:** the builder merges main into `design-film`. A rehearsal on 21 November found two conflicts, both small. In `.prettierignore`, keep both blocks. In `docs/design-system.md`, keep the Film file and change its English range to "English A2 to C1, with its three A1 units as a warm-up". The merged code passed type-check, lint, formatting, all 715 unit tests and the full browser suite (118 passed).
-- **Keep in step with main:** the content harness merges new units into main all the time, so merge main into `design-film` at the start of every module, not once at the end. The harness and the builder both run the browser suite on port 4173: the harness waits for a free port, but the builder's run fails if the harness holds it, so run it again then.
+**Only German A1 is open** (`src/features/launch/open.ts`). Spanish, English and German from A2 say "Coming soon". Their content and saved progress are untouched. The owner chose this on 22 December, knowing the app has no users yet.
+
+- **Module worktrees removed (22 December):** the `../voka-design-film*` and `../voka-m4-*` folders are gone; `german-a1-speak` replaces that work. Their code is still on the `design-film*` branches, and their screenshots, handoffs and check tools are in `artifacts/redesign-archive.tgz` in the main folder (ignored by git).
 - **Content the Film screens need:** Today (M7) and Story (M8) show a logline, a place and art for each unit. When those modules land, add the logline and place to the content standard and the author's guide, so the harness writes them for every unit. Art stays a person's check (spec §9); a unit without approved art shows its title card (change request CR-4).
 - **The gate:** five learners use the test build after M18, before anything reaches the preview channel.
 
@@ -57,7 +55,7 @@ In this order:
    - Ship the redesign inside this build.
 2. **The Take** (`docs/the-take.md`), the proposed main selling point. Your recorded voice plays your part in the unit's scene, checked by what a listener understood, and your first take is kept beside your latest. The word matcher is built and tested (`src/features/take/heard.ts`). Part 1 (record and play, no server) comes next; part 2 needs a function deploy.
 3. **Learning engine:**
-   - a daily review that grows with what is due (it is capped at 8 today);
+   - a daily review that grows with what is due (German takes up to 20 cards; Spanish and English still 8);
    - grammar from rule steps in review;
    - digit answers that accept a unit word ("68 pesos");
    - spoken or model-marked answers for open orders.
@@ -67,7 +65,14 @@ In this order:
 
 - **Push:** main was pushed on 21 November. CI stays red until item 1 of the app work is done (the Expo patches and the audit).
 - **Release and deploy:** publish the content to the preview channel (an OTA is a release), and deploy `realtime-session` for new unit calls.
-- **Loudness copies:** from your own terminal in the main folder, run `npx tsx --tsconfig tsconfig.json scripts/normalize-lesson-audio.ts --redo 06bvi6b1gsax55 09pbjjy1gcjv48` and type `yes` when it asks. It replaces the copies of German Unit 1's two re-recorded clips ("Danke, gleichfalls!", "Auch gut. Ich muss los. Tschüss!") and makes copies for every new clip. After later units, run it again without `--redo`. Until then new clips play at their original level, and the two re-recorded ones still play the old take.
+- **Studyssey website:** its Vokeno section reads the latest GitHub release and switches to the dark app, 27 scenes and the real download size by itself once a release newer than 1.11.0 is out (`web/src/lib/vokeno-release.ts` there).
+- **German A1 in Film:** look at the screens, merge `german-a1-speak`, then publish. The code, pictures and fonts can go by OTA to 1.11.0; the dark splash and dark system keyboard and dialogs (`app.json`) arrive only with the next store build. The simpler screens of 22 December are listed in `docs/design-system.md`. `speech-check` has been live since 22 December and is on in the owner's test app only; to let the app listen to learners in the story, set `EXPO_PUBLIC_VOKA_SPEECH_CHECK=1` for the build. `gpt-transcribe` cost $0.0045 a minute on 22 December, and the privacy policy must say that recordings are sent for transcription and not stored. Each line is at most 12 seconds; the limits are 30 lines a day for a guest and 100 for an account.
+- **AI models, two dates:** OpenAI shuts down `gpt-4o-mini-tts` on **6 January 2027** and `gpt-4o-mini` on **14 January 2027** ([deprecations](https://developers.openai.com/api/docs/deprecations)).
+  - `realtime-session` and `writing-feedback` were deployed on 22 December and checked from the owner's phone. They use `gpt-6-luna` first for writing feedback, level estimates and call reviews, and nothing live depends on `gpt-4o-mini` in them any more. No old model setting is stored on the server.
+  - After 6 January `lesson-audio` cannot record new clips until it moves to another voice model. German A1 is fully recorded, so this stops only new or repaired units, including the content harness.
+- **The German A1 Pass:** built and switched off (`docs/pass.md` has the steps, in order: store products, RevenueCat, secrets, deploy, database rows, then a build with the switch on). Nobody has bought anything yet, not even a test purchase.
+- **The rude coach:** the default for German live calls since 22 December, at the owner's request (`supabase/functions/_shared/coach-tone.ts`, voice `sage`); learners can choose Kind on the call screen or in Settings. It has its own short instructions, because rude lines added to the polite ones came out as a polite machine being rude. It is live: `realtime-session` was deployed on 22 December and answered a call from the owner's phone. In 13 test calls with this version it corrected “Mir geht gut” or refused it as an answer every time; the polite mix let it pass in half. No real learner has met it yet.
+- **Loudness copies:** from your own terminal in the main folder, run `npx tsx --tsconfig tsconfig.json scripts/normalize-lesson-audio.ts --redo 06bvi6b1gsax55 09pbjjy1gcjv48` and type `yes` when it asks. It replaces the copies of German Unit 1's two re-recorded clips ("Danke, gleichfalls!", "Auch gut. Ich muss los. Tschüss!") and makes copies for every new clip, including the 1,524 of German A1. After later units, run it again without `--redo`. Until then new clips play at their original level, and the two re-recorded ones still play the old take.
 - **Unattended sign-in:** a normal Claude Code sign-in ends after some weeks. Run `claude setup-token`, sign in in the browser, paste the code it shows back into the terminal, and copy the token the terminal then prints (it starts with `sk-ant-oat01-`). Put that in `.claude/settings.local.json` as `CLAUDE_CODE_OAUTH_TOKEN`. The browser's code (with a `#` in it) is not the token: an invalid token overrides your working sign-in and stops the harness.
 - **Fallback author:** set on 20 November: `CONTENT_AGENT_FALLBACK=codex` in `.claude/settings.local.json`, so Codex takes a stage when the Claude plan is over its limit. Codex is paid per use (a few dollars a unit); delete the line to stop it.
 - **Native ear, optional:** units are no longer held for a native teacher; a native speaker reading one unit in five from `docs/content-review/` covers what the machines miss.

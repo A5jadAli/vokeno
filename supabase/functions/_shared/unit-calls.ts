@@ -430,6 +430,9 @@ export function unitCallBrief(call: UnitCall, memory: CoachMemory) {
     call.track === 'EN'
       ? 'Final turn rules for this English pilot: ask at most ONE question per turn, then STOP. Do not answer your own question or give the model answer before the learner tries. Offer a model only when the learner asks for help or has failed to convey the same detail twice. The deliberate wrong confirmation must be a single question, followed by silence for the learner to correct it. After their correction, acknowledge it; do not immediately add another task. Answer a question the learner asks before requesting anything else. Keep each turn short, usually under 15 words. Once the task is handled, say a simple goodbye using taught language. Do not add a new topic, a long explanation, a recap, or idioms to fill time.'
       : '',
+    call.track === 'DE'
+      ? 'Final turn rules for this German call: one or two short sentences per turn, usually under 15 words, with at most ONE question, then STOP and wait. Never answer your own question, never say the learner’s line for them, and never explain what will be practised. Offer a model answer only when the learner asks for help or has failed to say the same thing twice. When they ask what a word means or how to say it, answer that first, in a few words. When they ask you to slow down, say your last sentence again, slower and simpler. When they say goodbye, say goodbye in one sentence and stop.'
+      : '',
     call.id === 'en-a1-u2'
       ? 'Unit 2 sequence: ask a name, origin and current home only if not already given, one question per turn. Check the home once with the wrong city. Wait for the correction without providing it. Answer a question asked back, then close. Accept work or study information if volunteered; do not add another question about work, reasons or preferences.'
       : '',

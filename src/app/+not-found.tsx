@@ -1,31 +1,25 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { TitleCard } from '@/components/film';
 import { ActionBar, lessonText, PrimaryButton } from '@/components/lesson-ui';
 import { AppScreen } from '@/components/voka-ui';
-import { Palette, Radius, space } from '@/constants/theme';
+import { space } from '@/constants/theme';
 
 export default function NotFoundScreen() {
   const router = useRouter();
   return (
     <AppScreen
-      showNav={false}
       footer={
         <ActionBar>
-          <PrimaryButton title="Go to Home" onPress={() => router.replace('/' as Href)} />
+          <PrimaryButton onPress={() => router.replace('/' as Href)} title="Go to Today" />
         </ActionBar>
       }
+      showNav={false}
     >
       <View style={styles.body}>
-        <View style={styles.badge}>
-          <MaterialCommunityIcons
-            name="map-marker-question-outline"
-            size={40}
-            color={Palette.ink}
-          />
-        </View>
-        <Text accessibilityRole="header" style={[lessonText.title, styles.center]}>
+        <TitleCard center>Cut</TitleCard>
+        <Text accessibilityRole="header" style={[lessonText.prompt, styles.center]}>
           This page isn’t here
         </Text>
         <Text style={[lessonText.lead, styles.center]}>
@@ -45,13 +39,4 @@ const styles = StyleSheet.create({
     padding: space(7),
   },
   center: { textAlign: 'center' },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    height: 88,
-    justifyContent: 'center',
-    marginBottom: space(2),
-    width: 88,
-  },
 });

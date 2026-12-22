@@ -6,19 +6,17 @@ Status as of 30 September 2026. Items marked **Done** are implemented and verifi
 
 | Item                                                                                    | Status                  |
 | --------------------------------------------------------------------------------------- | ----------------------- |
-| Subscriptions sold only through **Google Play Billing** (via RevenueCat)                | Done                    |
+| The Pass sold only through **Google Play Billing** (via RevenueCat)                     | Done                    |
 | No in-app JazzCash / Easypaisa / card checkout and no links steering to outside payment | Done (keep it this way) |
 | Price shown comes from Google Play, in the user's currency                              | Done                    |
-| Auto-renewal, cancellation, restore and manage-subscription disclosures on the paywall  | Done                    |
+| One payment, no renewal, restore and what is included, stated on the paywall            | Done                    |
 | Terms and privacy links on the paywall                                                  | Done                    |
 
-**Why not JazzCash or Easypaisa in the app:** Google's Payments policy requires Play Billing for digital subscriptions. Alternative (user-choice) billing is available only in Australia, Brazil, the EEA, India, Indonesia, Japan, South Africa, South Korea, the UK and the US, not Pakistan. Pakistani users can still pay on Play with Visa/Mastercard (including JazzCash and Easypaisa debit cards) and Jazz carrier billing.
+**Why not JazzCash or Easypaisa in the app:** Google's Payments policy requires Play Billing for digital purchases. Alternative (user-choice) billing is available only in Australia, Brazil, the EEA, India, Indonesia, Japan, South Africa, South Korea, the UK and the US, not Pakistan. Pakistani users can still pay on Play with Visa/Mastercard (including JazzCash and Easypaisa debit cards) and Jazz carrier billing.
 
-**Owner: create the subscription**
+**Owner: create the Pass**
 
-1. Play Console > Monetize > Subscriptions > create `voka_plus`, base plan `monthly`, auto-renewing, 1 month.
-2. Base price **US$1.00**. Set Pakistan to a round local price (suggested **Rs 280**; Play converts automatically if you prefer). Google keeps a 15% service fee on subscriptions.
-3. Follow `docs/subscriptions.md` to connect RevenueCat and turn `sales_enabled` on only after a test purchase succeeds on the internal test track.
+Follow `docs/pass.md`: three one-time products, RevenueCat, the secrets, then the switches. Turn sales on only after a test purchase works on the internal test track.
 
 ## 2. Policies checked in the app
 
@@ -47,8 +45,8 @@ Status as of 30 September 2026. Items marked **Done** are implemented and verifi
 | Voice or sound recordings                                    | Yes, processed in real time | Yes, with OpenAI as service provider      | App functionality         | Not stored by Vokeno                                                                                                                                   |
 | Other user-generated content (writing, transcripts, reports) | Yes                         | Yes, with xAI/OpenAI as service providers | App functionality, safety | Deleted with the account                                                                                                                               |
 | App activity (learning progress)                             | Yes                         | No                                        | App functionality         | Synced to the account                                                                                                                                  |
-| Purchase history                                             | Yes                         | Yes, with RevenueCat                      | Subscriptions             |                                                                                                                                                        |
-| User IDs                                                     | Yes                         | Yes, with RevenueCat                      | Subscriptions             | Supabase account UUID                                                                                                                                  |
+| Purchase history                                             | Yes                         | Yes, with RevenueCat                      | Purchases                 |                                                                                                                                                        |
+| User IDs                                                     | Yes                         | Yes, with RevenueCat                      | Purchases                 | Supabase account UUID                                                                                                                                  |
 | App interactions (App activity)                              | Yes                         | No                                        | Analytics                 | Anonymous daily counts: active day, call started, call finished, per language. Not linked to the account. Required (no opt-out). Since 24 October 2026 |
 | Device or other IDs                                          | Yes                         | No                                        | Analytics                 | A random install ID made on the phone for those counts; not the advertising ID or any hardware ID. Since 24 October 2026                               |
 

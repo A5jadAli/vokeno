@@ -352,14 +352,14 @@ export function levelProgress(section: LevelSection) {
   const done = byUnits ? section.unitsDone : section.lessonsDone;
   const total = byUnits ? section.units : section.lessons;
   const covered = byUnits ? section.unitsCovered : section.lessonsCovered;
-  const noun = byUnits ? 'units' : 'lessons';
+  const noun = byUnits ? 'scenes' : 'lessons';
   const coveredText = covered ? `, ${covered} covered` : '';
   return {
     value: total ? done / total : 0,
     text: section.reached
       ? `${section.level} reached`
       : `${done} of ${total} ${noun}${coveredText}`,
-    /** For screen readers: "3 of 6 units done, 2 covered". */
+    /** For screen readers: "3 of 6 scenes done, 2 covered". */
     label: section.reached
       ? `${section.level} reached`
       : `${done} of ${total} ${noun} done${coveredText}`,

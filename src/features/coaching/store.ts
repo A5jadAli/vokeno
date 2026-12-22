@@ -248,7 +248,7 @@ export const useCoachingStore = create<CoachingState>()(
             },
           },
         })),
-      coachTone: 'supportive',
+      coachTone: 'tough',
       completedUnitIds: [],
       hasHydrated: false,
       preferences: defaultPreferences,
@@ -437,7 +437,7 @@ export const useCoachingStore = create<CoachingState>()(
         set({
           writing: {},
           foundations: {},
-          coachTone: 'supportive',
+          coachTone: 'tough',
           completedUnitIds: [],
           preferences: defaultPreferences,
           signals: [],
@@ -496,7 +496,7 @@ export const useCoachingStore = create<CoachingState>()(
         return {
           writing: parseWritingProgress(state.writing),
           foundations: parseFoundationProgress(state.foundations),
-          coachTone: state.coachTone ?? 'supportive',
+          coachTone: state.coachTone ?? 'tough',
           completedUnitIds: state.completedUnitIds ?? [],
           preferences: withLanguageDefaults(state.preferences),
           signals: state.signals ?? [],

@@ -1,3 +1,4 @@
+import { isLevelOpen } from '@/features/launch/open';
 import { getTrackLessons, type LessonTrack } from '@/features/foundations/catalog';
 import { isWarmUp, levelRange } from '@/features/foundations/level-status';
 
@@ -564,6 +565,7 @@ export const placementItems: Record<PlacementTrack, PlacementItem[]> = {
 export function placementStages(track: PlacementTrack) {
   const stages: PlacementItem[][] = [];
   for (const entry of placementItems[track]) {
+    if (!isLevelOpen(track, entry.level)) continue;
     const current = stages.at(-1);
     if (current && current[0].level === entry.level) current.push(entry);
     else stages.push([entry]);
@@ -644,6 +646,12 @@ function recommend(track: PlacementTrack, failedLevel: PlacementLevel | null) {
       title: `Start at the beginning of the ${language} path`,
       why: 'Work through the path in order; earlier lessons build the patterns later ones need.',
       href: `/foundation/${lessons[0].id}`,
+    };
+  if (track === 'DE' && !isLevelOpen(track, 'A2'))
+    return {
+      title: 'Take the A1 practice exam',
+      why: 'You know the A1 basics. The practice exam shows whether all of A1 is yours. A2 is coming soon.',
+      href: '/foundation/de-a1-cp5-listening-reading',
     };
   return {
     title: `Practise with the live ${language} coach`,

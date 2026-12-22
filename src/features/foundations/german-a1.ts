@@ -5,7 +5,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'greetings',
     level: 'A1',
-    // Replaced by German A1 Units 1–3.
+    // Replaced by German A1 Scenes 1–3.
     retired: true,
     replacedBy: 'de-a1-u1-hallo',
     title: 'Hello, please and thank you',
@@ -76,7 +76,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'introductions',
     level: 'A1',
-    // Replaced by German A1 Units 1–3.
+    // Replaced by German A1 Scenes 1–3.
     retired: true,
     replacedBy: 'de-a1-u1-ich-bin',
     title: 'Say your name',
@@ -147,7 +147,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'ask-for-help',
     level: 'A1',
-    // Replaced by German A1 Unit 1 (asking for repetition) and Unit 7 (Wie heißt das auf Deutsch?).
+    // Replaced by German A1 Scene 1 (asking for repetition) and Scene 7 (Wie heißt das auf Deutsch?).
     retired: true,
     replacedBy: 'de-a1-u1-du-sie',
     title: 'Ask someone to slow down',
@@ -232,6 +232,9 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'de-sounds',
     level: 'A1',
+    // Replaced by German A1 Scene 3.
+    retired: true,
+    replacedBy: 'de-a1-u3-sounds',
     title: 'The German sounds that matter most',
     outcome: 'Recognise the sounds that change meaning and make your German easy to understand.',
     phrases: [
@@ -311,7 +314,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'origin',
     level: 'A1',
-    // Replaced by German A1 Units 1–3.
+    // Replaced by German A1 Scenes 1–3.
     retired: true,
     replacedBy: 'de-a1-u2-countries',
     title: 'Where you are from and what you speak',
@@ -373,7 +376,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'numbers',
     level: 'A1',
-    // Replaced by German A1 Units 1–3.
+    // Replaced by German A1 Scenes 1–3.
     retired: true,
     replacedBy: 'de-a1-u3-numbers',
     title: 'Numbers and prices',
@@ -446,7 +449,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'cafe',
     level: 'A1',
-    // Replaced by German A1 Units 4–6.
+    // Replaced by German A1 Scenes 4–6.
     retired: true,
     replacedBy: 'de-a1-u5-order',
     title: 'Order and pay in a café',
@@ -521,7 +524,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'family',
     level: 'A1',
-    // Replaced by German A1 Units 4–6.
+    // Replaced by German A1 Scenes 4–6.
     retired: true,
     replacedBy: 'de-a1-u4-family',
     title: 'Talk about family and friends',
@@ -592,7 +595,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'time-routine',
     level: 'A1',
-    // Replaced by German A1 Unit 8.
+    // Replaced by German A1 Scene 8.
     retired: true,
     replacedBy: 'de-a1-u8-time',
     title: 'Tell the time and describe your day',
@@ -657,7 +660,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'supermarket',
     level: 'A1',
-    // Replaced by German A1 Units 4–6.
+    // Replaced by German A1 Scenes 4–6.
     retired: true,
     replacedBy: 'de-a1-u6-shopping',
     title: 'Shop for food and everyday things',
@@ -727,7 +730,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'directions',
     level: 'A1',
-    // Replaced by German A1 Unit 11.
+    // Replaced by German A1 Scene 11.
     retired: true,
     replacedBy: 'de-a1-u11-places',
     title: 'Find your way and take a train',
@@ -801,7 +804,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'free-time',
     level: 'A1',
-    // Replaced by German A1 Unit 9.
+    // Replaced by German A1 Scene 9.
     retired: true,
     replacedBy: 'de-a1-u9-hobbies',
     title: 'Say what you like doing',
@@ -878,6 +881,9 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'modal-verbs',
     level: 'A1',
+    // Replaced by German A1 the grammar parts of Scenes 12 and 15 and of “Wollen, sollen, dürfen”.
+    retired: true,
+    replacedBy: 'de-a1-u12-koennen',
     title: 'Can, must, want: getting things done',
     outcome: 'Use modal verbs to ask for help, ask permission and explain obligations.',
     phrases: [
@@ -940,7 +946,7 @@ export const germanA1Lessons = defineLessons('DE', [
   {
     id: 'texting',
     level: 'A1',
-    // Replaced by German A1 Unit 18.
+    // Replaced by German A1 Scene 18.
     retired: true,
     replacedBy: 'de-a1-u18-chat',
     title: 'Message a friend like a German',

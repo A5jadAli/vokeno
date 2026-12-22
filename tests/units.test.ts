@@ -20,20 +20,21 @@ import {
 } from '@/features/foundations/types';
 import { buildReviewSession, dueCards, seedCards } from '@/features/review/schedule';
 
-const sessions: StepLesson[] = germanA1Units;
+const sessions: StepLesson[] = germanA1Units.filter((lesson) => !lesson.unit.checkpoint);
+const checkpoints: StepLesson[] = germanA1Units.filter((lesson) => lesson.unit.checkpoint);
 const words = (text: string) => normaliseFoundationAnswer(text).split(' ').sort().join(' ');
 
 describe('German A1 units: structure', () => {
-  it('has twenty units, with five sessions in Unit 1 and four in each later unit, in path order', () => {
+  it('has twenty-six units, with four to six sessions each, in path order', () => {
     const units = [...new Set(sessions.map((session) => session.unit.number))];
-    expect(units).toEqual(Array.from({ length: 20 }, (_, index) => index + 1));
+    expect(units).toEqual(Array.from({ length: 27 }, (_, index) => index + 1));
     for (const number of units)
-      expect(sessions.filter((session) => session.unit.number === number)).toHaveLength(
-        number === 1 ? 5 : 4,
+      expect([4, 5, 6]).toContain(
+        sessions.filter((session) => session.unit.number === number).length,
       );
     const path = getTrackLessons('DE');
-    expect(path.slice(0, sessions.length).map((lesson) => lesson.id)).toEqual(
-      sessions.map((session) => session.id),
+    expect(path.slice(0, germanA1Units.length).map((lesson) => lesson.id)).toEqual(
+      germanA1Units.map((session) => session.id),
     );
     expect(new Set(foundationLessons.map((lesson) => lesson.id)).size).toBe(
       foundationLessons.length,
@@ -68,6 +69,42 @@ describe('German A1 units: structure', () => {
     for (const session of sessions)
       expect([session.id, session.phrases.length >= 2]).toEqual([session.id, true]);
   });
+});
+
+describe('German A1 checkpoints', () => {
+  const at = new Map(germanA1Units.map((lesson, index) => [lesson.id, index]));
+
+  it('comes after every five units, with the practice exam at the end', () => {
+    const before = checkpoints.map((checkpoint) => {
+      const units = germanA1Units.slice(0, at.get(checkpoint.id)).filter((l) => !l.unit.checkpoint);
+      return [checkpoint.id, new Set(units.map((lesson) => lesson.unit.number)).size];
+    });
+    expect(before).toEqual([
+      ['de-a1-cp1', 5],
+      ['de-a1-cp2', 10],
+      ['de-a1-cp3', 15],
+      ['de-a1-cp4', 20],
+      ['de-a1-cp5-listening-reading', 27],
+      ['de-a1-cp5-writing-speaking', 27],
+    ]);
+  });
+
+  for (const checkpoint of checkpoints)
+    it(`${checkpoint.id} has two versions, teaches nothing and points back`, () => {
+      expect(checkpoint.phrases).toEqual([]);
+      const kinds = (steps: StepLesson['steps']) => steps.map((step) => step.kind);
+      expect(kinds(checkpoint.retakeSteps!)).toEqual(kinds(checkpoint.steps));
+      for (const steps of [checkpoint.steps, checkpoint.retakeSteps!]) {
+        expect(steps.length).toBeLessThanOrEqual(MAX_LESSON_STEPS);
+        for (const step of steps.filter(isGradedStep)) {
+          expect([step.prompt, Boolean(step.skill)]).toEqual([step.prompt, true]);
+          const revisit = at.get(step.revisit ?? '');
+          expect([step.revisit, revisit !== undefined && revisit < at.get(checkpoint.id)!]).toEqual(
+            [step.revisit, true],
+          );
+        }
+      }
+    });
 });
 
 describe('German A1 units: nothing repeats', () => {
@@ -121,9 +158,20 @@ describe('German A1 units: nothing repeats', () => {
 });
 
 describe('German A1 units: every exercise works', () => {
-  for (const session of sessions)
+  it('keeps every explanation card short enough to read at a glance', () => {
+    const long = foundationLessons
+      .filter((lesson): lesson is StepLesson => lesson.format === 'steps')
+      .filter((lesson) => lesson.id.startsWith('de-a1-'))
+      .flatMap((lesson) => lesson.steps)
+      .flatMap((step) =>
+        step.kind === 'rule' && step.body.split(/\s+/).length > 50 ? [step.title] : [],
+      );
+    expect(long).toEqual([]);
+  });
+
+  for (const session of germanA1Units)
     it(`${session.id}`, () => {
-      for (const step of session.steps) {
+      for (const step of [...session.steps, ...(session.retakeSteps ?? [])]) {
         if (step.kind === 'choose') {
           expect(step.options.length).toBeGreaterThanOrEqual(2);
           expect(step.options.length).toBeLessThanOrEqual(3);

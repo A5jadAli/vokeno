@@ -35,7 +35,7 @@ test('sign-up leads to a clear check-your-email step with a rate-limited resend'
   expect(requests).toContain('/auth/v1/signup');
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await expect(page.getByText('new.learner@gmail.com', { exact: true })).toBeVisible();
-  await expect(page.getByText('Vokeno opens and signs you in.')).toBeVisible();
+  await expect(page.getByText('3. Vokeno opens and signs you in')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open Gmail' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Resend email in 0:\d\d/ })).toBeDisabled();
   expect(

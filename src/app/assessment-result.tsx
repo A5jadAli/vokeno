@@ -1,106 +1,88 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
+import { ScreenTrack } from '@/components/accent-context';
+import { Eyebrow, TitleCard } from '@/components/film';
+import { Icon, type IconName } from '@/components/icon';
+import { ActionBar, lessonText, PrimaryButton } from '@/components/lesson-ui';
 import { ReportContent } from '@/components/report-content';
-import {
-  Dark,
-  FontSize,
-  LineHeight,
-  OnDark,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { AppScreen, HeaderBack } from '@/components/voka-ui';
+import { Grade, IconSize, Palette, Radius, space } from '@/constants/theme';
 import { useAssessmentStore } from '@/features/assessment/store';
+import { languageDetails } from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
-import { languageDetails, trackColors } from '@/features/language/config';
 
+/** What the last spoken check heard (S29). It is an estimate, and says so. */
 export default function AssessmentResultScreen() {
   const router = useRouter();
   const [track] = useSelectedLanguage();
   const assessment = useAssessmentStore((state) => state.assessments[track]);
   const hasHydrated = useAssessmentStore((state) => state.hasHydrated);
-  const colors = trackColors[track];
-
   return (
-    <AppScreen backgroundColor={Palette.ink} dark showNav={false}>
-      <View style={styles.header}>
-        <HeaderBack dark />
-        <Eyebrow color={OnDark.textFaint}>Assessment results</Eyebrow>
-        <View style={styles.spacer} />
-      </View>
-      <View style={styles.body}>
-        {!hasHydrated ? (
-          <>
-            <Eyebrow color={colors.onDark}>Loading result</Eyebrow>
-            <Text style={styles.title}>Checking your saved assessment…</Text>
-          </>
-        ) : assessment ? (
-          <>
-            <View style={[styles.levelCircle, { backgroundColor: colors.accent }]}>
-              <Text style={[styles.level, { color: colors.onAccent }]}>
-                {assessment.estimatedLevel}
+    <ScreenTrack track={track}>
+      <AppScreen
+        backgroundColor={Palette.black}
+        footer={
+          hasHydrated ? (
+            <ActionBar>
+              <PrimaryButton
+                accessibilityLabel={
+                  assessment ? 'Retake spoken level check' : 'Start spoken level check'
+                }
+                icon="microphone"
+                onPress={() => router.replace('/level-check')}
+                title={assessment ? 'Take it again' : 'Start spoken check'}
+              />
+            </ActionBar>
+          ) : undefined
+        }
+        showNav={false}
+      >
+        <View style={styles.bar}>
+          <HeaderBack variant="close" />
+        </View>
+        <View style={styles.body}>
+          {!hasHydrated ? (
+            <Text accessibilityLiveRegion="polite" style={lessonText.lead}>
+              Loading your result…
+            </Text>
+          ) : assessment ? (
+            <>
+              <View style={styles.center}>
+                <Eyebrow>{`${languageDetails[track].name} · your spoken range`}</Eyebrow>
+                <TitleCard center>{assessment.estimatedLevel}</TitleCard>
+                <Text style={[lessonText.small, styles.centered]}>
+                  {`From ${assessment.evidenceTurnCount} answers, ${assessment.confidence} confidence. Speaking only. It is not a certified level and does not score pronunciation.`}
+                </Text>
+              </View>
+              <Text style={lessonText.lead}>{assessment.summary}</Text>
+              <ResultList
+                color={Palette.right}
+                icon="check"
+                items={assessment.strengths}
+                title="Strengths"
+              />
+              <ResultList
+                color={Grade[track].grade}
+                icon="target"
+                items={assessment.priorities}
+                title="Next priorities"
+              />
+              <ReportContent excerpt={assessment.summary} surface="assessment" track={track} />
+            </>
+          ) : (
+            <View style={styles.center}>
+              <Text accessibilityRole="header" style={[lessonText.title, styles.centered]}>
+                No result yet
+              </Text>
+              <Text style={[lessonText.lead, styles.centered]}>
+                A level appears after a real conversation with the coach.
               </Text>
             </View>
-            <Eyebrow color={trackColors[track].onDark}>
-              {languageDetails[track].name} · {assessment.confidence} confidence
-            </Eyebrow>
-            <Text style={styles.title}>Your current spoken range</Text>
-            <Text style={styles.copy}>{assessment.summary}</Text>
-            <ReportContent dark surface="assessment" track={track} excerpt={assessment.summary} />
-            <ResultList
-              icon="check-circle-outline"
-              items={assessment.strengths}
-              color={colors.onDark}
-              title="Strengths"
-            />
-            <ResultList
-              icon="arrow-up-circle-outline"
-              items={assessment.priorities}
-              color={colors.onDark}
-              title="Next priorities"
-            />
-            <Text style={styles.disclaimer}>
-              Estimated from {assessment.evidenceTurnCount} transcribed responses. This is not a
-              certified CEFR result and does not score pronunciation.
-            </Text>
-          </>
-        ) : (
-          <>
-            <View style={[styles.icon, { backgroundColor: colors.accent }]}>
-              <MaterialCommunityIcons color={colors.onAccent} name="account-voice" size={38} />
-            </View>
-            <Eyebrow color={trackColors[track].onDark}>No result yet</Eyebrow>
-            <Text style={styles.title}>Complete a real conversation first.</Text>
-            <Text style={styles.copy}>
-              A level appears once there is enough evidence. No made-up scores.
-            </Text>
-          </>
-        )}
-        {hasHydrated ? (
-          <Pressable
-            accessibilityLabel={
-              assessment ? 'Retake spoken level check' : 'Start spoken level check'
-            }
-            accessibilityRole="button"
-            onPress={() => router.replace('/level-check')}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: Palette.lime },
-              pressed && styles.pressed,
-            ]}
-          >
-            <MaterialCommunityIcons color={Palette.ink} name="microphone" size={21} />
-            <Text style={[styles.buttonText, { color: Palette.ink }]}>
-              {assessment ? 'Retake check' : 'Start spoken check'}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-    </AppScreen>
+          )}
+        </View>
+      </AppScreen>
+    </ScreenTrack>
   );
 }
 
@@ -111,17 +93,18 @@ function ResultList({
   color,
 }: {
   color: string;
-  icon: 'arrow-up-circle-outline' | 'check-circle-outline';
+  icon: IconName;
   items: string[];
   title: string;
 }) {
+  if (!items.length) return null;
   return (
-    <View style={styles.resultCard}>
-      <Text style={styles.resultTitle}>{title}</Text>
+    <View style={styles.card}>
+      <Text style={lessonText.line}>{title}</Text>
       {items.map((item) => (
-        <View key={item} style={styles.resultRow}>
-          <MaterialCommunityIcons color={color} name={icon} size={18} />
-          <Text style={styles.resultText}>{item}</Text>
+        <View key={item} style={styles.row}>
+          <Icon color={color} name={icon} size={IconSize.button} />
+          <Text style={[lessonText.lead, styles.grow]}>{item}</Text>
         </View>
       ))}
     </View>
@@ -129,82 +112,16 @@ function ResultList({
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: space(3),
-    paddingHorizontal: space(4),
-    paddingTop: space(3),
-  },
-  spacer: { width: 40 },
-  body: { flex: 1, padding: space(6), paddingTop: space(10) },
-  icon: {
-    alignItems: 'center',
-    backgroundColor: Palette.cream,
-    borderRadius: Radius.xl,
-    height: 72,
-    justifyContent: 'center',
-    marginBottom: space(6),
-    width: 72,
-  },
-  levelCircle: {
-    alignItems: 'center',
-    backgroundColor: Palette.cream,
-    borderRadius: Radius.pill,
-    height: 82,
-    justifyContent: 'center',
-    marginBottom: space(5),
-    width: 82,
-  },
-  level: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.display },
-  title: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-    marginTop: space(2),
-  },
-  copy: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(3),
-  },
-  resultCard: {
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.xl,
+  bar: { justifyContent: 'center', minHeight: space(14), paddingStart: space(1) },
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
+  center: { alignItems: 'center', gap: space(3), paddingTop: space(6) },
+  centered: { textAlign: 'center' },
+  card: {
+    backgroundColor: Palette.surface,
+    borderRadius: Radius.lg,
     gap: space(2),
-    marginTop: space(4),
     padding: space(4),
   },
-  resultTitle: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  resultRow: { alignItems: 'flex-start', flexDirection: 'row', gap: space(2) },
-  resultText: {
-    color: OnDark.textSecondary,
-    flex: 1,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-  },
-  disclaimer: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(4),
-  },
-  button: {
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: Palette.lime,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    gap: space(2),
-    marginTop: space(6),
-    paddingHorizontal: space(5),
-    paddingVertical: space(4),
-  },
-  buttonText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  pressed: { opacity: 0.72, transform: [{ scale: 0.98 }] },
+  row: { flexDirection: 'row', gap: space(3) },
+  grow: { flex: 1 },
 });

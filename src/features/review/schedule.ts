@@ -14,6 +14,18 @@ import { dayNumberOf, localDay } from '@/features/habits/practice-log';
 /** Days until the next review for each Leitner box. Expanding gaps favour long-term retention. */
 export const REVIEW_INTERVALS = [1, 3, 7, 16, 35, 90] as const;
 export const REVIEW_SESSION_SIZE = 8;
+/**
+ * German A1 teaches about seven words a lesson, and eight cards a day left hundreds waiting by the
+ * middle of the course (docs/german-a1-review.md). A longer session only comes when it is due.
+ */
+const GERMAN_SESSION_SIZE = 20;
+
+/** How many of the due cards one session takes. */
+export const reviewSize = (track: LessonTrack, due: number) =>
+  Math.min(due, track === 'DE' ? GERMAN_SESSION_SIZE : REVIEW_SESSION_SIZE);
+
+/** About how long that many cards take. */
+export const reviewMinutes = (count: number) => Math.max(3, Math.round(count * 0.3));
 
 /**
  * The learner's local calendar day as a number, the same count Today and the streak use. A UTC
@@ -135,41 +147,40 @@ export function buildReviewSession(
   progress: FoundationProgress,
   track: LessonTrack,
   today = dayNumber(),
-  size = REVIEW_SESSION_SIZE,
+  size?: number,
 ): ReviewItem[] {
   const pool = allTrackLessons(track).flatMap((lesson) =>
     lesson.phrases.map((phrase) => ({ ...phrase, level: lesson.level })),
   );
-  return dueCards(progress, track, today)
-    .slice(0, size)
-    .map(({ lesson, phraseIndex, box }) => {
-      const phrase = lesson.phrases[phraseIndex];
-      const key = `${lesson.id}#${phraseIndex}`;
-      const kind: ReviewKind = box === 0 ? 'choose' : box === 1 ? 'listen' : 'recall';
-      const field = kind === 'choose' ? 'target' : 'meaning';
-      const correct = phrase[field];
-      // Prefer distractors from the same level so options are plausible, not trivially different.
-      const candidates = [
-        ...pool.filter((item) => item.level === lesson.level),
-        ...pool.filter((item) => item.level !== lesson.level),
-      ]
-        .map((item) => item[field])
-        .filter((value, index, list) => value !== correct && list.indexOf(value) === index);
-      const order = optionOrder(`${key}:${today}`, candidates.length);
-      const distractors = order.slice(0, 2).map((index) => candidates[index]);
-      const options = [correct, ...distractors];
-      const display = optionOrder(`${key}:display:${today}`, options.length);
-      const shuffled = display.map((index) => options[index]);
-      return {
-        key,
-        lessonId: lesson.id,
-        phraseIndex,
-        kind,
-        target: phrase.target,
-        meaning: phrase.meaning,
-        use: phrase.use,
-        options: shuffled,
-        answer: shuffled.indexOf(correct),
-      };
-    });
+  const due = dueCards(progress, track, today);
+  return due.slice(0, size ?? reviewSize(track, due.length)).map(({ lesson, phraseIndex, box }) => {
+    const phrase = lesson.phrases[phraseIndex];
+    const key = `${lesson.id}#${phraseIndex}`;
+    const kind: ReviewKind = box === 0 ? 'choose' : box === 1 ? 'listen' : 'recall';
+    const field = kind === 'choose' ? 'target' : 'meaning';
+    const correct = phrase[field];
+    // Prefer distractors from the same level so options are plausible, not trivially different.
+    const candidates = [
+      ...pool.filter((item) => item.level === lesson.level),
+      ...pool.filter((item) => item.level !== lesson.level),
+    ]
+      .map((item) => item[field])
+      .filter((value, index, list) => value !== correct && list.indexOf(value) === index);
+    const order = optionOrder(`${key}:${today}`, candidates.length);
+    const distractors = order.slice(0, 2).map((index) => candidates[index]);
+    const options = [correct, ...distractors];
+    const display = optionOrder(`${key}:display:${today}`, options.length);
+    const shuffled = display.map((index) => options[index]);
+    return {
+      key,
+      lessonId: lesson.id,
+      phraseIndex,
+      kind,
+      target: phrase.target,
+      meaning: phrase.meaning,
+      use: phrase.use,
+      options: shuffled,
+      answer: shuffled.indexOf(correct),
+    };
+  });
 }

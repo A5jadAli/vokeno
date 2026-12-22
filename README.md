@@ -23,7 +23,7 @@ Vokeno combines guided English, German and Spanish practice with a live speaking
 - Server request quotas, voice concurrency limits and durable abandoned-call cleanup
 
 Offline listening lessons need no API key. Live voice uses OpenAI Realtime through a protected
-Supabase Edge Function. Structured assessment uses xAI when configured and falls back to OpenAI;
+Supabase Edge Function. Structured assessment uses OpenAI and falls back to xAI when configured;
 provider keys are never bundled in the APK.
 
 The Spanish launch and gentle three-language learning sequence are detailed in
@@ -71,11 +71,9 @@ Enter the provider key only in the hidden terminal prompt or Supabase dashboard,
 repository, the APK, a screenshot, or chat. A custom development build is required because live
 voice includes native WebRTC code; Expo Go cannot run that module.
 
-Vokeno Plus has purchase/restore UI, server-verified entitlements, signed RevenueCat
-webhooks and atomic daily AI allowances. **Billing is disabled by default and is not
-live.** The preview backend and Android OTA are deployed with sales disabled.
-Store accounts, approved pricing/allowances, credentials and real store testing are
-still required. Follow [subscription setup](docs/subscriptions.md) before enabling sales.
+The German A1 Pass is a one-time purchase that opens everything after Part 1, with call minutes
+that the server counts. It is **switched off** until the store accounts, products and real store
+tests are done. Follow [the Pass setup](docs/pass.md) before turning it on.
 
 Only the platform-specific RevenueCat public SDK keys belong in EAS app environments:
 

@@ -24,7 +24,7 @@ export const documents = {
       ],
       [
         'Live voice and assessments',
-        'Supabase authorises live sessions. Microphone audio travels directly to OpenAI over an encrypted WebRTC connection during live practice and is not stored by Vokeno. Assessment transcripts are processed by xAI, or OpenAI when xAI is unavailable, to produce a non-certified language estimate.',
+        'Supabase authorises live sessions. Microphone audio travels directly to OpenAI over an encrypted WebRTC connection during live practice and is not stored by Vokeno. Assessment transcripts are processed by OpenAI, or xAI when OpenAI is unavailable, to produce a non-certified language estimate.',
       ],
       [
         'Unit calls and coach memory',
@@ -32,7 +32,7 @@ export const documents = {
       ],
       [
         'AI writing feedback',
-        'When you ask for feedback, the text you wrote and the task are sent to xAI, or OpenAI when xAI is unavailable, to generate the feedback. Vokeno saves your draft and the feedback with your learning progress. Providers are instructed not to store the request for training.',
+        'When you ask for feedback, the text you wrote and the task are sent to OpenAI, or xAI when OpenAI is unavailable, to generate the feedback. Vokeno saves your draft and the feedback with your learning progress. Providers are instructed not to store the request for training.',
       ],
       [
         'Reports about AI responses',
@@ -44,7 +44,7 @@ export const documents = {
       ],
       [
         'Purchases',
-        'App stores and RevenueCat process subscription and entitlement information. Your Vokeno account identifier is used to associate purchases with your account. Vokeno stores subscription status, expiry and daily AI request counts to enforce your allowance. Vokeno never receives your full payment-card details. Deleting your Vokeno account does not cancel a store subscription or delete records held separately by the store and payment providers.',
+        'App stores and RevenueCat process purchase information. Your Vokeno account identifier is used to associate purchases with your account. Vokeno stores what you bought, the call minutes used and daily AI request counts. If you delete your account, the purchase record stays without your identity, so that a restored Pass keeps its remaining minutes. Vokeno never receives your full payment-card details. Deleting your Vokeno account does not delete records held separately by the store and payment providers.',
       ],
       [
         'Retention',
@@ -74,12 +74,12 @@ export const documents = {
         'Spoken levels are broad, transcript-based estimates. They are not certified CEFR examinations and do not measure pronunciation from text.',
       ],
       [
-        'Subscriptions',
-        'Vokeno Plus is offered as a monthly or an annual subscription. The plan screen and the store show the price, billing period, renewal terms, and any free trial before purchase. If a free trial is offered, you are charged the plan price when the trial ends unless you cancel before then; the store decides trial eligibility, usually one trial per account. Subscriptions renew automatically unless cancelled through the store before the current period ends. Cancellation stops future renewals; access continues until the paid period ends unless the purchase is refunded or revoked. Manage or cancel from the Vokeno Plus screen or your store account. Deleting the app or your Vokeno account does not cancel billing. Restore purchases using the same Vokeno and store accounts. Purchases cannot be restored to a new Vokeno account after permanently deleting the original account, so cancel your subscription before account deletion.',
+        'The German A1 Pass',
+        'Part 1 of German A1 is free. The German A1 Pass is one payment that opens the rest of German A1 on your Vokeno account. It is not a subscription: it does not renew and there is nothing to cancel. The Pass screen and the store show the price and the call minutes before you pay. Payment and refunds follow the rules of the store you bought it from; a refund closes the Pass again. To use it on another phone, sign in with the same Vokeno account and choose Restore purchase if needed. If you permanently delete your Vokeno account, the Pass can be restored to a new account with the same store account, with the call minutes that were left.',
       ],
       [
-        'Practice allowances',
-        'The plan screen shows the included daily live practice calls and spoken assessments. Each voice session lasts up to five minutes. Every learner gets one free three-minute coach call per unit; Plus lets you repeat unit calls within the daily allowance. AI requests count when processing starts, including an interrupted attempt. Allowances reset at midnight UTC and do not roll over. Service safety limits and temporary outages may affect availability. Lessons and learning history do not require Plus.',
+        'Live calls',
+        'Everyone has one free live call. The Pass includes call minutes, and more minutes can be bought once you have it. A call uses minutes from the moment it connects until it ends, and lasts up to five minutes. Call minutes do not expire. A call that drops in its first 30 seconds does not use up the free call. Spoken assessments and writing feedback have daily safety limits. Service limits and temporary outages may affect availability.',
       ],
       [
         'AI-generated content',

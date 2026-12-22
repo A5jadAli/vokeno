@@ -191,14 +191,14 @@ describe('Spanish Units 1 to 7 as one beginner path', () => {
         .slice(0, 8)
         .map((unit) => [unit.label.split(' · ')[0], unit.done]),
     ).toEqual([
-      ['Unit 1', 4],
-      ['Unit 2', 4],
-      ['Unit 3', 4],
-      ['Unit 4', 4],
-      ['Unit 5', 4],
+      ['Scene 1', 4],
+      ['Scene 2', 4],
+      ['Scene 3', 4],
+      ['Scene 4', 4],
+      ['Scene 5', 4],
       ['Checkpoint 1', 1],
-      ['Unit 6', 4],
-      ['Unit 7', 4],
+      ['Scene 6', 4],
+      ['Scene 7', 4],
     ]);
   });
 

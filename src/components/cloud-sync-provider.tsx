@@ -41,7 +41,7 @@ export function CloudSyncProvider({ children }: PropsWithChildren) {
               bottom: 0,
               left: 0,
               alignItems: 'center',
-              backgroundColor: Palette.ink,
+              backgroundColor: Palette.stage,
               justifyContent: 'center',
               padding: space(7),
               gap: space(5),
@@ -52,7 +52,7 @@ export function CloudSyncProvider({ children }: PropsWithChildren) {
                 <Text
                   accessibilityRole="alert"
                   style={{
-                    color: Palette.cream,
+                    color: Palette.paper,
                     fontFamily: VokaFonts.bodyMedium,
                     fontSize: FontSize.body,
                     lineHeight: LineHeight.body,
@@ -65,7 +65,7 @@ export function CloudSyncProvider({ children }: PropsWithChildren) {
                   accessibilityRole="button"
                   onPress={retry}
                   style={{
-                    backgroundColor: Palette.ink,
+                    backgroundColor: Palette.paper,
                     borderRadius: Radius.lg,
                     minHeight: 52,
                     justifyContent: 'center',
@@ -74,7 +74,7 @@ export function CloudSyncProvider({ children }: PropsWithChildren) {
                 >
                   <Text
                     style={{
-                      color: Palette.cream,
+                      color: Palette.black,
                       fontFamily: VokaFonts.bodyBold,
                       fontSize: FontSize.body,
                     }}
@@ -86,7 +86,7 @@ export function CloudSyncProvider({ children }: PropsWithChildren) {
             ) : (
               <ActivityIndicator
                 accessibilityLabel="Opening your learning progress"
-                color={Palette.ink}
+                color={Palette.paper}
               />
             )}
           </View>

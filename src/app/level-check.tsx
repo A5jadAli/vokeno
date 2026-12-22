@@ -1,150 +1,72 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
-import { LessonAudioButton } from '@/components/lesson-audio-button';
-import { FontSize, LineHeight, OnDark, Palette, Radius, space, VokaFonts } from '@/constants/theme';
-import { useSelectedLanguage } from '@/features/language/selection';
-import { trackColors } from '@/features/language/config';
-import { useLessonAudio } from '@/features/audio/use-lesson-audio';
+import { ScreenTrack } from '@/components/accent-context';
+import { PaperPage, RecordLight, ScriptLine, Slug, TextButton } from '@/components/film';
 import { LanguageSwitch } from '@/components/language-switch';
+import { ListenControls } from '@/components/lesson-audio-button';
+import { FlowNotice, lessonText, StepName } from '@/components/lesson-ui';
+import { AppScreen, HeaderBack } from '@/components/voka-ui';
+import { Palette, space } from '@/constants/theme';
 import { levelCheckSentences } from '@/features/audio/spoken-texts';
+import { useLessonAudio } from '@/features/audio/use-lesson-audio';
+import { useSelectedLanguage } from '@/features/language/selection';
 
+/** The start of the spoken check (S28): one sentence to warm up on, then the coach. */
 export default function LevelCheckScreen() {
   const router = useRouter();
   const [track, setTrack] = useSelectedLanguage();
-  const check = levelCheckSentences[track];
+  const { sentence } = levelCheckSentences[track];
   const speech = useLessonAudio(track);
-
   return (
-    <AppScreen backgroundColor={Palette.ink} dark showNav={false}>
-      <View style={styles.topRow}>
-        <HeaderBack dark variant="close" />
-        <Text style={styles.duration}>ABOUT 2 MINUTES</Text>
-        <View style={styles.spacer} />
-      </View>
-      <View style={styles.body}>
-        <Eyebrow color={trackColors[track].onDark}>Read out loud</Eyebrow>
-        <LanguageSwitch
-          groupLabel="Assessment language"
-          onChange={setTrack}
-          role="radio"
-          tone="dark"
-          track={track}
-        />
-        <Text style={styles.sentence}>{check.sentence}</Text>
-        <View style={{ marginTop: space(5) }}>
-          <LessonAudioButton
-            speech={speech}
-            text={check.sentence}
-            rate={0.88}
-            label="Hear the level check sentence"
-            dark
-          />
+    <ScreenTrack track={track}>
+      <AppScreen
+        backgroundColor={Palette.black}
+        footer={
+          <View style={styles.footer}>
+            <RecordLight
+              label="Start spoken level check"
+              live={false}
+              onPress={() => {
+                speech.stop();
+                router.push(`/conversation?track=${track}&practice=diagnostic`);
+              }}
+            />
+            <Text style={lessonText.lead}>Tap to start your spoken check</Text>
+            <Text style={[lessonText.small, styles.centered]}>
+              Microphone access is requested only after you tap.
+            </Text>
+            {track !== 'ES' ? (
+              <TextButton
+                onPress={() => router.push('/placement' as Href)}
+                title="Prefer not to speak? Take the written check"
+              />
+            ) : null}
+          </View>
+        }
+        showNav={false}
+      >
+        <View style={styles.bar}>
+          <HeaderBack variant="close" />
         </View>
-
-        {/* No waveform here: a voice line only appears when someone is actually speaking. */}
-        <View style={styles.spaceAbove} />
-        <View style={styles.micArea}>
-          <Pressable
-            accessibilityLabel="Start spoken level check"
-            onPress={() => router.push(`/conversation?track=${track}&practice=diagnostic`)}
-            style={({ pressed }) => [
-              styles.micHalo,
-              { backgroundColor: OnDark.fillStrong },
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={[styles.mic, { backgroundColor: Palette.lime }]}>
-              <MaterialCommunityIcons color={Palette.ink} name="microphone" size={35} />
-            </View>
-          </Pressable>
-          <Text style={styles.listenText}>Tap to start your spoken check</Text>
-          <Text style={styles.privacy}>Microphone access is requested only after you tap.</Text>
-          {track !== 'ES' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/placement' as Href)}
-              style={styles.placementLink}
-            >
-              <Text style={styles.placementText}>
-                Prefer not to speak? Take the written and listening placement check
-              </Text>
-            </Pressable>
-          ) : null}
+        <View style={styles.body}>
+          <LanguageSwitch onChange={setTrack} track={track} />
+          <FlowNotice>{speech.error}</FlowNotice>
+          <StepName>About 2 minutes</StepName>
+          <PaperPage>
+            <Slug>Read this aloud</Slug>
+            <ScriptLine now>{sentence}</ScriptLine>
+          </PaperPage>
+          <ListenControls speech={speech} text={sentence} />
         </View>
-      </View>
-    </AppScreen>
+      </AppScreen>
+    </ScreenTrack>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: space(3),
-    paddingHorizontal: space(4),
-    paddingTop: space(3),
-  },
-  duration: {
-    color: OnDark.textFaint,
-    flex: 1,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    textAlign: 'center',
-  },
-  spacer: { width: 40 },
-  body: { flex: 1, gap: space(3), paddingHorizontal: space(6), paddingTop: space(8) },
-  spaceAbove: { flex: 1, minHeight: space(10) },
-  micArea: { alignItems: 'center', paddingBottom: space(10) },
-  micHalo: {
-    alignItems: 'center',
-    borderRadius: Radius.pill,
-    height: 128,
-    justifyContent: 'center',
-    width: 128,
-  },
-  mic: {
-    alignItems: 'center',
-    backgroundColor: Palette.lime,
-    borderRadius: Radius.pill,
-    height: 104,
-    justifyContent: 'center',
-    width: 104,
-  },
-  listenText: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    marginTop: space(4),
-  },
-  privacy: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    marginTop: space(2),
-  },
-  placementLink: {
-    backgroundColor: OnDark.fillStrong,
-    borderRadius: Radius.md,
-    justifyContent: 'center',
-    marginTop: space(4),
-    minHeight: 48,
-    paddingHorizontal: space(4),
-  },
-  placementText: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    textAlign: 'center',
-  },
-  pressed: { opacity: 0.72, transform: [{ scale: 0.98 }] },
-  sentence: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-    marginTop: space(4),
-  },
+  bar: { justifyContent: 'center', minHeight: space(14), paddingStart: space(1) },
+  body: { alignItems: 'stretch', gap: space(4), padding: space(4), paddingTop: space(12) },
+  footer: { alignItems: 'center', gap: space(2), padding: space(4) },
+  centered: { textAlign: 'center' },
 });

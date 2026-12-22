@@ -1,23 +1,15 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
-import {
-  FontSize,
-  LineHeight,
-  OnDark,
-  Palette,
-  Radius,
-  Selection,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { ScreenTrack } from '@/components/accent-context';
+import { AnswerChoice } from '@/components/answer-choice';
+import { Option, Row } from '@/components/film';
+import { LanguageSwitch } from '@/components/language-switch';
+import { ActionBar, lessonText, PrimaryButton } from '@/components/lesson-ui';
+import { Page, PageSection } from '@/components/page';
+import { space } from '@/constants/theme';
 import { speakingGoalCopy, type SpeakingGoal, useCoachingStore } from '@/features/coaching/store';
 import { useSelectedLanguage } from '@/features/language/selection';
-import { trackColors } from '@/features/language/config';
-import { LanguageSwitch } from '@/components/language-switch';
-import { ActionRow } from '@/components/lesson-ui';
 import {
   englishGoalLabels,
   englishReferenceLabel,
@@ -34,219 +26,78 @@ export default function AccentScreen() {
   const setGoal = useCoachingStore((state) => state.setGoal);
   const setEnglishReference = useCoachingStore((state) => state.setEnglishReference);
 
-  if (!hasHydrated) {
+  if (!hasHydrated)
     return (
-      <AppScreen>
-        <View style={styles.header}>
-          <HeaderBack />
-          <Eyebrow>Speaking profile</Eyebrow>
-        </View>
-        <Text accessibilityLiveRegion="polite" style={styles.loading}>
+      <Page title="Speaking profile">
+        <Text accessibilityLiveRegion="polite" style={lessonText.lead}>
           Loading speaking profile…
         </Text>
-      </AppScreen>
+      </Page>
     );
-  }
 
   return (
-    <AppScreen>
-      <View style={styles.header}>
-        <HeaderBack />
-        <Eyebrow>Speaking profile</Eyebrow>
-      </View>
-      <View style={styles.body}>
-        <Text style={styles.title}>Sound clear, natural and like yourself.</Text>
-        <Text style={styles.intro}>
-          Choose what you need. The goal is being understood, not losing your accent.
-        </Text>
-
-        <LanguageSwitch
-          groupLabel="Speaking profile language"
-          itemLabel={(name) => `${name} speaking profile`}
-          onChange={setTrack}
-          track={track}
-        />
-
-        <View style={styles.referenceCard}>
-          <MaterialCommunityIcons color={trackColors[track].onDark} name="waveform" size={25} />
-          <View style={styles.referenceCopy}>
-            <Text style={styles.referenceTitle}>
-              {track === 'EN'
-                ? `${englishReferenceLabel[preferences.EN.reference]} model`
-                : track === 'DE'
-                  ? 'Standard German reference'
-                  : 'Everyday Mexican Spanish reference'}
-            </Text>
-            <Text style={styles.referenceText}>
-              {track === 'EN'
-                ? 'Your coach and model phrases use this choice. Scene characters keep their own accents.'
-                : track === 'DE'
-                  ? 'Widely understood German from Germany, while recognising natural reductions and regional variation.'
-                  : 'Clear everyday speech from Mexico, with notes about other common Spanish varieties. Your own accent is welcome.'}
-            </Text>
-          </View>
-        </View>
-
-        {track === 'EN' ? (
-          <View style={styles.referenceList}>
-            {englishReferences.map((reference) => (
-              <ActionRow
-                key={reference}
-                title={englishReferenceLabel[reference]}
-                choice
-                selected={preferences.EN.reference === reference}
-                onPress={() => setEnglishReference(reference)}
-              />
-            ))}
-          </View>
-        ) : null}
-
-        <Eyebrow>What are you preparing for?</Eyebrow>
-        {track === 'EN' ? (
-          <ActionRow
-            title={englishGoalLabels[preferences.EN.studyGoal ?? preferences.EN.goal]}
-            subtitle="Change your learning goal"
-            onPress={() => router.push('/learning-plan?track=EN' as Href)}
-          />
-        ) : null}
-        <View style={styles.goalList}>
-          {(track === 'EN' ? [] : goals).map((goal) => {
-            const selected = preferences[track].goal === goal;
-            return (
-              <Pressable
-                aria-checked={selected}
-                accessibilityLabel={`${speakingGoalCopy[goal].label} speaking goal`}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
-                key={goal}
-                onPress={() => setGoal(track, goal)}
-                style={[
-                  styles.goalCard,
-                  selected && { borderColor: Selection.border, borderWidth: 2 },
-                ]}
-              >
-                <View style={styles.goalCopy}>
-                  <Text style={styles.goalTitle}>{speakingGoalCopy[goal].label}</Text>
-                  <Text style={styles.goalDescription}>{speakingGoalCopy[goal].description}</Text>
-                </View>
-                <MaterialCommunityIcons
-                  color={selected ? Selection.border : Palette.muted}
-                  name={selected ? 'radiobox-marked' : 'radiobox-blank'}
-                  size={24}
+    <ScreenTrack track={track}>
+      <Page
+        footer={
+          <ActionBar>
+            <PrimaryButton
+              onPress={() => router.push(`/conversation?track=${track}&practice=diagnostic`)}
+              title="Try a short speaking check"
+            />
+          </ActionBar>
+        }
+        lead="Being understood is the goal, not losing your accent."
+        title="Speaking profile"
+      >
+        <LanguageSwitch onChange={setTrack} track={track} />
+        <PageSection title="Your model">
+          {track === 'EN' ? (
+            <View accessibilityRole="radiogroup" style={styles.group}>
+              {englishReferences.map((reference) => (
+                <AnswerChoice
+                  key={reference}
+                  label={englishReferenceLabel[reference]}
+                  onPress={() => setEnglishReference(reference)}
+                  selected={preferences.EN.reference === reference}
                 />
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <Pressable
-          accessibilityLabel="Start speaking diagnostic"
-          accessibilityRole="button"
-          onPress={() => router.push(`/conversation?track=${track}&practice=diagnostic`)}
-          style={({ pressed }) => [
-            styles.primaryButton,
-            { backgroundColor: Palette.ink },
-            pressed && styles.pressed,
-          ]}
-        >
-          <MaterialCommunityIcons color={Palette.lime} name="account-voice" size={21} />
-          <Text style={[styles.primaryText, { color: Palette.cream }]}>
-            Try a short speaking check
-          </Text>
-        </Pressable>
-        <Text style={styles.disclaimer}>
-          Feedback is qualitative and adaptive. It is not a certified language assessment.
+              ))}
+            </View>
+          ) : (
+            <Text style={lessonText.lead}>
+              {track === 'DE'
+                ? 'Standard German from Germany, with the short forms people use every day.'
+                : 'Clear everyday speech from Mexico, with notes about other common varieties.'}
+            </Text>
+          )}
+        </PageSection>
+        <PageSection title="What are you preparing for?">
+          {track === 'EN' ? (
+            <Row
+              meta="Change your learning goal"
+              onPress={() => router.push('/learning-plan?track=EN' as Href)}
+              title={englishGoalLabels[preferences.EN.studyGoal ?? preferences.EN.goal]}
+            />
+          ) : (
+            <View accessibilityRole="radiogroup" style={styles.group}>
+              {goals.map((goal) => (
+                <Option
+                  key={goal}
+                  label={speakingGoalCopy[goal].label}
+                  meta={speakingGoalCopy[goal].description}
+                  onPress={() => setGoal(track, goal)}
+                  state={preferences[track].goal === goal ? 'selected' : 'idle'}
+                  track={track}
+                />
+              ))}
+            </View>
+          )}
+        </PageSection>
+        <Text style={lessonText.small}>
+          The coach’s feedback is a guide, not a certified assessment.
         </Text>
-      </View>
-    </AppScreen>
+      </Page>
+    </ScreenTrack>
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: space(4),
-    paddingHorizontal: space(4),
-    paddingTop: space(2),
-  },
-  body: { padding: space(6), paddingTop: space(5) },
-  title: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-  },
-  intro: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(2),
-  },
-  referenceCopy: { flex: 1 },
-  referenceTitle: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  referenceText: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(1),
-  },
-  goalList: { gap: space(2), marginTop: space(3) },
-  referenceList: { gap: space(2), marginVertical: space(3) },
-  goalCard: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: space(3),
-    minHeight: 78,
-    padding: space(4),
-  },
-  goalCopy: { flex: 1 },
-  goalTitle: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  goalDescription: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(1),
-  },
-  primaryButton: {
-    alignItems: 'center',
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(2),
-    justifyContent: 'center',
-    marginTop: space(6),
-    minHeight: 56,
-  },
-  primaryText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  disclaimer: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(2),
-    textAlign: 'center',
-  },
-  pressed: { opacity: 0.72, transform: [{ scale: 0.99 }] },
-  loading: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    padding: space(6),
-  },
-  referenceCard: {
-    backgroundColor: Palette.ink,
-    borderRadius: Radius.xl,
-    marginTop: space(4),
-    flexDirection: 'row',
-    gap: space(3),
-    marginBottom: space(6),
-    padding: space(4),
-  },
-});
+const styles = StyleSheet.create({ group: { gap: space(3) } });

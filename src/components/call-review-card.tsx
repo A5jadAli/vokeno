@@ -1,10 +1,23 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { Eyebrow, PaperPage, paperText, Slug } from '@/components/film';
+import { Icon } from '@/components/icon';
 import { AudioIconButton } from '@/components/lesson-audio-button';
-import { FontSize, LineHeight, OnDark, Palette, Radius, space, VokaFonts } from '@/constants/theme';
+import { lessonText, TextButton } from '@/components/lesson-ui';
+import {
+  FontSize,
+  IconSize,
+  LineHeight,
+  OnStage,
+  Palette,
+  Paper,
+  Radius,
+  space,
+  Stroke,
+  VokaFonts,
+} from '@/constants/theme';
 import type { CallReview } from '@/features/conversation/backend';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
 import type { UnitCallPhrase } from '../../supabase/functions/_shared/unit-calls';
@@ -36,90 +49,82 @@ export function CallReviewCard({
   const router = useRouter();
   const avoided = phrases.filter((item) => !item.used);
   return (
-    <Animated.View entering={FadeInDown.duration(260)} style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Your call, reviewed
+    <Animated.View entering={FadeInDown.duration(260)} style={styles.stack}>
+      <Text accessibilityRole="header" style={lessonText.prompt}>
+        What the coach noticed
       </Text>
+      {pending ? (
+        <Text accessibilityLiveRegion="polite" style={lessonText.lead}>
+          Reviewing what you said…
+        </Text>
+      ) : error ? (
+        <Text accessibilityRole="alert" style={lessonText.lead}>
+          {error}
+        </Text>
+      ) : review ? (
+        <PaperPage>
+          <Slug>Your lines, with notes</Slug>
+          {review.corrections.length ? (
+            review.corrections.map((item) => (
+              <View key={`${item.said}-${item.better}`}>
+                <Text style={styles.said}>{item.said}</Text>
+                <View style={styles.better}>
+                  <Text style={[styles.betterText, styles.grow]}>{item.better}</Text>
+                  <AudioIconButton
+                    label={`Hear: ${item.better}`}
+                    onPaper
+                    speech={speech}
+                    text={item.better}
+                  />
+                </View>
+                <Text style={paperText.small}>{item.why}</Text>
+              </View>
+            ))
+          ) : (
+            <Text style={paperText.body}>Nothing to correct this time.</Text>
+          )}
+          {review.tip ? <Text style={paperText.body}>{review.tip}</Text> : null}
+        </PaperPage>
+      ) : null}
 
-      <Text style={styles.label}>Phrases from the unit</Text>
+      <Eyebrow>Lines from the scene</Eyebrow>
       <View style={styles.chips}>
         {phrases.map((item) => (
           <View
-            key={item.say}
             accessibilityLabel={`${item.say}: ${item.used ? 'used' : 'not used yet'}`}
+            accessible
+            key={item.say}
             style={[styles.chip, item.used && { borderColor: accent }]}
           >
-            <MaterialCommunityIcons
-              name={item.used ? 'check' : 'circle-outline'}
-              size={14}
-              color={item.used ? accent : OnDark.textFaint}
+            <Icon
+              color={item.used ? accent : OnStage.textSecondary}
+              name={item.used ? 'check' : 'circle'}
+              size={IconSize.chip}
             />
             <Text style={styles.chipText}>{item.say}</Text>
           </View>
         ))}
       </View>
-      {!scheduled ? null : avoided.length ? (
-        <Text style={styles.note}>
-          The ones you did not use come back in tomorrow’s review, so they are fresh for next time.
+      {scheduled ? (
+        <Text style={lessonText.small}>
+          {avoided.length
+            ? 'The ones you did not use come back in tomorrow’s review.'
+            : 'You used every line from the scene.'}
         </Text>
-      ) : (
-        <Text style={styles.note}>You used every phrase from the unit. Nicely done.</Text>
-      )}
+      ) : null}
 
-      {pending ? (
-        <Text style={styles.note}>Reviewing what you said…</Text>
-      ) : error ? (
-        <Text accessibilityRole="alert" style={styles.note}>
-          {error}
-        </Text>
-      ) : review ? (
+      {review?.facts.length ? (
         <>
-          <Text style={styles.label}>
-            {review.corrections.length ? 'You said · People say' : 'Corrections'}
-          </Text>
-          {review.corrections.length ? (
-            review.corrections.map((item) => (
-              <View key={`${item.said}-${item.better}`} style={styles.correction}>
-                <Text style={styles.said}>{item.said}</Text>
-                <View style={styles.betterRow}>
-                  <Text style={[styles.better, { color: accent }]}>{item.better}</Text>
-                  <AudioIconButton
-                    speech={speech}
-                    text={item.better}
-                    label={`Hear: ${item.better}`}
-                    size={40}
-                  />
-                </View>
-                <Text style={styles.why}>{item.why}</Text>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.note}>Nothing to correct this time.</Text>
-          )}
-          {review.tip ? (
-            <>
-              <Text style={styles.label}>Tip for next time</Text>
-              <Text style={styles.body}>{review.tip}</Text>
-            </>
-          ) : null}
-          {review.facts.length ? (
-            <>
-              <Text style={styles.label}>Your coach will remember</Text>
-              {review.facts.map((fact) => (
-                <Text key={fact} style={styles.body}>
-                  · {fact}
-                </Text>
-              ))}
-            </>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
+          <Eyebrow>Your coach will remember</Eyebrow>
+          {review.facts.map((fact) => (
+            <Text key={fact} style={lessonText.lead}>
+              · {fact}
+            </Text>
+          ))}
+          <TextButton
             onPress={() => router.push('/coach-memory' as Href)}
-            style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
-          >
-            <Text style={styles.linkText}>See or change what your coach remembers</Text>
-            <MaterialCommunityIcons name="chevron-right" size={18} color={Palette.cream} />
-          </Pressable>
+            title="See or change what it remembers"
+          />
         </>
       ) : null}
     </Animated.View>
@@ -127,57 +132,38 @@ export function CallReviewCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: OnDark.fill,
-    borderColor: OnDark.line,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    gap: space(2),
-    padding: space(4),
+  stack: { gap: space(3) },
+  grow: { flex: 1 },
+  said: {
+    color: Paper.textSecondary,
+    fontFamily: VokaFonts.script,
+    fontSize: FontSize.body,
+    lineHeight: LineHeight.body,
+    textDecorationLine: 'line-through',
   },
-  title: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
-  label: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    letterSpacing: 0.6,
-    marginTop: space(2),
-    textTransform: 'uppercase',
+  better: { alignItems: 'center', flexDirection: 'row', gap: space(3) },
+  betterText: {
+    color: Paper.text,
+    fontFamily: VokaFonts.scriptBold,
+    fontSize: FontSize.body,
+    lineHeight: LineHeight.body,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
   chip: {
     alignItems: 'center',
-    borderColor: OnDark.border,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
+    borderColor: Palette.edge,
+    borderRadius: Radius.md,
+    borderWidth: Stroke.control,
     flexDirection: 'row',
-    gap: space(2),
-    paddingHorizontal: space(2),
+    gap: space(1.5),
+    paddingHorizontal: space(3),
     paddingVertical: space(2),
   },
-  chipText: { color: Palette.cream, fontFamily: VokaFonts.bodyMedium, fontSize: FontSize.label },
-  note: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.body,
+  chipText: {
+    color: OnStage.text,
+    flexShrink: 1,
+    fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
   },
-  body: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  correction: { gap: space(1), paddingVertical: space(1) },
-  said: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.body,
-    textDecorationLine: 'line-through',
-  },
-  betterRow: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  better: { flex: 1, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
-  why: { color: OnDark.textSecondary, fontFamily: VokaFonts.body, fontSize: FontSize.label },
-  link: { alignItems: 'center', flexDirection: 'row', gap: space(2), minHeight: 44 },
-  linkText: { color: Palette.cream, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
 });

@@ -1,5 +1,7 @@
 # Voka Plus launch plan
 
+> **Not in use.** The app sells the German A1 Pass instead (`docs/pass.md`). The server code described here is still deployed, switched off, for a later subscription; the app's plan screen is gone.
+
 Audit date: 24 September 2026. Status: **not live**. This document records the
 implementation and owner decisions needed before accepting subscription payments.
 It does not activate a store product, change an AI allowance, or approve a price.

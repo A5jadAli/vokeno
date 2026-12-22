@@ -1,27 +1,21 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
+import { ScreenTrack } from '@/components/accent-context';
+import { PressableFace, Segmented } from '@/components/film';
+import { Icon } from '@/components/icon';
+import { ActionBar, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { Page } from '@/components/page';
 import { TestDatePicker } from '@/components/test-date-picker';
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
-import {
-  Dark,
-  FontSize,
-  LineHeight,
-  OnDark,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { IconSize, OnStage, Palette, Radius, space, Stroke } from '@/constants/theme';
 import { defaultGoalLevel, goalLevels } from '@/features/coaching/goal-plan';
-import { useCoachingStore, testDateFor } from '@/features/coaching/store';
-import { exams, levelLabel } from '@/features/foundations/level-status';
+import { testDateFor, useCoachingStore } from '@/features/coaching/store';
+import { exams } from '@/features/foundations/level-status';
 import type { LessonLevel } from '@/features/foundations/types';
-import { formatTestDate, parseDateOnly, toDateOnly } from '@/features/profile/test-date';
-import { languageDetails, trackColors } from '@/features/language/config';
 import { useLanguageSelection } from '@/features/language/selection';
+import { isLevelOpen } from '@/features/launch/open';
+import { formatTestDate, parseDateOnly, toDateOnly } from '@/features/profile/test-date';
 
 function initialDate(saved: string | null) {
   const parsed = parseDateOnly(saved);
@@ -34,6 +28,7 @@ function initialDate(saved: string | null) {
   return nextMonth;
 }
 
+/** Your goal (S34): the level and the day. Today and You plan towards it. */
 export default function TestDateScreen() {
   const router = useRouter();
   const track = useLanguageSelection((state) => state.track);
@@ -41,82 +36,64 @@ export default function TestDateScreen() {
   const setTestDate = useCoachingStore((state) => state.setTestDate);
   const choices = useCoachingStore((state) => state.preferences[track]);
   const progress = useCoachingStore((state) => state.foundations);
-  const colors = trackColors[track];
-  const levels = goalLevels(track);
-  const [level, setLevel] = useState<LessonLevel>(
-    () => choices.goalLevel ?? defaultGoalLevel(progress, track, choices.startAt),
-  );
+  const levels = goalLevels(track).filter((level) => isLevelOpen(track, level));
+  const [level, setLevel] = useState<LessonLevel>(() => {
+    const wanted = choices.goalLevel ?? defaultGoalLevel(progress, track, choices.startAt);
+    return levels.includes(wanted) ? wanted : (levels[0] ?? wanted);
+  });
   const [draft, setDraft] = useState(() => initialDate(savedDate));
   const [pickerVisible, setPickerVisible] = useState(Platform.OS !== 'android');
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-
-  const save = () => {
-    setTestDate(track, toDateOnly(draft), level);
-    router.back();
-  };
+  const exam = exams[track]?.[level];
 
   return (
-    <AppScreen backgroundColor={Palette.ink} dark showNav={false}>
-      <View style={styles.header}>
-        <HeaderBack dark />
-        <Text style={styles.headerTitle}>Your goal</Text>
-        <View style={styles.spacer} />
-      </View>
-      <View style={styles.body}>
-        <View style={[styles.icon, { backgroundColor: colors.accent }]}>
-          <MaterialCommunityIcons color={colors.onAccent} name="flag-checkered" size={32} />
-        </View>
-        <Eyebrow color={colors.onDark}>Ready by your date</Eyebrow>
-        <Text style={styles.title}>Which level, and by when?</Text>
-        <Text style={styles.copy}>
-          An exam, a visa or a move. Vokeno plans your weeks to get there. It does not book the
-          exam.
-        </Text>
-
+    <ScreenTrack track={track}>
+      <Page
+        footer={
+          <ActionBar>
+            <PrimaryButton
+              onPress={() => {
+                setTestDate(track, toDateOnly(draft), level);
+                router.back();
+              }}
+              title="Save goal"
+            />
+            {savedDate ? (
+              <TextButton
+                onPress={() => {
+                  setTestDate(track, null);
+                  router.back();
+                }}
+                title="Remove goal"
+              />
+            ) : null}
+          </ActionBar>
+        }
+        lead="For an exam, a visa or a move. Vokeno plans your weeks to get there. It does not book the exam."
+        title={levels.length > 1 ? 'Which level, and by when?' : `${level}, by when?`}
+      >
         {levels.length > 1 ? (
-          <View accessibilityRole="radiogroup" style={styles.levels}>
-            {levels.map((item) => {
-              const chosen = item === level;
-              const exam = exams[track]?.[item];
-              return (
-                <Pressable
-                  key={item}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: chosen }}
-                  accessibilityLabel={`${languageDetails[track].name} ${levelLabel(track, item)}${exam ? `, ${exam}` : ''}`}
-                  onPress={() => setLevel(item)}
-                  style={[styles.level, chosen && { backgroundColor: Palette.cream }]}
-                >
-                  <Text style={[styles.levelText, chosen && styles.levelTextChosen]}>{item}</Text>
-                  {exam ? (
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.levelExam, chosen && styles.levelTextChosen]}
-                    >
-                      {exam.replace('-Zertifikat', '').replace(' or Cambridge', '')}
-                    </Text>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </View>
+          <Segmented
+            onChange={setLevel}
+            options={levels.map((item) => ({ value: item, label: item }))}
+            value={level}
+          />
         ) : null}
-
+        {exam ? <Text style={lessonText.lead}>Exam: {exam}</Text> : null}
         {Platform.OS === 'android' ? (
-          <Pressable
-            accessibilityLabel="Choose goal date"
-            accessibilityRole="button"
+          <PressableFace
+            accessibilityLabel={`Choose goal date. Now ${formatTestDate(toDateOnly(draft))}`}
             onPress={() => setPickerVisible(true)}
-            style={styles.dateButton}
+            radius={Radius.md}
+            style={styles.date}
           >
-            <MaterialCommunityIcons color={colors.onDark} name="calendar-month" size={23} />
-            <Text style={styles.dateButtonText}>{formatTestDate(toDateOnly(draft))}</Text>
-            <MaterialCommunityIcons color={Palette.cream} name="chevron-down" size={21} />
-          </Pressable>
+            <Text style={styles.dateText}>{formatTestDate(toDateOnly(draft))}</Text>
+            <Icon color={OnStage.text} name="calendar-blank" size={IconSize.default} />
+          </PressableFace>
         ) : null}
         {pickerVisible ? (
-          <View style={styles.pickerCard}>
+          <View style={Platform.OS === 'android' ? undefined : styles.picker}>
             <TestDatePicker
               minimumDate={today}
               onChange={(value, dismissed) => {
@@ -127,112 +104,23 @@ export default function TestDateScreen() {
             />
           </View>
         ) : null}
-
-        <Pressable
-          accessibilityRole="button"
-          onPress={save}
-          style={[styles.saveButton, { backgroundColor: Palette.cream }]}
-        >
-          <Text style={[styles.saveText, { color: Palette.ink }]}>Save goal</Text>
-        </Pressable>
-        {savedDate ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setTestDate(track, null);
-              router.back();
-            }}
-          >
-            <Text style={styles.removeText}>Remove goal</Text>
-          </Pressable>
-        ) : null}
-      </View>
-    </AppScreen>
+      </Page>
+    </ScreenTrack>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
+  date: {
     alignItems: 'center',
+    backgroundColor: Palette.surface,
+    borderColor: Palette.field,
+    borderRadius: Radius.md,
+    borderWidth: Stroke.control,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: space(4),
-  },
-  headerTitle: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
-  spacer: { width: 40 },
-  body: { padding: space(6), paddingTop: space(8) },
-  icon: {
-    alignItems: 'center',
-    borderRadius: Radius.xl,
-    height: 64,
-    justifyContent: 'center',
-    marginBottom: space(5),
-    width: 64,
-  },
-  title: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-    marginTop: space(2),
-  },
-  copy: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(3),
-  },
-  dateButton: {
-    alignItems: 'center',
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(3),
-    marginTop: space(6),
-    minHeight: 60,
+    minHeight: space(14),
     paddingHorizontal: space(4),
   },
-  dateButtonText: {
-    color: Palette.cream,
-    flex: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-  },
-  pickerCard: {
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.xl,
-    marginTop: space(6),
-    overflow: 'hidden',
-    padding: space(4),
-  },
-  saveButton: {
-    alignItems: 'center',
-    borderRadius: Radius.lg,
-    justifyContent: 'center',
-    marginTop: space(6),
-    minHeight: 58,
-  },
-  saveText: { fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  levels: { flexDirection: 'row', gap: space(2), marginTop: space(6) },
-  level: {
-    alignItems: 'center',
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.lg,
-    flex: 1,
-    gap: space(0.5),
-    minHeight: 60,
-    justifyContent: 'center',
-    paddingHorizontal: space(2),
-  },
-  levelText: { color: Palette.cream, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
-  levelExam: { color: OnDark.textFaint, fontFamily: VokaFonts.body, fontSize: FontSize.caption },
-  levelTextChosen: { color: Palette.ink },
-  removeText: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.label,
-    paddingVertical: space(4),
-    textAlign: 'center',
-  },
+  dateText: { ...StyleSheet.flatten(lessonText.lead), color: OnStage.text },
+  picker: { backgroundColor: Palette.surface, borderRadius: Radius.lg, padding: space(3) },
 });

@@ -5,6 +5,7 @@ import {
 } from '@/features/auth/supabase';
 import { parseSpokenAssessment } from '@/features/assessment/types';
 import type { LanguageTrack } from '@/features/language/config';
+import { usePassStore, type Known } from '@/features/pass/access';
 import type { TranscriptTurn } from './events';
 import type { EnglishGoal } from '../../../supabase/functions/_shared/english-reference';
 
@@ -13,14 +14,11 @@ export const conversationApiUrl =
 
 export const isConversationBackendConfigured = Boolean(conversationApiUrl);
 
-/** The free call for this unit has been used; more unit calls come with Plus. */
-export class FreeCallUsedError extends Error {
-  constructor(message?: string) {
-    super(
-      message ??
-        'You have used the free call for this unit. With Vokeno Plus you can repeat unit calls.',
-    );
-    this.name = 'FreeCallUsedError';
+/** The free call or the call minutes are used up; more come with the Pass. */
+export class NoCallsLeftError extends Error {
+  constructor(message = 'You have used the free call for this scene.') {
+    super(message);
+    this.name = 'NoCallsLeftError';
   }
 }
 
@@ -95,7 +93,8 @@ export async function createConversationRequest(
   };
 
   if (!response.ok) {
-    if (body.reason === 'free-call-used') throw new FreeCallUsedError(body.error);
+    if (body.reason === 'free-call-used' || body.reason === 'no-minutes')
+      throw new NoCallsLeftError(body.error);
     throw new Error(body.error ?? `Voice service returned ${response.status}.`);
   }
   if (!body.transport?.sdp) throw new Error('Voice service returned an invalid connection.');
@@ -108,7 +107,7 @@ export async function createConversationRequest(
     close: async () => {
       if (!leaseId) return;
       // Capture the creating account's token. Account switching must not close another account's call.
-      await fetch(conversationApiUrl, {
+      const ended = await fetch(conversationApiUrl, {
         method: 'POST',
         signal: AbortSignal.timeout(5000),
         headers: {
@@ -118,6 +117,9 @@ export async function createConversationRequest(
         },
         body: JSON.stringify({ action: 'end', leaseId }),
       });
+      const { pass } = (await ended.json()) as { pass?: Known };
+      if (pass && session)
+        usePassStore.getState().save(session.user.is_anonymous ? undefined : session.user.id, pass);
     },
   };
 }

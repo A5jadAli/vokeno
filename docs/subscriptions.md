@@ -1,5 +1,7 @@
 # Subscription implementation and setup
 
+> **Not in use.** The app sells the German A1 Pass instead (`docs/pass.md`). The server code described here is still deployed, switched off, for a later subscription; the app's plan screen is gone.
+
 Status: code implemented and deployed to the Vokeno preview backend on 24 September
 2026, with **billing and sales disabled**. The Android client is published to the
 preview OTA channel. No real purchase can be verified until store setup is complete.

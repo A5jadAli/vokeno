@@ -131,6 +131,8 @@ describe('what a listener heard of a spoken line', () => {
       ),
     ).toBe('understood');
     expect(heard('Morgen! Ich heiß Alex.', 'Morgen. Ich heiße Alex.')).toBe('understood');
+    // A line with both forms keeps both.
+    expect(heard('Ein Zimmer für eine Nacht.', 'Ein Zimmer für eine Nacht.')).toBe('understood');
     expect(heard('Noch mal, bitte. Langsamer, bitte.', 'Nochmal, bitte. Langsamer, bitte.')).toBe(
       'understood',
     );

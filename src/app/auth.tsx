@@ -1,23 +1,17 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import {
-  Image,
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
+import { Field, PressableFace } from '@/components/film';
+import { Icon } from '@/components/icon';
+import { lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { Page } from '@/components/page';
 import {
-  Brand,
-  Feedback,
   FontSize,
+  IconSize,
   LineHeight,
+  OnStage,
   Palette,
   Radius,
   space,
@@ -259,429 +253,252 @@ export default function AuthScreen() {
   const passwordChecks = getPasswordChecks(password);
   const choosingPassword = mode === 'sign-up' || mode === 'reset';
 
-  return (
-    <AppScreen showNav={false} keyboardAware>
-      <View style={styles.header}>
-        <HeaderBack />
-        <Text style={styles.logo}>VOKENO</Text>
-        <View style={styles.spacer} />
-      </View>
-      <View style={styles.body}>
-        <View style={styles.icon}>
-          <MaterialCommunityIcons color={Brand.onAccent} name="account-voice" size={34} />
-        </View>
-        <Eyebrow color={Brand.accent}>Your Vokeno account</Eyebrow>
-        <Text style={styles.title}>
-          {mode === 'sign-in'
-            ? 'Welcome back'
-            : mode === 'sign-up'
-              ? 'Start speaking'
-              : mode === 'forgot'
-                ? 'Reset your password'
-                : 'Choose a new password'}
-        </Text>
-        <Text style={styles.subtitle}>
-          {mode === 'forgot'
-            ? 'We will email you a secure link that opens back in Vokeno.'
-            : mode === 'reset'
-              ? 'Choose a strong password. Your previous password will stop working.'
-              : 'Sign in securely to sync your learning progress across your devices.'}
-        </Text>
+  const legal = (
+    <Text style={[lessonText.small, styles.centered]}>
+      By continuing, you agree to the{' '}
+      <Text
+        accessibilityRole="link"
+        onPress={() => router.push('/legal/terms' as Href)}
+        style={styles.link}
+      >
+        Terms
+      </Text>{' '}
+      and{' '}
+      <Text
+        accessibilityRole="link"
+        onPress={() => router.push('/legal/privacy' as Href)}
+        style={styles.link}
+      >
+        Privacy policy
+      </Text>
+      .
+    </Text>
+  );
 
-        {googleEnabled && (mode === 'sign-in' || mode === 'sign-up') ? (
-          <View style={styles.social}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Continue with Google"
-              accessibilityState={{ busy: googleLoading, disabled: googleLoading || loading }}
-              disabled={googleLoading || loading}
-              onPress={() => void continueWithGoogle()}
-              style={({ pressed }) => [
-                styles.google,
-                (googleLoading || loading) && styles.primaryDisabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              {googleLoading ? (
-                <ActivityIndicator color={Palette.ink} />
-              ) : (
-                <Image
-                  accessibilityIgnoresInvertColors
-                  source={require('@/assets/images/google-g.png')}
-                  style={styles.googleLogo}
-                />
-              )}
-              <Text style={styles.googleText}>Continue with Google</Text>
-            </Pressable>
-            <Text style={styles.consentText}>
-              By continuing, you agree to the{' '}
-              <Text
-                accessibilityRole="link"
-                onPress={() => router.push('/legal/terms' as Href)}
-                style={styles.inlineLink}
-              >
-                Terms
-              </Text>{' '}
-              and{' '}
-              <Text
-                accessibilityRole="link"
-                onPress={() => router.push('/legal/privacy' as Href)}
-                style={styles.inlineLink}
-              >
-                Privacy policy
-              </Text>
-              .
-            </Text>
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or use email</Text>
-              <View style={styles.dividerLine} />
-            </View>
-          </View>
-        ) : null}
+  return (
+    <Page
+      keyboardAware
+      lead={
+        mode === 'forgot'
+          ? 'We will email you a secure link that opens back in Vokeno.'
+          : mode === 'reset'
+            ? 'Your previous password will stop working.'
+            : 'Keep your progress on every phone you use.'
+      }
+      title={
+        mode === 'sign-in'
+          ? 'Sign in'
+          : mode === 'sign-up'
+            ? 'Create an account'
+            : mode === 'forgot'
+              ? 'Reset your password'
+              : 'Choose a new password'
+      }
+    >
+      {googleEnabled && (mode === 'sign-in' || mode === 'sign-up') ? (
         <View style={styles.form}>
-          {mode === 'sign-up' ? (
-            <>
-              <Text style={styles.label}>Full name</Text>
-              <TextInput
-                autoCapitalize="words"
-                autoComplete="name"
-                onChangeText={setName}
-                placeholder="First and last name"
-                placeholderTextColor={Palette.muted}
-                returnKeyType="next"
-                style={styles.input}
-                value={name}
+          <PressableFace
+            accessibilityLabel="Continue with Google"
+            accessibilityState={{ busy: googleLoading }}
+            disabled={googleLoading || loading}
+            onPress={() => void continueWithGoogle()}
+            pressedFace={Palette.paperPressed}
+            radius={Radius.pill}
+            style={styles.google}
+          >
+            {googleLoading ? (
+              <ActivityIndicator color={Palette.black} />
+            ) : (
+              <Image
+                accessibilityIgnoresInvertColors
+                source={require('@/assets/images/google-g.png')}
+                style={styles.googleLogo}
               />
-            </>
-          ) : null}
-          {mode !== 'reset' ? (
-            <>
-              <Text style={styles.label}>Email</Text>
-              <TextInput
+            )}
+            <Text style={styles.googleText}>Continue with Google</Text>
+          </PressableFace>
+          <Text style={[lessonText.small, styles.centered]}>or use email</Text>
+        </View>
+      ) : null}
+      <View style={styles.form}>
+        {mode === 'sign-up' ? (
+          <Labelled label="Full name">
+            <Field
+              autoCapitalize="words"
+              autoComplete="name"
+              label="Full name"
+              onChangeText={setName}
+              placeholder="First and last name"
+              returnKeyType="next"
+              value={name}
+            />
+          </Labelled>
+        ) : null}
+        {mode !== 'reset' ? (
+          <Labelled label="Email">
+            <Field
+              autoCapitalize="none"
+              autoComplete="email"
+              autoCorrect={false}
+              keyboardType="email-address"
+              label="Email"
+              onChangeText={setEmail}
+              onSubmitEditing={mode === 'forgot' ? () => void submit() : undefined}
+              placeholder="you@example.com"
+              returnKeyType={mode === 'forgot' ? 'send' : 'next'}
+              value={email}
+            />
+          </Labelled>
+        ) : null}
+        {mode !== 'forgot' ? (
+          <Labelled label={mode === 'reset' ? 'New password' : 'Password'}>
+            <View>
+              <Field
                 autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
+                autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
                 autoCorrect={false}
-                onChangeText={setEmail}
-                onSubmitEditing={mode === 'forgot' ? () => void submit() : undefined}
-                placeholder="you@example.com"
-                placeholderTextColor={Palette.muted}
-                returnKeyType={mode === 'forgot' ? 'send' : 'next'}
-                style={styles.input}
-                value={email}
+                label={mode === 'reset' ? 'New password' : 'Password'}
+                onChangeText={setPassword}
+                onSubmitEditing={() => void submit()}
+                placeholder={choosingPassword ? 'Create a strong password' : 'Your password'}
+                returnKeyType="done"
+                secureTextEntry={!passwordVisible}
+                value={password}
               />
-            </>
-          ) : null}
-          {mode !== 'forgot' ? (
-            <>
-              <Text style={styles.label}>{mode === 'reset' ? 'New password' : 'Password'}</Text>
-              <View style={styles.passwordField}>
-                <TextInput
-                  autoCapitalize="none"
-                  autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
-                  autoCorrect={false}
-                  onChangeText={setPassword}
-                  onSubmitEditing={() => void submit()}
-                  placeholder={choosingPassword ? 'Create a strong password' : 'Your password'}
-                  placeholderTextColor={Palette.muted}
-                  returnKeyType="done"
-                  secureTextEntry={!passwordVisible}
-                  style={styles.passwordInput}
-                  value={password}
-                />
-                <Pressable
+              <View style={styles.reveal}>
+                <PressableFace
                   accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
-                  accessibilityRole="button"
-                  hitSlop={8}
                   onPress={() => setPasswordVisible((visible) => !visible)}
-                  style={({ pressed }) => [styles.passwordToggle, pressed && styles.pressed]}
+                  radius={Radius.pill}
+                  style={styles.revealButton}
                 >
-                  <MaterialCommunityIcons
-                    color={Palette.muted}
-                    name={passwordVisible ? 'eye-off-outline' : 'eye-outline'}
-                    size={22}
+                  <Icon
+                    color={OnStage.textSecondary}
+                    name={passwordVisible ? 'eye-slash' : 'eye'}
+                    size={IconSize.button}
                   />
-                </Pressable>
+                </PressableFace>
               </View>
-              {choosingPassword ? (
-                <View accessibilityLabel="Password requirements" style={styles.requirements}>
-                  {PASSWORD_REQUIREMENTS.map((requirement) => {
-                    const met = passwordChecks[requirement.key];
-                    return (
-                      <View
-                        key={requirement.key}
-                        accessible
-                        accessibilityLabel={`${requirement.label}: ${met ? 'met' : 'not met'}`}
-                        style={styles.requirementRow}
-                      >
-                        <MaterialCommunityIcons
-                          color={met ? Feedback.correctText : Palette.muted}
-                          name={met ? 'check-circle' : 'circle-outline'}
-                          size={15}
-                        />
-                        <Text style={[styles.requirementText, met && styles.requirementMet]}>
-                          {requirement.label}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                </View>
-              ) : null}
-              {mode === 'sign-in' ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setMode('forgot')}
-                  style={({ pressed }) => [styles.forgotButton, pressed && styles.linkPressed]}
-                >
-                  <Text style={styles.forgotText}>Forgot password?</Text>
-                </Pressable>
-              ) : null}
-            </>
-          ) : null}
-          {message ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              style={[
-                styles.message,
-                messageTone === 'success' ? styles.messageSuccess : styles.messageError,
-              ]}
-            >
-              {message}
-            </Text>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            disabled={loading || !isSupabaseConfigured}
-            onPress={() => void submit()}
-            style={({ pressed }) => [
-              styles.primary,
-              (loading || !isSupabaseConfigured) && styles.primaryDisabled,
-              pressed && styles.pressed,
+            </View>
+            {choosingPassword ? (
+              <View accessibilityLabel="Password requirements" style={styles.requirements}>
+                {PASSWORD_REQUIREMENTS.map((requirement) => {
+                  const met = passwordChecks[requirement.key];
+                  return (
+                    <View
+                      accessibilityLabel={`${requirement.label}: ${met ? 'met' : 'not met'}`}
+                      accessible
+                      key={requirement.key}
+                      style={styles.requirement}
+                    >
+                      <Icon
+                        color={met ? Palette.right : OnStage.textSecondary}
+                        name={met ? 'check-circle' : 'circle'}
+                        size={IconSize.chip}
+                      />
+                      <Text style={lessonText.small}>{requirement.label}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+          </Labelled>
+        ) : null}
+        {message ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[
+              lessonText.lead,
+              { color: messageTone === 'success' ? Palette.right : Palette.wrong },
             ]}
           >
-            {loading ? <ActivityIndicator color={Brand.onAccent} /> : null}
-            <Text style={styles.primaryText}>
-              {mode === 'sign-in'
-                ? 'Sign in'
-                : mode === 'sign-up'
-                  ? 'Create account'
-                  : mode === 'forgot'
-                    ? 'Send reset link'
-                    : 'Save new password'}
-            </Text>
-          </Pressable>
-          {mode === 'sign-up' ? (
-            <Text style={styles.consentText}>
-              By creating an account, you agree to the{' '}
-              <Text
-                accessibilityRole="link"
-                onPress={() => router.push('/legal/terms' as Href)}
-                style={styles.inlineLink}
-              >
-                Terms of use
-              </Text>{' '}
-              and acknowledge the{' '}
-              <Text
-                accessibilityRole="link"
-                onPress={() => router.push('/legal/privacy' as Href)}
-                style={styles.inlineLink}
-              >
-                Privacy policy
-              </Text>
-              .
-            </Text>
-          ) : null}
-        </View>
-
+            {message}
+          </Text>
+        ) : null}
+        <PrimaryButton
+          busy={loading}
+          disabled={loading || !isSupabaseConfigured}
+          onPress={() => void submit()}
+          title={
+            mode === 'sign-in'
+              ? 'Sign in'
+              : mode === 'sign-up'
+                ? 'Create account'
+                : mode === 'forgot'
+                  ? 'Send reset link'
+                  : 'Save new password'
+          }
+        />
+        {mode === 'sign-in' ? (
+          <TextButton onPress={() => setMode('forgot')} title="Forgot password?" />
+        ) : null}
         {mode !== 'reset' ? (
-          <Pressable
-            accessibilityRole="button"
+          <TextButton
             onPress={() => {
               setMessage('');
               setPassword('');
               setPasswordVisible(false);
               setMode((value) => (value === 'sign-in' ? 'sign-up' : 'sign-in'));
             }}
-            style={({ pressed }) => [styles.switchButton, pressed && styles.linkPressed]}
-          >
-            <Text style={styles.switchText}>
-              {mode === 'sign-in' ? (
-                <>
-                  New here? <Text style={styles.switchAction}>Create an account</Text>
-                </>
-              ) : mode === 'sign-up' ? (
-                <>
-                  Already registered? <Text style={styles.switchAction}>Sign in</Text>
-                </>
-              ) : (
-                <Text style={styles.switchAction}>Back to sign in</Text>
-              )}
-            </Text>
-          </Pressable>
+            title={
+              mode === 'sign-in'
+                ? 'Create an account'
+                : mode === 'sign-up'
+                  ? 'I already have an account'
+                  : 'Back to sign in'
+            }
+          />
         ) : null}
+        {mode === 'sign-up' || (googleEnabled && mode === 'sign-in') ? legal : null}
         {!isSupabaseConfigured ? (
-          <Text style={styles.availabilityNote}>
+          <Text style={[lessonText.small, styles.centered]}>
             Sign-in is temporarily unavailable. You can continue without an account.
           </Text>
         ) : null}
       </View>
-    </AppScreen>
+    </Page>
+  );
+}
+
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View style={styles.labelled}>
+      <Text style={styles.label}>{label}</Text>
+      {children}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: space(4),
-  },
-  spacer: { width: 40 },
-  logo: { color: Palette.ink, fontFamily: VokaFonts.displayExtraBold, fontSize: FontSize.heading },
-  body: { flex: 1, paddingHorizontal: space(6), paddingTop: space(4) },
-  icon: {
-    alignItems: 'center',
-    backgroundColor: Brand.accent,
-    borderRadius: Radius.xl,
-    height: 60,
-    justifyContent: 'center',
-    marginBottom: space(4),
-    width: 60,
-  },
-  title: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    marginTop: space(2),
-  },
-  subtitle: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(2),
-  },
-  social: { gap: space(2), marginTop: space(5) },
+  form: { gap: space(3) },
+  labelled: { gap: space(2) },
+  label: { ...StyleSheet.flatten(lessonText.small), color: OnStage.text },
   google: {
     alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 1.5,
+    backgroundColor: Palette.paper,
+    borderRadius: Radius.pill,
     flexDirection: 'row',
     gap: space(3),
     justifyContent: 'center',
-    minHeight: 58,
+    minHeight: space(14),
   },
-  googleLogo: { height: 22, width: 22 },
-  googleText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  divider: { alignItems: 'center', flexDirection: 'row', gap: space(3), marginTop: space(2) },
-  dividerLine: { backgroundColor: Palette.line, flex: 1, height: 1 },
-  dividerText: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-  },
-  form: { gap: space(2), marginTop: space(2) },
-  label: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    marginTop: space(1),
-  },
-  input: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    minHeight: 52,
-    paddingHorizontal: space(4),
-  },
-  passwordField: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    minHeight: 52,
-  },
-  passwordInput: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    minHeight: 52,
-    paddingLeft: space(4),
-    paddingRight: space(2),
-  },
-  passwordToggle: {
-    alignItems: 'center',
-    height: 48,
-    justifyContent: 'center',
-    width: 52,
-  },
-  requirements: { gap: space(1), marginBottom: space(1), marginTop: space(1) },
-  requirementRow: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  requirementText: { color: Palette.muted, fontFamily: VokaFonts.body, fontSize: FontSize.caption },
-  requirementMet: { color: Feedback.correctText },
-  message: {
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-  },
-  messageError: { color: Feedback.wrongText },
-  messageSuccess: { color: Feedback.correctText },
-  forgotButton: { alignSelf: 'flex-end', paddingBottom: space(0.5), paddingTop: space(0.5) },
-  forgotText: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    textDecorationLine: 'underline',
-  },
-  primary: {
-    alignItems: 'center',
-    backgroundColor: Brand.accent,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(2),
-    justifyContent: 'center',
-    marginTop: space(2),
-    minHeight: 58,
-  },
-  primaryDisabled: { opacity: 0.55 },
-  primaryText: {
-    color: Brand.onAccent,
+  googleLogo: { height: IconSize.button, width: IconSize.button },
+  googleText: {
+    color: Palette.black,
     fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.heading,
+    fontSize: FontSize.body,
+    lineHeight: LineHeight.body,
   },
-  consentText: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(1),
-    textAlign: 'center',
+  reveal: { bottom: 0, end: space(1), justifyContent: 'center', position: 'absolute', top: 0 },
+  revealButton: {
+    alignItems: 'center',
+    borderRadius: Radius.pill,
+    height: space(12),
+    justifyContent: 'center',
+    width: space(12),
   },
-  inlineLink: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    textDecorationLine: 'underline',
-  },
-  switchButton: { alignItems: 'center', minHeight: 50, paddingTop: space(4) },
-  switchText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
-  switchAction: { textDecorationLine: 'underline' },
-  linkPressed: { opacity: 0.55 },
-  availabilityNote: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.caption,
-    marginTop: space(3),
-    textAlign: 'center',
-  },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.99 }] },
+  requirements: { gap: space(1) },
+  requirement: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
+  link: { color: OnStage.text, textDecorationLine: 'underline' },
+  centered: { textAlign: 'center' },
 });

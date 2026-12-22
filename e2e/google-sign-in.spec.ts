@@ -55,7 +55,7 @@ test('Continue with Google signs the learner in and lands on their profile', asy
   await page.goto('/auth');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
 
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/progress$/);
   await expect(page.getByText('Google Learner', { exact: true })).toBeVisible();
   expect(authorizeRequests).toHaveLength(1);
   expect(authorizeRequests[0].searchParams.get('provider')).toBe('google');

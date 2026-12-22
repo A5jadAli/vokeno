@@ -15,3 +15,6 @@ brag-output*/
 # Status cells change one line at a time; realigning the table would rewrite every row and make
 # unit branches conflict.
 docs/content-backlog.md
+# A frozen copy of the design spec, checked by its sha256 against the artifact server.
+# Never reformat it: one changed byte breaks that check.
+docs/design/foundation-2.0/

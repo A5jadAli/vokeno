@@ -1,44 +1,63 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
   Linking,
-  Pressable,
   StyleSheet,
-  Switch,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { haptic } from '@/features/feedback/haptics';
-import { BottomSheet } from '@/components/bottom-sheet';
-import { ReportContent } from '@/components/report-content';
-import { VoiceLine, VoiceLineMark } from '@/components/voice-line';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
+import { ScreenTrack } from '@/components/accent-context';
+import { CoachFace } from '@/components/coach-face';
+import { BottomSheet } from '@/components/bottom-sheet';
 import {
-  Dark,
-  Feedback,
+  Eyebrow,
+  PaperPage,
+  paperText,
+  PressableFace,
+  ScriptLine,
+  ScriptName,
+  SecondaryButton,
+  Slug,
+  Subtitle,
+  TitleCard,
+} from '@/components/film';
+import { Icon } from '@/components/icon';
+import { ActionBar, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { ReportContent } from '@/components/report-content';
+import { VoiceLine } from '@/components/voice-line';
+import { AppScreen, HeaderBack } from '@/components/voka-ui';
+import {
   FontSize,
+  Frame,
+  Grade,
+  IconSize,
   LineHeight,
-  OnDark,
+  OnStage,
   Palette,
+  Paper,
   Radius,
   space,
   VokaFonts,
 } from '@/constants/theme';
+import { faceFor, moodsFor } from '@/features/art/pictures';
+import { haptic } from '@/features/feedback/haptics';
 import { useAssessmentStore } from '@/features/assessment/store';
 import { useCoachingStore } from '@/features/coaching/store';
 import {
   type CallReview,
   createAssessmentRequest,
   createCallReview,
-  FreeCallUsedError,
+  NoCallsLeftError,
   isConversationBackendConfigured,
 } from '@/features/conversation/backend';
 import { CallReviewCard } from '@/components/call-review-card';
+import { passOn, usePassStore } from '@/features/pass/access';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
 import { bringBackSooner, cardsForPhrases } from '@/features/coaching/unit-call-review';
 import {
@@ -74,15 +93,14 @@ import type {
 } from '@/features/conversation/realtime-types';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { recordUsage } from '@/features/usage/usage';
-import { trackColors, type LanguageTrack } from '@/features/language/config';
 import { getCurriculumUnit } from '@/features/curriculum/catalog';
 import { formatClock, useMockNotes } from '@/features/speaking-mock/store';
 import {
   getSpeakingCard,
   type SpeakingCard,
 } from '../../supabase/functions/_shared/speaking-cards';
+import { rudeOpening } from '../../supabase/functions/_shared/coach-tone';
 import { LanguageSwitch } from '@/components/language-switch';
-import { contentLevel } from '@/features/foundations/level-status';
 
 const BRIEF_OPENING =
   'Keep this opening very short: one brief greeting and one simple question, under eight seconds of speech. Then stop and wait for the learner.';
@@ -101,13 +119,15 @@ const statusCopy: Record<RealtimeSessionStatus | 'idle', string> = {
 };
 
 const statusHint: Partial<Record<RealtimeSessionStatus | 'idle', string>> = {
-  idle: 'Tap start. Your AI coach says hello first, then it’s your turn.',
+  idle: 'Your AI coach speaks first.',
   connecting: 'This takes a few seconds. Your coach will speak first.',
   joining: 'Listen first. Your microphone opens when your coach finishes.',
 };
 
 export default function ConversationScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const params = useLocalSearchParams<{
     diagnostic?: string;
     practice?: string;
@@ -184,6 +204,7 @@ export default function ConversationScreen() {
     coachTonePreference === 'adaptive' &&
     practiceDates.length >= 3 &&
     storedSignals.some((signal) => signal.track === track && signal.count >= 3);
+  const setCoachTone = useCoachingStore((state) => state.setCoachTone);
   const activeCoachTone =
     coachTonePreference === 'tough' || useAdaptiveToughCoach ? 'tough' : 'supportive';
   const requestedUnit = getCurriculumUnit(params.unit);
@@ -197,12 +218,16 @@ export default function ConversationScreen() {
   const [callReviewError, setCallReviewError] = useState('');
   const [callPhrases, setCallPhrases] = useState<(UnitCallPhrase & { used: boolean })[]>([]);
   const [callTooShort, setCallTooShort] = useState(false);
-  const [freeCallUsed, setFreeCallUsed] = useState(false);
+  const [noCallsLeft, setNoCallsLeft] = useState(false);
+  const owned = usePassStore((state) => state.owned);
   const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(UNIT_CALL_SECONDS);
   const callReviewedRef = useRef(false);
   const requestedCard = getSpeakingCard(params.card);
   const examCard = requestedCard?.track === track ? requestedCard : undefined;
+  // The exam partner and the level check stay neutral, on the server too.
+  const canBeRude = track === 'DE' && !examCard && !diagnostic;
+  const rude = canBeRude && activeCoachTone === 'tough';
   const baseMode = getConversationMode(track);
   const mode = unitCall
     ? {
@@ -232,8 +257,14 @@ export default function ConversationScreen() {
                   : 'Run a brief spoken Spanish check in everyday Mexican Spanish. First ask the learner to read: “El autobús al centro sale a las nueve.” Then ask two short practical questions. Explain that the result is only a broad, non-certified estimate.',
             title: 'Spoken level check',
           }
-        : baseMode;
-  const darkAccent = trackColors[track].onDark;
+        : canBeRude
+          ? {
+              ...baseMode,
+              description: rude
+                ? 'Your AI coach speaks first. Don’t expect manners.'
+                : 'Your AI coach speaks first. Take your time.',
+            }
+          : baseMode;
   const active = !['ended', 'error', 'idle'].includes(status);
 
   const releaseSession = useCallback(() => {
@@ -422,7 +453,7 @@ export default function ConversationScreen() {
         // Android permission dialog or returning from another application.
         setStatus(access === 'enabled' ? 'idle' : 'error');
         if (access === 'enabled') {
-          setMicrophoneHint('Microphone enabled. Tap Start conversation when you are ready.');
+          setMicrophoneHint('Microphone enabled. Tap Start talking when you are ready.');
         } else {
           setPermissionBlocked(access === 'blocked');
           setError(
@@ -458,7 +489,7 @@ export default function ConversationScreen() {
     setCallReviewError('');
     setCallPhrases([]);
     setCallTooShort(false);
-    setFreeCallUsed(false);
+    setNoCallsLeft(false);
     callReviewedRef.current = false;
     userTurnIdsRef.current.clear();
     const generation = ++generationRef.current;
@@ -512,12 +543,14 @@ export default function ConversationScreen() {
         practice: diagnostic ? 'diagnostic' : 'conversation',
         signal: startAbort.signal,
         // The learner waits with a closed microphone during the greeting, so keep it short.
-        starter: unitCall
-          ? unitCallOpening(unitCall, englishReference) +
-            (track === 'EN' ? '' : ` ${BRIEF_OPENING}`)
-          : examCard
-            ? mode.starter
-            : `${mode.starter} ${BRIEF_OPENING}`,
+        starter: rude
+          ? rudeOpening({ call: unitCall, about: unit?.outcome })
+          : unitCall
+            ? unitCallOpening(unitCall, englishReference) +
+              (track === 'EN' ? '' : ` ${BRIEF_OPENING}`)
+            : examCard
+              ? mode.starter
+              : `${mode.starter} ${BRIEF_OPENING}`,
         startMuted: true,
         track,
         unitId: unitCall ? undefined : unit?.id,
@@ -546,7 +579,7 @@ export default function ConversationScreen() {
     } catch (reason) {
       if (startAbort.signal.aborted || generationRef.current !== generation) return;
       releaseSession();
-      if (reason instanceof FreeCallUsedError) setFreeCallUsed(true);
+      if (reason instanceof NoCallsLeftError) setNoCallsLeft(true);
       setError(reason instanceof Error ? reason.message : 'The live coach could not connect.');
       setStatus('error');
     } finally {
@@ -625,684 +658,317 @@ export default function ConversationScreen() {
   useEffect(() => {
     if (!lineLive) voiceLevel.set(0);
   }, [lineLive, voiceLevel]);
-  return (
-    <AppScreen activeNav="practice" backgroundColor={Palette.ink} dark>
-      <View style={styles.header}>
-        <HeaderBack dark />
-        {/* Named for what it is; nothing here claims to be live before a call starts. */}
-        <Text numberOfLines={1} style={styles.logo}>
-          {unitCall
-            ? `Call with ${unitCall.addressedAs ?? unitCall.character}`
-            : examCard
-              ? 'Speaking mock'
-              : diagnostic
-                ? 'Level check'
-                : 'Live practice'}
-        </Text>
-        <Pressable
-          accessibilityLabel="About this call"
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => setAboutOpen(true)}
-          style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}
-        >
-          <MaterialCommunityIcons color={Palette.cream} name="information-outline" size={24} />
-        </Pressable>
-      </View>
+  const coachName = unitCall ? (unitCall.addressedAs ?? unitCall.character) : undefined;
+  // The rude coach has a face for waiting and one for shouting; the kind one is Frau Schulz.
+  const moods = rude ? moodsFor(unitCall?.character) : undefined;
+  const face =
+    moods?.waiting ??
+    faceFor(track, unitCall?.character ?? (examCard || diagnostic ? undefined : 'Frau Schulz'));
+  const speaking =
+    status === 'speaking' ||
+    (status === 'joining' && turns.some((turn) => turn.role === 'assistant'));
+  // A general German call already says who speaks first.
+  const general = canBeRude && !unitCall && !unit;
+  const hint = microphoneHint || (general && status === 'idle' ? '' : statusHint[status]);
+  const userTurns = turns.filter((turn) => turn.role === 'user').length;
+  const heading = coachName
+    ? `Call with ${coachName}`
+    : examCard
+      ? 'Speaking exam'
+      : diagnostic
+        ? 'Level check'
+        : 'Live practice';
+  const openMicrophoneSettings = () =>
+    void Linking.openSettings().catch(() =>
+      setError('Open your phone settings, then Vokeno, Permissions and Microphone.'),
+    );
+  const phrases = unitCall
+    ? callPhrases.length
+      ? []
+      : unitCall.phrases.map((item) => item.say)
+    : unit && !examCard
+      ? unit.phrases.map((item) => item.phrase)
+      : [];
 
-      {/* The small print lives here, so the line and Start are most of what the screen shows. */}
-      <BottomSheet
-        visible={aboutOpen}
-        onClose={() => setAboutOpen(false)}
-        closeLabel="Close about this call"
+  // What stays in reach during the call: hang up and mute, or the button that starts one.
+  const footer = active ? (
+    <View style={styles.controls}>
+      <PressableFace
+        accessibilityLabel={muted ? 'Unmute microphone' : 'Mute microphone'}
+        accessibilityState={{ selected: muted }}
+        onPress={toggleMute}
+        radius={Radius.pill}
+        style={[styles.control, muted && styles.controlOn]}
       >
-        <View style={styles.about}>
-          <Text accessibilityRole="header" style={styles.aboutTitle}>
-            About this call
-          </Text>
-          {[
-            unitCall
-              ? `Three minutes with ${unitCall.addressedAs ?? unitCall.character}. Corrections are on.`
-              : 'Up to five minutes.',
-            'Stop any time; the microphone stops when you leave.',
-            'Replies use your phone’s current audio output, including Bluetooth.',
-            'Pauses and requests for help become gentle tips. No made-up scores.',
-            'Microphone audio is processed only for this live session. Captions are generated live and may contain mistakes.',
-          ].map((line) => (
-            <View key={line} style={styles.aboutRow}>
-              <View style={styles.aboutDot} />
-              <Text style={styles.aboutText}>{line}</Text>
-            </View>
-          ))}
-        </View>
-      </BottomSheet>
+        <Icon
+          color={muted ? Palette.black : OnStage.text}
+          name={muted ? 'microphone-slash' : 'microphone'}
+        />
+      </PressableFace>
+      <PressableFace
+        accessibilityLabel="End conversation"
+        disabled={assessmentPending}
+        onPress={() => void stop()}
+        radius={Radius.pill}
+        style={[styles.control, styles.end]}
+      >
+        <Icon color={OnStage.text} name="phone-disconnect" />
+      </PressableFace>
+    </View>
+  ) : (
+    <ActionBar>
+      <PrimaryButton
+        accessibilityLabel="Start live conversation"
+        busy={permissionPending || assessmentPending}
+        disabled={assessmentPending || permissionPending}
+        onPress={start}
+        title={
+          permissionPending
+            ? 'Checking microphone…'
+            : assessmentPending
+              ? 'Calculating result…'
+              : status === 'error'
+                ? 'Try again'
+                : status === 'ended'
+                  ? 'Start a new conversation'
+                  : unitCall
+                    ? 'Start the call'
+                    : 'Start talking'
+        }
+      />
+      {status === 'ended' && userTurns >= 2 ? (
+        <TextButton onPress={() => router.replace(`/?track=${track}` as Href)} title="Done" />
+      ) : null}
+    </ActionBar>
+  );
 
-      <View style={styles.body}>
-        <Eyebrow color={darkAccent}>
-          {examCard
-            ? 'Exam mock'
-            : unitCall
-              ? `Unit ${unitCall.unitNumber} call`
-              : 'Natural conversation'}{' '}
-          · <LevelText track={track} level={mode.level} />
-        </Eyebrow>
-        <Text style={styles.title}>{mode.title}</Text>
-        <Text style={styles.description}>{mode.description}</Text>
-
-        {unitCall && !callPhrases.length ? (
-          <View style={styles.practiceCard}>
-            <View style={styles.practiceHeading}>
-              <MaterialCommunityIcons color={darkAccent} name="target" size={18} />
-              <Text style={styles.practiceFocus}>Try to use these from the unit</Text>
+  return (
+    <ScreenTrack track={track}>
+      <AppScreen backgroundColor={Palette.black} bleed footer={footer} showNav={false}>
+        <View>
+          {face ? (
+            <CoachFace
+              height={windowHeight * (active ? 0.44 : status === 'idle' ? 0.5 : 0.3)}
+              shouting={moods?.shouting}
+              speaking={speaking}
+              waiting={face}
+            />
+          ) : (
+            <View style={{ height: insets.top + space(16) }} />
+          )}
+          <View style={[styles.top, { top: insets.top + space(1) }]}>
+            <HeaderBack />
+            <View style={styles.heading}>
+              <Text numberOfLines={1} style={styles.headingText}>
+                {unitCall && active && callStartedAt !== null
+                  ? `${heading} · ${formatClock(secondsLeft * 1000)}`
+                  : heading}
+              </Text>
             </View>
-            <View style={styles.phraseRow}>
-              {unitCall.phrases.map((item) => (
-                <Text key={item.say} style={styles.phraseChip}>
-                  {item.say}
-                </Text>
-              ))}
-            </View>
+            <PressableFace
+              accessibilityLabel="Show live captions"
+              accessibilityRole="switch"
+              accessibilityState={{ checked: captions }}
+              onPress={() => setCaptions(!captions)}
+              radius={Radius.pill}
+              style={[styles.small, captions && styles.controlOn]}
+            >
+              <Icon
+                color={captions ? Palette.black : OnStage.text}
+                name="subtitles"
+                size={IconSize.button}
+              />
+            </PressableFace>
+            <PressableFace
+              accessibilityLabel="About this call"
+              onPress={() => setAboutOpen(true)}
+              radius={Radius.pill}
+              style={styles.small}
+            >
+              <Icon color={OnStage.text} name="info" size={IconSize.button} />
+            </PressableFace>
           </View>
-        ) : null}
+        </View>
 
-        {!diagnostic && !unit && !unitCall ? (
-          <View style={styles.languageRow}>
+        {/* The small print lives here, so the person and Start are most of what the screen shows. */}
+        <BottomSheet
+          closeLabel="Close about this call"
+          onClose={() => setAboutOpen(false)}
+          visible={aboutOpen}
+        >
+          <View style={styles.about}>
+            <Text accessibilityRole="header" style={lessonText.prompt}>
+              About this call
+            </Text>
+            {[
+              unitCall
+                ? `Three minutes with ${coachName}. Corrections are on.`
+                : 'Up to five minutes.',
+              'Stop any time; the microphone stops when you leave.',
+              'Pauses and requests for help become gentle tips. No made-up scores.',
+              'Microphone audio is processed only for this live session. Captions are generated live and may contain mistakes.',
+              'Replies are generated by AI and can be wrong.',
+            ].map((line) => (
+              <Text key={line} style={lessonText.lead}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        </BottomSheet>
+
+        <View style={styles.body}>
+          {active ? null : (
+            <>
+              <TitleCard center size="creditsTitle">
+                {mode.title}
+              </TitleCard>
+              {status === 'idle' ? (
+                <Text style={[lessonText.lead, styles.centered]}>{mode.description}</Text>
+              ) : null}
+            </>
+          )}
+
+          {active && captions ? <Captions coach={coachName ?? 'Coach'} turns={turns} /> : null}
+
+          {/* The voice line: lime while the call is live, moving only with a real voice. */}
+          <View style={status === 'idle' && !permissionPending ? undefined : styles.line}>
+            {status === 'connecting' || permissionPending ? (
+              <ActivityIndicator color={Palette.paper} size="large" />
+            ) : lineLive ? (
+              <VoiceLine color={Palette.lime} level={voiceLevel} />
+            ) : null}
+          </View>
+          {status === 'idle' && !permissionPending ? null : (
+            <Text accessibilityLiveRegion="polite" style={[lessonText.lead, styles.centered]}>
+              {permissionPending ? 'Getting your microphone ready…' : statusCopy[status]}
+            </Text>
+          )}
+          {hint ? <Text style={[lessonText.small, styles.centered]}>{hint}</Text> : null}
+          {status === 'idle' && !permissionPending && canBeRude ? (
+            <TextButton
+              onPress={() => setCoachTone(rude ? 'supportive' : 'tough')}
+              title={rude ? 'Rude coach. Make it kind' : 'Kind coach. Make it rude'}
+            />
+          ) : null}
+          {error ? (
+            <Text accessibilityRole="alert" style={[lessonText.lead, styles.error]}>
+              {error}
+            </Text>
+          ) : null}
+
+          {lineLive && microphoneDead ? (
+            <View accessibilityLiveRegion="assertive" accessibilityRole="alert" style={styles.card}>
+              <Text style={lessonText.line}>We can’t hear your microphone</Text>
+              <Text style={lessonText.lead}>
+                Another app or a Bluetooth headset may be using it. Close other apps that record,
+                then end this call and start a new one.
+              </Text>
+              <SecondaryButton onPress={() => void stop()} title="End call" />
+              <TextButton onPress={openMicrophoneSettings} title="Microphone settings" />
+            </View>
+          ) : null}
+          {permissionBlocked ? (
+            <SecondaryButton onPress={openMicrophoneSettings} title="Open microphone settings" />
+          ) : null}
+          {noCallsLeft && passOn ? (
+            <SecondaryButton
+              onPress={() => router.push('/pass' as Href)}
+              title={owned ? 'Add call minutes' : 'See the German A1 Pass'}
+            />
+          ) : null}
+          {diagnostic && status === 'ended' && turns.length > 0 ? (
+            <SecondaryButton
+              disabled={assessmentPending}
+              onPress={() => void calculateAssessment()}
+              title={error ? 'Try the result again' : 'Show my result'}
+            />
+          ) : null}
+
+          {phrases.length ? (
+            <View style={styles.phrases}>
+              <Eyebrow>{unitCall ? 'Try to use these' : 'Useful lines'}</Eyebrow>
+              <View style={styles.chips}>
+                {phrases.map((phrase) => (
+                  <Text key={phrase} style={styles.chip}>
+                    {phrase}
+                  </Text>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {examCard ? <ExamCardPanel active={active} card={examCard} /> : null}
+          {!diagnostic && !unit && !unitCall && !active && !permissionPending ? (
             <LanguageSwitch
-              disabled={active || permissionPending}
-              groupLabel="Conversation language"
-              itemLabel={(name) => `${name} conversation`}
               onChange={(item) => {
                 setTrack(item);
                 setError('');
                 setStatus('idle');
               }}
-              tone="dark"
               track={track}
             />
-          </View>
-        ) : null}
+          ) : null}
 
-        {examCard ? <ExamCardPanel card={examCard} active={active} /> : null}
-        {unit && !examCard ? (
-          <View style={styles.practiceCard}>
-            <View style={styles.practiceHeading}>
-              <VoiceLineMark color={Palette.lime} />
-              <Text style={styles.practiceFocus}>{unit.pronunciationFocus}</Text>
-            </View>
-            <View style={styles.phraseRow}>
-              {unit.phrases.map((phrase) => (
-                <Text key={phrase.phrase} style={styles.phraseChip}>
-                  {phrase.phrase}
-                </Text>
+          {unitCall && callPhrases.length ? (
+            <CallReviewCard
+              accent={Grade[track].grade}
+              error={callReviewError}
+              pending={callReviewPending}
+              phrases={callPhrases}
+              review={callReview}
+              scheduled={!callTooShort}
+              speech={speech}
+            />
+          ) : null}
+          {/* Tips only when the coach has noticed something. */}
+          {signals.length && !active ? (
+            <View style={styles.card}>
+              <Text style={lessonText.line}>What the coach noticed</Text>
+              {signals.map((signal, index) => (
+                <View key={`${signal.label}-${index}`}>
+                  <Text style={[lessonText.lead, { color: Grade[track].grade }]}>
+                    {signal.label}
+                  </Text>
+                  <Text style={lessonText.lead}>{signal.reason}</Text>
+                </View>
               ))}
             </View>
-          </View>
-        ) : null}
-
-        <View style={[styles.stage, { borderColor: OnDark.border }]}>
-          {/* The voice line: lime while the call is live, moving only with a real voice. */}
-          <View style={styles.lineStage}>
-            {status === 'connecting' || permissionPending ? (
-              <ActivityIndicator color={Palette.cream} size="large" />
-            ) : lineLive ? (
-              <VoiceLine color={Palette.lime} level={voiceLevel} />
-            ) : (
-              // At rest: the mark itself, still, until a call connects.
-              <VoiceLineMark color={Dark.lineRest} height={88} thickness={7} width={220} />
-            )}
-          </View>
-          <Text accessibilityLiveRegion="polite" style={styles.status}>
-            {permissionPending ? 'Getting your microphone ready…' : statusCopy[status]}
-          </Text>
-          <Text style={styles.statusHint}>
-            {microphoneHint ||
-              statusHint[status] ||
-              (active
-                ? 'Speak normally. Pauses, corrections and interruptions are welcome.'
-                : 'A short, adaptive conversation with live help when you get stuck.')}
-          </Text>
-          {lineLive && microphoneDead ? (
-            <View
-              accessibilityLiveRegion="assertive"
-              accessibilityRole="alert"
-              style={styles.micAlert}
-            >
-              <View style={styles.micAlertHeading}>
-                <MaterialCommunityIcons color={Dark.errorText} name="microphone-off" size={20} />
-                <Text style={styles.micAlertTitle}>We can’t hear your microphone</Text>
-              </View>
-              <Text style={styles.micAlertText}>
-                Another app may be using it, or a Bluetooth headset may have taken over. Close other
-                apps that record and check Vokeno can use the microphone, then end this call and
-                start a new one.
-              </Text>
-              <View style={styles.micAlertActions}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => void stop()}
-                  style={({ pressed }) => [
-                    styles.micAlertButton,
-                    styles.micAlertPrimary,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={[styles.micAlertButtonText, { color: Palette.ink }]}>End call</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() =>
-                    void Linking.openSettings().catch(() =>
-                      setError(
-                        'Open your phone settings, then Vokeno, Permissions and Microphone.',
-                      ),
-                    )
-                  }
-                  style={({ pressed }) => [styles.micAlertButton, pressed && styles.pressed]}
-                >
-                  <Text style={styles.micAlertButtonText}>Microphone settings</Text>
-                </Pressable>
-              </View>
-            </View>
           ) : null}
-
-          {active ? (
-            <View style={styles.controls}>
-              <Pressable
-                accessibilityLabel={muted ? 'Unmute microphone' : 'Mute microphone'}
-                accessibilityRole="button"
-                onPress={toggleMute}
-                style={styles.controlButton}
-              >
-                <MaterialCommunityIcons
-                  color={Palette.cream}
-                  name={muted ? 'microphone-off' : 'microphone'}
-                  size={23}
-                />
-              </Pressable>
-              <Pressable
-                accessibilityLabel="End conversation"
-                accessibilityRole="button"
-                disabled={assessmentPending}
-                onPress={() => void stop()}
-                style={[
-                  styles.controlButton,
-                  styles.endButton,
-                  assessmentPending && styles.disabled,
-                ]}
-              >
-                <MaterialCommunityIcons color={Palette.white} name="phone-hangup" size={23} />
-              </Pressable>
-            </View>
-          ) : (
-            <Pressable
-              accessibilityLabel="Start live conversation"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: assessmentPending || permissionPending }}
-              disabled={assessmentPending || permissionPending}
-              onPress={start}
-              style={({ pressed }) => [
-                styles.startButton,
-                { backgroundColor: Palette.lime },
-                (assessmentPending || permissionPending) && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <VoiceLineMark color={Palette.ink} />
-              <Text style={[styles.startText, { color: Palette.ink }]}>
-                {permissionPending
-                  ? 'Checking microphone…'
-                  : assessmentPending
-                    ? 'Calculating result…'
-                    : status === 'error'
-                      ? 'Try again'
-                      : status === 'ended'
-                        ? 'Start a new conversation'
-                        : 'Start conversation'}
-              </Text>
-            </Pressable>
-          )}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          {status === 'ended' && turns.filter((turn) => turn.role === 'user').length >= 2 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back to today's session"
-              onPress={() => router.replace(`/?track=${track}` as Href)}
-              style={({ pressed }) => [styles.sessionLink, pressed && styles.pressed]}
-            >
-              <MaterialCommunityIcons color={Palette.ink} name="check-circle" size={20} />
-              <Text style={styles.sessionLinkText}>Speaking practice saved · back to Today</Text>
-            </Pressable>
+          {!active && turns.length ? (
+            <PaperPage>
+              <Slug>What was said</Slug>
+              {turns.map((turn) => (
+                <View key={`${turn.role}-${turn.id}`}>
+                  <ScriptName>{turn.role === 'user' ? 'You' : (coachName ?? 'Coach')}</ScriptName>
+                  <ScriptLine>{turn.text}</ScriptLine>
+                </View>
+              ))}
+            </PaperPage>
           ) : null}
-          {permissionBlocked ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                void Linking.openSettings().catch(() =>
-                  setError('Open your phone settings, then Vokeno, Permissions and Microphone.'),
-                )
-              }
-              style={{ padding: space(4) }}
-            >
-              <Text
-                style={{
-                  color: Palette.cream,
-                  fontFamily: VokaFonts.bodySemiBold,
-                  textDecorationLine: 'underline',
-                }}
-              >
-                Open microphone settings
-              </Text>
-            </Pressable>
-          ) : null}
-          {unitCall && active && callStartedAt !== null ? (
-            <Text accessibilityLiveRegion="polite" style={styles.statusHint}>
-              {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')} left
-            </Text>
-          ) : null}
-          {freeCallUsed ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push('/plus' as Href)}
-              style={{ padding: space(4) }}
-            >
-              <Text style={{ color: Palette.cream, textDecorationLine: 'underline' }}>
-                See Vokeno Plus
-              </Text>
-            </Pressable>
-          ) : null}
-          {diagnostic && status === 'ended' && turns.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={assessmentPending}
-              onPress={() => void calculateAssessment()}
-              style={{ padding: space(4) }}
-            >
-              <Text style={{ color: Palette.cream, textDecorationLine: 'underline' }}>
-                {error
-                  ? 'Retry assessment with this conversation'
-                  : 'Calculate an estimate from this conversation'}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-
-        {unitCall && callPhrases.length ? (
-          <CallReviewCard
-            review={callReview}
-            pending={callReviewPending}
-            error={callReviewError}
-            phrases={callPhrases}
-            scheduled={!callTooShort}
-            speech={speech}
-            accent={darkAccent}
-          />
-        ) : null}
-
-        {turns.some((turn) => turn.role === 'assistant') ? (
-          <View style={styles.reportRow}>
-            <Text style={styles.aiNote}>Replies are generated by AI and can be wrong.</Text>
+          {turns.some((turn) => turn.role === 'assistant') ? (
             <ReportContent
-              dark
-              surface="conversation"
-              track={track}
               excerpt={turns
                 .filter((turn) => turn.role === 'assistant')
                 .slice(-2)
                 .map((turn) => turn.text)
                 .join('\n')}
+              surface="conversation"
+              track={track}
             />
-          </View>
-        ) : null}
-
-        {/* Captions belong to a call: nothing to show before one starts. */}
-        {active || turns.length ? (
-          <>
-            <View style={styles.captionHeader}>
-              <View>
-                <Eyebrow color={Palette.cream}>Live captions</Eyebrow>
-                <Text style={styles.captionHint}>
-                  Follow along without losing the conversation.
-                </Text>
-              </View>
-              <Switch
-                // On dark screens the knob carries the state: cream when on, grey when off. Android
-                // draws the track half see-through, so an ink knob on it all but disappeared.
-                // React Native Web colours the knob from activeThumbColor when on (teal by default).
-                {...{ activeThumbColor: Palette.cream }}
-                thumbColor={captions ? Palette.cream : Palette.muted}
-                accessibilityLabel="Show live captions"
-                onValueChange={setCaptions}
-                trackColor={{ false: Dark.switchOff, true: Palette.muted }}
-                value={captions}
-              />
-            </View>
-
-            {captions ? (
-              <View style={styles.transcript}>
-                {turns.length ? (
-                  turns.slice(-6).map((turn) => (
-                    <View
-                      key={`${turn.role}-${turn.id}`}
-                      style={[styles.turn, turn.role === 'user' && styles.userTurn]}
-                    >
-                      <Text style={styles.turnRole}>
-                        {turn.role === 'user'
-                          ? 'YOU'
-                          : (unitCall?.character.toUpperCase() ?? 'COACH')}
-                      </Text>
-                      <Text style={styles.turnText}>{turn.text}</Text>
-                    </View>
-                  ))
-                ) : (
-                  <Text style={styles.emptyTranscript}>Captions appear here as you talk.</Text>
-                )}
-              </View>
-            ) : null}
-          </>
-        ) : null}
-
-        {/* Tips only when the coach has noticed something; how it works is in "About this call". */}
-        {signals.length ? (
-          <View style={styles.coachCard}>
-            <Text style={styles.coachTitle}>What the coach noticed</Text>
-            {signals.map((signal, index) => (
-              <View key={`${signal.label}-${index}`} style={styles.signal}>
-                <Text style={[styles.signalLabel, { color: darkAccent }]}>{signal.label}</Text>
-                <Text style={styles.signalReason}>{signal.reason}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
-      </View>
-    </AppScreen>
+          ) : null}
+        </View>
+      </AppScreen>
+    </ScreenTrack>
   );
 }
 
-const styles = StyleSheet.create({
-  sessionLink: {
-    alignItems: 'center',
-    alignSelf: 'stretch',
-    backgroundColor: Palette.cream,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(2),
-    justifyContent: 'center',
-    marginTop: space(2),
-    minHeight: 52,
-    paddingHorizontal: space(4),
-  },
-  sessionLinkText: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.body,
-  },
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: space(4),
-    paddingVertical: space(4),
-  },
-  logo: {
-    color: Palette.cream,
-    flexShrink: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    textAlign: 'center',
-  },
-  infoButton: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
-  about: { gap: space(3), paddingBottom: space(2) },
-  aboutTitle: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.title,
-    lineHeight: LineHeight.title,
-  },
-  aboutRow: { alignItems: 'flex-start', flexDirection: 'row', gap: space(3) },
-  aboutDot: {
-    backgroundColor: Palette.ink,
-    borderRadius: Radius.pill,
-    height: 6,
-    marginTop: space(2),
-    width: 6,
-  },
-  aboutText: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  body: { paddingBottom: space(8), paddingHorizontal: space(5), paddingTop: space(4) },
-  title: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-    marginTop: space(2),
-  },
-  description: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(2),
-  },
-  languageRow: { marginTop: space(4) },
-  practiceHeading: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  reportRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: space(2),
-    justifyContent: 'space-between',
-    marginTop: space(4),
-  },
-  aiNote: {
-    color: OnDark.textFaint,
-    flex: 1,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-  },
-  examClock: { color: Palette.cream, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
-  examBullet: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(2),
-  },
-  examNotes: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    marginTop: space(2),
-  },
-  practiceFocus: {
-    color: Palette.cream,
-    flex: 1,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-  },
-  phraseRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) },
-  phraseChip: {
-    backgroundColor: OnDark.fillStrong,
-    borderRadius: Radius.pill,
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.caption,
-    paddingHorizontal: space(2),
-    paddingVertical: space(2),
-  },
-  stage: {
-    alignItems: 'center',
-    backgroundColor: Dark.surface,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    marginTop: space(4),
-    padding: space(6),
-  },
-  lineStage: { alignItems: 'center', height: 88, justifyContent: 'center' },
-  micAlert: {
-    alignSelf: 'stretch',
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.lg,
-    gap: space(2),
-    marginTop: space(4),
-    padding: space(4),
-  },
-  micAlertHeading: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  micAlertTitle: {
-    color: Palette.cream,
-    flex: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  micAlertText: {
-    color: OnDark.textSecondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
-  micAlertActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(1) },
-  // Dark-screen actions: cream for the main one, a cream outline for the other.
-  micAlertButton: {
-    alignItems: 'center',
-    borderColor: Palette.cream,
-    borderRadius: Radius.pill,
-    borderWidth: 1.5,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: space(4),
-  },
-  micAlertPrimary: { backgroundColor: Palette.cream },
-  micAlertButtonText: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-  },
-  status: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.heading,
-    marginTop: space(4),
-    textAlign: 'center',
-  },
-  statusHint: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(2),
-    textAlign: 'center',
-  },
-  startButton: {
-    alignItems: 'center',
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(2),
-    justifyContent: 'center',
-    marginTop: space(5),
-    minHeight: 54,
-    paddingHorizontal: space(6),
-  },
-  startText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  controls: { flexDirection: 'row', gap: space(3), marginTop: space(5) },
-  controlButton: {
-    alignItems: 'center',
-    backgroundColor: Dark.control,
-    borderRadius: Radius.pill,
-    height: 52,
-    justifyContent: 'center',
-    width: 52,
-  },
-  endButton: { backgroundColor: Feedback.wrongFill },
-  error: {
-    color: Dark.errorText,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(4),
-    textAlign: 'center',
-  },
-  captionHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: space(6),
-  },
-  captionHint: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    marginTop: space(1),
-  },
-  transcript: {
-    backgroundColor: Dark.surface,
-    borderRadius: Radius.xl,
-    gap: space(2),
-    marginTop: space(3),
-    minHeight: 100,
-    padding: space(4),
-  },
-  turn: { alignSelf: 'flex-start', maxWidth: '90%' },
-  userTurn: { alignSelf: 'flex-end', alignItems: 'flex-end' },
-  turnRole: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    marginBottom: space(1),
-  },
-  turnText: {
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
-  emptyTranscript: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-  },
-  coachCard: {
-    backgroundColor: Dark.raised,
-    borderRadius: Radius.xl,
-    marginTop: space(4),
-    padding: space(4),
-  },
-  coachTitle: {
-    color: Palette.cream,
-    flex: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-  },
-  signal: {
-    borderTopColor: OnDark.line,
-    borderTopWidth: 1,
-    marginTop: space(3),
-    paddingTop: space(2),
-  },
-  signalLabel: { fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  signalReason: {
-    color: OnDark.textFaint,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-    marginTop: space(1),
-  },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.99 }] },
-  disabled: { opacity: 0.5 },
-  practiceCard: {
-    backgroundColor: OnDark.fill,
-    borderRadius: Radius.lg,
-    marginTop: space(4),
-    padding: space(4),
-  },
-});
+/** The last thing each side said, as subtitles. The whole talk is on paper afterwards. */
+function Captions({ turns, coach }: { turns: TranscriptTurn[]; coach: string }) {
+  const last = turns.at(-1);
+  if (!last) return null;
+  return <Subtitle line={last.text} who={last.role === 'user' ? 'You' : coach} />;
+}
 
+/** The task card stays in view during an exam talk, with the clock and the learner's notes. */
 function ExamCardPanel({ card, active }: { card: SpeakingCard; active: boolean }) {
   const notes = useMockNotes((state) => state.notes[card.id] ?? '');
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -1318,28 +984,94 @@ function ExamCardPanel({ card, active }: { card: SpeakingCard; active: boolean }
   const elapsed = startedAt ? now - startedAt : 0;
   const limit = card.speakSeconds * 1000;
   return (
-    <View style={styles.practiceCard}>
-      <View style={styles.practiceHeading}>
-        <MaterialCommunityIcons color={Palette.cream} name="card-text-outline" size={18} />
-        <Text style={styles.practiceFocus}>{card.title}</Text>
-        <Text
-          accessibilityLabel={`Speaking time ${formatClock(elapsed)} of ${formatClock(limit)}`}
-          style={[styles.examClock, elapsed >= limit && { color: Dark.errorText }]}
-        >
-          {formatClock(elapsed)} / {formatClock(limit)}
-        </Text>
-      </View>
+    <PaperPage>
+      <Text
+        accessibilityLabel={`Speaking time ${formatClock(elapsed)} of ${formatClock(limit)}`}
+        style={[styles.examClock, elapsed >= limit && { color: Paper.wrong }]}
+      >
+        {formatClock(elapsed)} / {formatClock(limit)}
+      </Text>
+      <Text style={paperText.strong}>{card.title}</Text>
       {card.bullets.map((bullet) => (
-        <Text key={bullet} style={styles.examBullet}>
-          • {bullet}
+        <Text key={bullet} style={paperText.body}>
+          · {bullet}
         </Text>
       ))}
-      {notes ? <Text style={styles.examNotes}>Your notes: {notes}</Text> : null}
-    </View>
+      {notes ? <Text style={paperText.meaning}>Your notes: {notes}</Text> : null}
+    </PaperPage>
   );
 }
 
-/** Use the same level labels as the course, including the English A1 pilot calls. */
-function LevelText({ track, level }: { track: LanguageTrack; level: string }) {
-  return <>{contentLevel(track, level)}</>;
-}
+const styles = StyleSheet.create({
+  top: {
+    alignItems: 'center',
+    end: space(3),
+    flexDirection: 'row',
+    gap: space(2),
+    position: 'absolute',
+    start: space(1),
+  },
+  heading: { flex: 1 },
+  headingText: {
+    alignSelf: 'flex-start',
+    backgroundColor: Frame.chip,
+    borderRadius: Radius.md,
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodyBold,
+    fontSize: FontSize.label,
+    lineHeight: LineHeight.label,
+    overflow: 'hidden',
+    paddingHorizontal: space(3),
+    paddingVertical: space(2),
+  },
+  small: {
+    alignItems: 'center',
+    backgroundColor: Frame.chip,
+    borderRadius: Radius.pill,
+    height: space(12),
+    justifyContent: 'center',
+    width: space(12),
+  },
+  about: { gap: space(3) },
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
+  centered: { textAlign: 'center' },
+  line: { alignItems: 'center', justifyContent: 'center', minHeight: space(12) },
+  error: { color: Palette.wrong, textAlign: 'center' },
+  card: {
+    backgroundColor: Palette.surface,
+    borderRadius: Radius.lg,
+    gap: space(3),
+    padding: space(4),
+  },
+  phrases: { alignItems: 'center', gap: space(2) },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), justifyContent: 'center' },
+  chip: {
+    backgroundColor: Palette.raised,
+    borderRadius: Radius.md,
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodySemiBold,
+    fontSize: FontSize.label,
+    lineHeight: LineHeight.label,
+    overflow: 'hidden',
+    paddingHorizontal: space(3),
+    paddingVertical: space(2),
+  },
+  controls: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: space(6),
+    justifyContent: 'center',
+    padding: space(4),
+  },
+  control: {
+    alignItems: 'center',
+    backgroundColor: Palette.raised,
+    borderRadius: Radius.pill,
+    height: space(16),
+    justifyContent: 'center',
+    width: space(16),
+  },
+  controlOn: { backgroundColor: Palette.paper },
+  end: { backgroundColor: Paper.wrong },
+  examClock: { ...StyleSheet.flatten(paperText.small), textAlign: 'right' },
+});

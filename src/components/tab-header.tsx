@@ -1,100 +1,88 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/bottom-sheet';
-
+import { PressableFace, StatusChip, Thumb } from '@/components/film';
+import { Icon } from '@/components/icon';
+import { lessonText } from '@/components/lesson-ui';
 import {
   FontSize,
+  Frame,
+  Grade,
+  IconSize,
   LineHeight,
+  OnStage,
   Palette,
   Radius,
-  Selection,
   space,
+  Stroke,
   VokaFonts,
 } from '@/constants/theme';
-import { useAuthSession } from '@/features/auth/use-auth-session';
+import { languageStills } from '@/features/art/pictures';
 import { useCoachingStore } from '@/features/coaching/store';
+import { useHabits } from '@/features/habits/use-habits';
 import { coursePosition } from '@/features/journey/course';
-import {
-  languageDetails,
-  languageTracks,
-  trackColors,
-  type LanguageTrack,
-} from '@/features/language/config';
-import { getProfileDisplayName, getProfileInitials } from '@/features/profile/name';
+import { languageDetails, languageTracks, type LanguageTrack } from '@/features/language/config';
+import { isLanguageOpen } from '@/features/launch/open';
 
 /** What a language offers, said plainly where a language is chosen. */
 export const languageAudience: Record<LanguageTrack, string> = {
-  DE: 'From your first words',
+  DE: 'From your first words to A1',
   ES: 'From your first words',
   EN: 'For people who know basic English',
 };
 
-/** The same header on every main tab: where you are, which language, and your account. */
-export function TabHeader({
-  title,
+/** The bar of every tab: the language on the left, the streak on the right (§5, Top bar). */
+export function TopBar({
   track,
   onTrack,
-  eyebrow,
-  accessory,
 }: {
-  title: string;
   track: LanguageTrack;
   onTrack: (track: LanguageTrack) => void;
-  /** A small line above the title, such as today's date. */
-  eyebrow?: string;
-  /** Shown between the language and the account, such as the streak on Today. */
-  accessory?: ReactNode;
 }) {
+  const router = useRouter();
+  const { streak } = useHabits(track);
   return (
-    <View style={styles.header}>
-      <View style={styles.headerRow}>
-        <LanguagePicker track={track} onChange={onTrack} />
-        <View style={styles.headerEnd}>
-          {accessory}
-          <AccountButton />
-        </View>
-      </View>
-      <View>
-        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-      </View>
+    <View style={styles.bar}>
+      <LanguagePicker onChange={onTrack} track={track} />
+      {streak.current > 0 ? (
+        <PressableFace
+          accessibilityLabel={`${streak.current} ${streak.current === 1 ? 'day' : 'days'} in a row. See your week`}
+          onPress={() => router.push('/progress?focus=streak' as Href)}
+          radius={Radius.pill}
+          style={[styles.chip, styles.streak]}
+        >
+          <Icon
+            color={OnStage.text}
+            name="flame"
+            size={IconSize.chip}
+            weight={streak.practisedToday ? 'fill' : 'regular'}
+          />
+          <Text style={styles.count}>{streak.current}</Text>
+        </PressableFace>
+      ) : null}
     </View>
   );
 }
 
-function AccountButton() {
-  const router = useRouter();
-  const { session } = useAuthSession();
-  const isPermanent = Boolean(session && !session.user.is_anonymous);
-  const initials = isPermanent
-    ? getProfileInitials(
-        getProfileDisplayName({
-          email: session?.user.email,
-          isPermanent,
-          metadata: session?.user.user_metadata,
-        }),
-      )
-    : '';
+/** The top of a tab with a title. Today has its frame instead. */
+export function TabHeader({
+  title,
+  track,
+  onTrack,
+}: {
+  title: string;
+  track: LanguageTrack;
+  onTrack: (track: LanguageTrack) => void;
+}) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Profile and settings"
-      hitSlop={4}
-      onPress={() => router.push('/profile' as Href)}
-      style={({ pressed }) => [styles.account, pressed && styles.pressed]}
-    >
-      {initials ? (
-        <Text style={styles.initials}>{initials}</Text>
-      ) : (
-        <MaterialCommunityIcons color={Palette.ink} name="account-outline" size={22} />
-      )}
-    </Pressable>
+    <View>
+      <TopBar onTrack={onTrack} track={track} />
+      <Text accessibilityRole="header" style={[lessonText.title, styles.title]}>
+        {title}
+      </Text>
+    </View>
   );
 }
 
@@ -107,78 +95,31 @@ export function LanguagePicker({
   onChange: (track: LanguageTrack) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const progress = useCoachingStore((state) => state.foundations);
-  const preferences = useCoachingStore((state) => state.preferences);
-  const colors = trackColors[track];
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
+      <PressableFace
         accessibilityLabel={`Learning ${languageDetails[track].name}. Change language`}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.picker, pressed && styles.pressed]}
+        radius={Radius.pill}
+        style={styles.chip}
       >
-        <View style={[styles.dot, { backgroundColor: colors.accent }]} />
-        <Text style={styles.pickerText}>{languageDetails[track].name}</Text>
-        <MaterialCommunityIcons color={Palette.ink} name="chevron-down" size={18} />
-      </Pressable>
-      <BottomSheet visible={open} onClose={() => setOpen(false)} closeLabel="Close language list">
+        <View style={[styles.dot, { backgroundColor: Grade[track].grade }]} />
+        <Text style={styles.name}>{languageDetails[track].name}</Text>
+        <Icon color={OnStage.text} name="caret-down" size={IconSize.chip} />
+      </PressableFace>
+      <BottomSheet closeLabel="Close language list" onClose={() => setOpen(false)} visible={open}>
         {(close) => (
           <>
             <Text accessibilityRole="header" style={styles.sheetTitle}>
               Your languages
             </Text>
-            <View accessibilityRole="radiogroup" style={styles.list}>
-              {languageTracks.map((item, index) => {
-                const selected = item === track;
-                const position = coursePosition(progress, item, preferences[item].startAt);
-                const where = !position.started
-                  ? languageAudience[item]
-                  : position.next
-                    ? `${position.unit?.label ?? position.next.lesson.level} · ${position.finishedLessons} of ${position.totalLessons} lessons done`
-                    : `All ${position.totalLessons} lessons done`;
-                return (
-                  <Animated.View key={item} entering={FadeIn.delay(60 * index).duration(200)}>
-                    <Pressable
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: selected }}
-                      aria-checked={selected}
-                      accessibilityLabel={`${languageDetails[item].name}. ${where}`}
-                      onPress={() => {
-                        onChange(item);
-                        close();
-                      }}
-                      style={({ pressed }) => [
-                        styles.row,
-                        selected && { borderColor: Selection.border },
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <View style={[styles.badge, { backgroundColor: trackColors[item].accent }]}>
-                        <Text style={[styles.badgeText, { color: trackColors[item].onAccent }]}>
-                          {item}
-                        </Text>
-                      </View>
-                      <View style={styles.rowCopy}>
-                        <Text style={styles.rowTitle}>
-                          {languageDetails[item].name}
-                          <Text style={styles.native}> · {languageDetails[item].nativeName}</Text>
-                        </Text>
-                        <Text style={styles.rowMeta}>{where}</Text>
-                      </View>
-                      <MaterialCommunityIcons
-                        color={selected ? Palette.ink : Palette.muted}
-                        name={selected ? 'radiobox-marked' : 'radiobox-blank'}
-                        size={22}
-                      />
-                    </Pressable>
-                  </Animated.View>
-                );
-              })}
-            </View>
-            <Text style={styles.footnote}>
-              Your progress in each language is kept. Explanations are in English.
-            </Text>
+            <LanguageList
+              onChoose={(item) => {
+                onChange(item);
+                close();
+              }}
+              track={track}
+            />
           </>
         )}
       </BottomSheet>
@@ -186,92 +127,150 @@ export function LanguagePicker({
   );
 }
 
+/** Each language with its still. One that is not ready says so and cannot be chosen. */
+export function LanguageList({
+  track,
+  onChoose,
+}: {
+  track: LanguageTrack;
+  onChoose: (track: LanguageTrack) => void;
+}) {
+  const progress = useCoachingStore((state) => state.foundations);
+  const preferences = useCoachingStore((state) => state.preferences);
+  // What can be opened comes first.
+  const order = [...languageTracks].sort(
+    (a, b) => Number(isLanguageOpen(b)) - Number(isLanguageOpen(a)),
+  );
+  return (
+    <View accessibilityRole="radiogroup" style={styles.list}>
+      {order.map((item) => {
+        const { name } = languageDetails[item];
+        const still = <Thumb kind="wide" source={languageStills[item].source} />;
+        if (!isLanguageOpen(item))
+          return (
+            <View
+              accessibilityLabel={`${name}. Coming soon`}
+              accessible
+              key={item}
+              style={[styles.row, styles.later]}
+            >
+              <View style={styles.laterStill}>{still}</View>
+              <Text style={[styles.rowTitle, styles.grow, styles.laterText]}>{name}</Text>
+              <StatusChip label="Coming soon" />
+            </View>
+          );
+        const selected = item === track;
+        const position = coursePosition(progress, item, preferences[item].startAt);
+        const where = !position.started
+          ? languageAudience[item]
+          : position.next
+            ? `${position.finishedLessons} of ${position.totalLessons} parts done`
+            : `All ${position.totalLessons} parts done`;
+        return (
+          <PressableFace
+            accessibilityLabel={`${name}. ${where}`}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected }}
+            key={item}
+            onPress={() => onChoose(item)}
+            radius={Radius.lg}
+            style={[styles.row, selected && { borderColor: Grade[item].grade }]}
+          >
+            {still}
+            <View style={styles.grow}>
+              <Text style={styles.rowTitle}>{name}</Text>
+              <Text style={styles.rowMeta}>{where}</Text>
+            </View>
+            <View
+              style={[
+                styles.radio,
+                selected && {
+                  borderColor: Grade[item].grade,
+                  borderWidth: Stroke.radioSelected,
+                },
+              ]}
+            />
+          </PressableFace>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  header: {
-    gap: space(2),
-    paddingBottom: space(2),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
-  },
-  headerRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  headerEnd: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  eyebrow: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    marginBottom: space(0.5),
-  },
-  title: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-  },
-  picker: {
+  bar: {
     alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: space(2),
-    minHeight: 44,
-    paddingLeft: space(3),
-    paddingRight: space(2),
-  },
-  dot: { borderRadius: Radius.pill, height: 10, width: 10 },
-  pickerText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
-  account: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.pill,
-    borderWidth: 1,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
-  initials: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  pressed: { opacity: 0.7 },
-  sheetTitle: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.title,
-    marginTop: space(1),
-  },
-  list: { gap: space(2) },
-  row: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: 'transparent',
-    borderRadius: Radius.lg,
-    borderWidth: 2,
     flexDirection: 'row',
     gap: space(3),
-    minHeight: 72,
-    padding: space(3),
+    justifyContent: 'space-between',
+    minHeight: space(14),
+    paddingHorizontal: space(4),
   },
-  badge: {
+  chip: {
     alignItems: 'center',
-    borderRadius: Radius.md,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
+    backgroundColor: Frame.chip,
+    borderColor: Frame.chipLine,
+    borderRadius: Radius.pill,
+    borderWidth: Stroke.hairline,
+    flexDirection: 'row',
+    gap: space(2),
+    minHeight: space(10),
+    paddingHorizontal: space(3.5),
   },
-  badgeText: { fontFamily: VokaFonts.bodyBold, fontSize: FontSize.label },
-  rowCopy: { flex: 1, gap: space(0.5) },
-  rowTitle: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  native: { color: Palette.secondary, fontFamily: VokaFonts.bodyMedium },
+  streak: { gap: space(1), paddingHorizontal: space(3) },
+  dot: { borderRadius: Radius.pill, height: space(2), width: space(2) },
+  name: {
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodySemiBold,
+    fontSize: FontSize.label,
+    lineHeight: LineHeight.label,
+  },
+  count: {
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodyBold,
+    fontSize: FontSize.label,
+    lineHeight: LineHeight.label,
+  },
+  title: { paddingHorizontal: space(4) },
+  sheetTitle: {
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodyBold,
+    fontSize: FontSize.heading,
+    lineHeight: LineHeight.heading,
+  },
+  list: { gap: space(2.5) },
+  row: {
+    alignItems: 'center',
+    borderColor: 'transparent',
+    borderRadius: Radius.lg,
+    borderWidth: Stroke.ring,
+    flexDirection: 'row',
+    gap: space(3),
+    minHeight: space(16),
+    padding: space(1.5),
+    paddingEnd: space(3),
+  },
+  later: { paddingEnd: space(2) },
+  laterStill: { opacity: Frame.dimmed },
+  laterText: { color: OnStage.textSecondary },
+  grow: { flex: 1 },
+  rowTitle: {
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodySemiBold,
+    fontSize: FontSize.body,
+    lineHeight: LineHeight.rowTitle,
+  },
   rowMeta: {
-    color: Palette.secondary,
+    color: OnStage.textSecondary,
     fontFamily: VokaFonts.body,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
   },
-  footnote: {
-    color: Palette.muted,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
+  radio: {
+    borderColor: Palette.field,
+    borderRadius: Radius.pill,
+    borderWidth: Stroke.ring,
+    height: space(5),
+    width: space(5),
   },
 });

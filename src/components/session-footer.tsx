@@ -1,12 +1,10 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import { ActionBar, PrimaryButton, TextButton } from '@/components/lesson-ui';
-import { FontSize, Palette, Radius, space, VokaFonts } from '@/constants/theme';
+import { ActionBar, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { Grade, Palette, Radius, space } from '@/constants/theme';
 import { useHabits } from '@/features/habits/use-habits';
-import { trackColors, type LanguageTrack } from '@/features/language/config';
+import type { LanguageTrack } from '@/features/language/config';
 
 /**
  * The end of every activity: where today's session stands, and one main action. That is the
@@ -22,31 +20,22 @@ export function SessionFooter({
 }) {
   const router = useRouter();
   const { plan } = useHabits(track);
-  const colors = trackColors[track];
   const next = plan.steps.find((step) => !step.done);
   const open = (href: string) => router.replace(href as Href);
   return (
     <ActionBar>
       <View
-        accessible
         accessibilityLabel={`Today's session: ${plan.doneCount} of ${plan.steps.length} done`}
+        accessible
         style={styles.status}
       >
-        <View style={styles.dots}>
-          {plan.steps.map((step) => (
-            <View
-              key={step.key}
-              style={[styles.dot, step.done && { backgroundColor: colors.accent }]}
-            >
-              {step.done ? (
-                <Animated.View entering={ZoomIn.springify().damping(14)}>
-                  <MaterialCommunityIcons color={colors.onAccent} name="check" size={12} />
-                </Animated.View>
-              ) : null}
-            </View>
-          ))}
-        </View>
-        <Text style={styles.statusText}>
+        {plan.steps.map((step) => (
+          <View
+            key={step.key}
+            style={[styles.dot, step.done && { backgroundColor: Grade[track].grade }]}
+          />
+        ))}
+        <Text style={lessonText.small}>
           {next
             ? `Today’s session: ${plan.doneCount} of ${plan.steps.length} done`
             : 'Today’s session is done'}
@@ -54,27 +43,22 @@ export function SessionFooter({
       </View>
       {next ? (
         <>
-          <PrimaryButton
-            title={`Next: ${next.title}`}
-            icon="arrow-right"
-            accessibilityLabel={`Next in today's session: ${next.title}`}
-            onPress={() => open(next.href)}
-          />
+          <PrimaryButton onPress={() => open(next.href)} title={`Next: ${next.title}`} />
           <TextButton
-            title={secondary?.title ?? 'Finish for now'}
             onPress={secondary?.onPress ?? (() => open('/'))}
+            title={secondary?.title ?? 'Finish for now'}
           />
         </>
       ) : (
         <>
-          <PrimaryButton title="Done for today" icon="check" onPress={() => open('/')} />
+          <PrimaryButton onPress={() => open('/')} title="Done for today" />
           {plan.bonus ? (
             <TextButton
-              title={`One more: ${plan.bonus.title}`}
               onPress={() => open(plan.bonus!.href)}
+              title={`One more: ${plan.bonus.title}`}
             />
           ) : secondary ? (
-            <TextButton title={secondary.title} onPress={secondary.onPress} />
+            <TextButton onPress={secondary.onPress} title={secondary.title} />
           ) : null}
         </>
       )}
@@ -83,19 +67,17 @@ export function SessionFooter({
 }
 
 const styles = StyleSheet.create({
-  status: { alignItems: 'center', flexDirection: 'row', gap: space(2), justifyContent: 'center' },
-  dots: { flexDirection: 'row', gap: space(2) },
-  dot: {
+  status: {
     alignItems: 'center',
-    backgroundColor: Palette.pressed,
-    borderRadius: Radius.pill,
-    height: 18,
+    flexDirection: 'row',
+    gap: space(1.5),
     justifyContent: 'center',
-    width: 18,
+    paddingBottom: space(2),
   },
-  statusText: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
+  dot: {
+    backgroundColor: Palette.raised,
+    borderRadius: Radius.pill,
+    height: space(2),
+    width: space(2),
   },
 });

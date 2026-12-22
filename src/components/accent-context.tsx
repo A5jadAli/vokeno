@@ -1,23 +1,15 @@
 import { createContext, useContext, type PropsWithChildren } from 'react';
 
-export type AccentColors = {
-  accent: string;
-  onAccent: string;
-  deep: string;
-  onDark: string;
-  tint: string;
-};
+import type { LanguageTrack } from '@/features/language/config';
 
 /**
- * A language screen's colours. A screen about one language wraps its content in `PrimaryAccent`
- * with that language's colours: the progress bar, badges and highlighted cards follow them. Main
- * buttons stay ink in every language. Outside a wrapper, those marks are ink too.
+ * The language a screen is about. Its grade colours the eyebrows, selection and progress inside
+ * (docs/design-system.md). Outside a wrapper those marks are paper.
  */
-const PrimaryAccentContext = createContext<AccentColors | null>(null);
+const TrackContext = createContext<LanguageTrack | null>(null);
 
-export function PrimaryAccent({ colors, children }: PropsWithChildren<{ colors: AccentColors }>) {
-  return <PrimaryAccentContext.Provider value={colors}>{children}</PrimaryAccentContext.Provider>;
+export function ScreenTrack({ track, children }: PropsWithChildren<{ track: LanguageTrack }>) {
+  return <TrackContext.Provider value={track}>{children}</TrackContext.Provider>;
 }
 
-/** The surrounding language's colours, or null outside a language screen. */
-export const useAccentColors = () => useContext(PrimaryAccentContext);
+export const useScreenTrack = () => useContext(TrackContext);

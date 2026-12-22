@@ -103,7 +103,7 @@ describe('the review script for a unit', () => {
   const script = renderUnit(unitSessions('es-a1-u6'));
 
   it('gives every step a reference and shows the answer key', () => {
-    expect(script).toMatch(/^ES A1 · Unit 6: /);
+    expect(script).toMatch(/^ES A1 · Scene 6: /);
     expect(script).toContain('[1.1] Scene: ');
     expect(script).toMatch(/\[\d\.\d+\] Type: .+\n(.+\n)*? {2}Accepted: "/);
     expect(script).toMatch(/\[\d\.\d+\] Choose: .+\n(.+\n)*? {2}Options: ".+\. Key: "/);

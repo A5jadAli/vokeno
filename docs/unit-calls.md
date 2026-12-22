@@ -1,12 +1,12 @@
 # Lesson-linked coach calls
 
-After a unit's Exam task, the learner can talk it through with that unit's character for 3 minutes. The call has a twist, uses the unit's phrases, and ends with a review card. Every learner gets one free call per unit; Plus members can repeat them within their daily practice allowance.
+After a unit's Exam task, the learner can talk it through with that unit's character for 3 minutes. The call has a twist, uses the unit's phrases, and ends with a review card. Until the Pass is switched on, every learner gets one free call per unit. With the Pass on (`docs/pass.md`), a learner has one free call in all, and the Pass comes with call minutes.
 
 ## How it works
 
 - **Calls:** `supabase/functions/_shared/unit-calls.ts` defines calls for Spanish and English units and German Unit 1 (`de-a1-u1`), each with a character, persona, scene, twist and the unit phrases to listen for. The German call stays within greetings, names, wellbeing and repetition: flatmate Lena is joined briefly by formal neighbour Frau Wagner. The app and the `realtime-session` edge function import the same file, so the call the learner is offered is the call the server runs.
 - **Invite:** `UnitCallInvite` in `src/components/step-lesson.tsx` appears when an Exam task is completed and says whether the free call is still available (`usedUnitCalls` in the coaching store).
-- **Call:** `/conversation?call=<id>` runs a realtime session with the call's brief appended to the usual instructions. The opening line (`unitCallOpening`) names the language itself, because a response's own instructions replace the session's for that response; without it the first greeting came out in English. Corrections are on, since unit calls are for beginners. A countdown ends the call at 3 minutes.
+- **Call:** `/conversation?call=<id>` runs a realtime session with the call's brief appended to the usual instructions. The opening line (`unitCallOpening`) names the language itself, because a response's own instructions replace the session's for that response; without it the first greeting came out in English. Corrections are on, since unit calls are for beginners. German calls use the rude coach by default, with its own instructions and opening line (`coach-tone.ts`), unless the learner chose Kind; the exam and the level check never use it. A countdown ends the call at 3 minutes.
 - **Server rules:** the function claims the call with the `voka_unit_call` RPC before starting. A learner without Plus who has already used that call gets HTTP 402 with `reason: 'free-call-used'`, and the app links to Plus. If the call cannot start (connection, upstream or bind failure), the claim is released so the free call is not lost. The daily live-practice allowance applies as usual.
 - **Review:** when the call ends, the app:
   1. marks which unit phrases came up (`phrasesUsed`, which ignores accents, case and punctuation, and does not match inside another word);
@@ -33,4 +33,6 @@ When the learner's goal is German or Spanish A1 and the date is 42 days away or 
 2. Deploy the function: `npx supabase functions deploy realtime-session`.
 3. Ship the app update. Builds without the update never send a `callId`, so they are unaffected.
 
-The review uses `OPENAI_REVIEW_MODEL` (default `gpt-6.1-sol`, under US$0.01 a review) and falls back to `OPENAI_ASSESSMENT_MODEL` (default `gpt-4o-mini`) if that call fails. The mini model alone gave wrong pronunciation tips in testing. A 3-minute call costs about US$0.24 on `gpt-realtime-2.1`, or about US$0.12 on the mini model. See the business model plan for the cost of free calls.
+The review uses `OPENAI_REVIEW_MODEL` (default `gpt-6-luna`, about US$0.0003 a review) and falls back to `gpt-6.1-sol` (about US$0.004) if that call fails. Checked on 22 December 2026 with German calls: the same corrections as the large model on a call with planted errors, none on a clean call, and six of six pronunciation tips correct. The older small model (`gpt-4o-mini`) gave wrong tips and shuts down on 14 January 2027.
+
+The voice stays on `gpt-realtime-2.1`. The mini voice model costs about a quarter as much per minute but rambled, forgot its role and said the learner's lines for them, with and without turn rules. The German turn rules in `unitCallBrief` cut the same five-exchange call from about US$0.108 to US$0.077, because the coach's own speech is most of the cost. See the business model plan for the cost of free calls.

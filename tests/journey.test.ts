@@ -49,7 +49,7 @@ describe('F1: taking part is not finishing', () => {
     expect(today.doneCount).toBe(0);
     expect(today.steps[0]).toMatchObject({
       href: `/foundation/${first.id}`,
-      action: 'Continue lesson',
+      action: 'Continue scene',
       done: false,
     });
     expect(today.steps[0].why).not.toMatch(/review/);
@@ -164,8 +164,9 @@ describe('G8: the end of the published course', () => {
 describe('course structure', () => {
   it('groups German into units first, then the older lessons of each level', () => {
     const units = courseUnits('DE', {});
-    expect(units[0]).toMatchObject({ id: 'de-a1-u1', label: 'Unit 1 · Hallo!' });
-    expect(units.slice(0, 6).map((unit) => unit.lessons.length)).toEqual([5, 4, 4, 4, 4, 4]);
+    expect(units[0]).toMatchObject({ id: 'de-a1-u1', label: 'Scene 1 · Hallo!' });
+    expect(units.slice(0, 6).map((unit) => unit.lessons.length)).toEqual([5, 5, 6, 5, 5, 1]);
+    expect(units[5]).toMatchObject({ id: 'de-a1-cp1', kind: 'checkpoint' });
     expect(units.some((unit) => unit.id === 'DE-A2-lessons')).toBe(true);
     const total = units.reduce((sum, unit) => sum + unit.lessons.length, 0);
     expect(total).toBe(getTrackLessons('DE').length);
@@ -233,11 +234,14 @@ describe('course levels', () => {
 
   it('opens around you are here: one group before and two after', () => {
     const groups = courseLevels('DE', {})[0].groups;
-    expect(groupsAround(groups, groups[5].id).map((group) => group.id)).toEqual(
-      groups.slice(4, 8).map((group) => group.id),
-    );
-    expect(groupsAround(groups, groups[0].id)).toEqual(groups.slice(0, 3));
-    expect(groupsAround(groups, 'somewhere-else')).toEqual(groups.slice(0, 3));
+    const next = (from: number) =>
+      groups
+        .slice(from)
+        .filter((group) => group.kind === 'checkpoint')
+        .slice(0, 1);
+    expect(groupsAround(groups, groups[7].id)).toEqual([...groups.slice(6, 10), ...next(10)]);
+    expect(groupsAround(groups, groups[0].id)).toEqual([...groups.slice(0, 3), ...next(3)]);
+    expect(groupsAround(groups, 'somewhere-else')).toEqual([...groups.slice(0, 3), ...next(3)]);
   });
 
   it('always shows the next checkpoint after the units around you', () => {
@@ -249,12 +253,12 @@ describe('course levels', () => {
 
   it('counts one way: the words and the bar agree, and covered is said', () => {
     const a1 = courseLevels('ES', {})[0];
-    expect(levelProgress(a1)).toMatchObject({ value: 0, text: `0 of ${a1.units} units` });
+    expect(levelProgress(a1)).toMatchObject({ value: 0, text: `0 of ${a1.units} scenes` });
     const covered = { ...a1, unitsDone: 5, unitsCovered: 5 };
     expect(levelProgress(covered)).toEqual({
       value: 5 / a1.units,
-      text: `5 of ${a1.units} units, 5 covered`,
-      label: `5 of ${a1.units} units done, 5 covered`,
+      text: `5 of ${a1.units} scenes, 5 covered`,
+      label: `5 of ${a1.units} scenes done, 5 covered`,
     });
     expect(levelProgress({ ...a1, reached: true }).text).toBe('A1 reached');
   });

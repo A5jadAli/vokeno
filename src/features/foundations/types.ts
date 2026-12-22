@@ -174,7 +174,7 @@ export type StepLesson = LessonBase & {
 
 /** "Unit 3" or "Checkpoint 1": how learners see where a session belongs. */
 export const unitName = (unit: StepLesson['unit']) =>
-  unit.checkpoint ? `Checkpoint ${unit.checkpoint}` : `Unit ${unit.number}`;
+  unit.checkpoint ? `Checkpoint ${unit.checkpoint}` : `Scene ${unit.number}`;
 
 /**
  * Whether this run uses the retake version: after a finished run of the main version, the next

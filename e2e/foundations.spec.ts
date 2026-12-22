@@ -84,12 +84,10 @@ test('English warm-up has a clear twelve-session route and hands over to the fir
       });
     for (const step of lesson.steps) await playStep(page, step, false, 'English');
     await expect(
-      page.getByText(`${markedSteps(lesson)}/${markedSteps(lesson)} right first time`),
+      page.getByText(`${markedSteps(lesson)} of ${markedSteps(lesson)} right first time`),
     ).toBeVisible();
     if (lesson.session === 'Use it yourself') {
-      await expect(
-        page.getByRole('button', { name: 'Talk it through: a three-minute call with Robin' }),
-      ).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Talk it through with Robin' })).toBeVisible();
     }
     if (index < englishA1Units.length - 1)
       await page
@@ -101,7 +99,7 @@ test('English warm-up has a clear twelve-session route and hands over to the fir
     page.getByRole('button', { name: 'One more: English sounds that change meaning' }),
   ).toBeVisible();
   await page.goto('/sprint?track=EN');
-  await expect(page.getByText('Warm-up before A2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Warm-up before A2. done' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('english-after-warm-up.png'), fullPage: true });
   await page.goto('/accent?track=EN');
   await expect(page.getByRole('radio', { name: 'American English', exact: true })).toHaveAttribute(
@@ -109,7 +107,7 @@ test('English warm-up has a clear twelve-session route and hands over to the fir
     'true',
   );
   await expect(
-    page.getByRole('button', { name: 'Meetings and teamwork: Change your learning goal' }),
+    page.getByRole('button', { name: 'Meetings and teamwork, Change your learning goal' }),
   ).toBeVisible();
 });
 
@@ -119,7 +117,7 @@ test('Spanish Units 1 to 6 guide a beginner through twenty-four sessions with sa
   test.setTimeout(420_000);
   await page.goto('/');
   await chooseLanguage(page, 'Spanish');
-  await page.getByRole('button', { name: `Start lesson: ${spanishA1Units[0].title}` }).click();
+  await page.getByRole('button', { name: `Play scene: ${spanishA1Units[0].title}` }).click();
   for (const [index, lesson] of spanishA1Units.entries()) {
     await expect(page).toHaveURL(new RegExp(`/foundation/${lesson.id}$`));
     await expect(page.getByRole('heading', { name: lesson.title })).toBeVisible();
@@ -166,11 +164,11 @@ test('Spanish Units 1 to 6 guide a beginner through twenty-four sessions with sa
         await expect(
           page.getByRole('button', { name: `Hear: ${step.lines[0]}`, exact: true }),
         ).toHaveCount(0);
-        await page.getByRole('button', { name: 'Show an example', exact: true }).click();
+        await page.getByRole('button', { name: 'Show possible lines', exact: true }).click();
         await expect(
           page.getByRole('button', { name: `Hear: ${step.lines[0]}`, exact: true }),
         ).toBeVisible();
-        await page.getByRole('button', { name: 'Try a different situation' }).click();
+        await page.getByRole('button', { name: 'Change the situation' }).click();
         await expect(page.getByText(step.mission!.twist, { exact: true })).toBeVisible();
         await expect(
           page.getByRole('button', { name: `Hear: ${step.lines[0]}`, exact: true }),
@@ -184,34 +182,33 @@ test('Spanish Units 1 to 6 guide a beginner through twenty-four sessions with sa
       await playStep(page, step, false, 'Spanish');
     }
     await expect(
-      page.getByText(`${markedSteps(lesson) - helped}/${markedSteps(lesson)} right first time`),
+      page.getByText(`${markedSteps(lesson) - helped} of ${markedSteps(lesson)} right first time`),
     ).toBeVisible();
-    await expect(page.getByText('Skipped', { exact: true })).toBeVisible();
     if (index < spanishA1Units.length - 1) {
       await page
         .getByRole('button', { name: `One more: ${spanishA1Units[index + 1].title}` })
         .click();
     }
   }
-  await expect(page.getByText('Unit complete.', { exact: true })).toBeVisible();
-  await expect(page.getByText('No new phrases', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Scene \d+ is complete$/)).toBeVisible();
   const next = foundationLessons.find((lesson) => lesson.id === 'es-sounds')!;
   await page.getByRole('button', { name: `One more: ${next.title}` }).click();
   await expect(page).toHaveURL(/\/foundation\/es-sounds$/);
   await page.goto('/practice?track=ES');
-  const phraseCount = spanishA1Units.reduce((sum, lesson) => sum + lesson.phrases.length, 0);
   await expect(
-    page.getByText(`${phraseCount} phrases scheduled. Next review tomorrow.`),
+    page.getByRole('button', { name: 'Review. All caught up. Next one tomorrow' }),
   ).toBeVisible();
 });
 
 test('a complete beginner gets correction, a persistent draft, evidence and a next lesson', async ({
   page,
 }) => {
+  // A long walk through many screens.
+  test.setTimeout(60_000);
   const [first, second] = unitSessions;
   await page.goto('/');
   await chooseLanguage(page, 'German');
-  await page.getByRole('button', { name: `Start lesson: ${first.title}` }).click();
+  await page.getByRole('button', { name: `Play scene: ${first.title}` }).click();
   await expect(page).toHaveURL(new RegExp(`/foundation/${first.id}$`));
   await expect(page.getByRole('heading', { name: first.title })).toBeVisible();
   const steps = [...first.steps];
@@ -224,9 +221,9 @@ test('a complete beginner gets correction, a persistent draft, evidence and a ne
   const wrong = question.options.find((_, index) => index !== question.answer)!;
   await page.getByRole('radio', { name: wrong, exact: true }).click();
   await page.getByRole('button', { name: 'Check', exact: true }).click();
-  await expect(page.getByText('Not quite', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Not quite\./)).toBeVisible();
   // Picking again is one tap: the wrong option stays marked and closed.
-  await expect(page.getByRole('radio', { name: wrong, exact: true })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: `${wrong}, not quite` })).toBeDisabled();
   await playStep(page, question);
   // The typed draft survives a reload, and a wrong answer gets a hint.
   while (steps[0].kind !== 'type') await playStep(page, steps.shift()!);
@@ -242,10 +239,9 @@ test('a complete beginner gets correction, a persistent draft, evidence and a ne
   await playStep(page, typing);
   for (const step of steps) await playStep(page, step, false);
   const marked = markedSteps(first);
-  await expect(page.getByText(`${marked - 2}/${marked} right first time`)).toBeVisible();
-  await expect(page.getByText('Skipped', { exact: true })).toBeVisible();
+  await expect(page.getByText(`${marked - 2} of ${marked} right first time`)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(`${marked - 2}/${marked} right first time`)).toBeVisible();
+  await expect(page.getByText(`${marked - 2} of ${marked} right first time`)).toBeVisible();
   // The first day's session is one lesson: it is done, with the next lesson as an optional extra.
   await expect(page.getByText('Today’s session is done')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Done for today' })).toBeVisible();
@@ -253,11 +249,11 @@ test('a complete beginner gets correction, a persistent draft, evidence and a ne
   await expect(page).toHaveURL(new RegExp(`/foundation/${second.id}$`));
   // Today keeps the finished lesson ticked and offers the next one, and the words wait in review.
   await page.goto('/');
-  await expect(page.getByRole('button', { name: `Done: ${first.title}` })).toBeVisible();
-  await expect(page.getByRole('button', { name: `Optional: ${second.title}` })).toBeVisible();
+  await expect(page.getByText('Today’s session is done')).toBeVisible();
+  await expect(page.getByRole('button', { name: `Extra practice: ${second.title}` })).toBeVisible();
   await page.goto('/practice?track=DE');
   await expect(
-    page.getByText(`${first.phrases.length} phrases scheduled. Next review tomorrow.`),
+    page.getByRole('button', { name: 'Review. All caught up. Next one tomorrow' }),
   ).toBeVisible();
 });
 
@@ -319,17 +315,16 @@ test('placement advances only on secure stages and recommends a real starting le
   await page.getByRole('button', { name: 'Start the check' }).click();
   for (const item of a1) {
     await page.getByRole('radio', { name: item.options[item.answer], exact: true }).click();
-    await page.getByRole('button', { name: /Next question|Finish this stage/ }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
   }
-  await expect(page.getByText(/Stage 2 of 4 · A2/)).toBeVisible();
   for (const item of a2) {
     const wrong = item.options[(item.answer + 1) % item.options.length];
     await page.getByRole('radio', { name: wrong, exact: true }).click();
-    await page.getByRole('button', { name: /Next question|Finish this stage/ }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
   }
   await expect(page.getByText('Secure up to A1 tasks')).toBeVisible();
-  await expect(page.getByText(/not a certified CEFR level/)).toBeVisible();
-  await expect(page.getByText('Review what you missed')).toBeVisible();
+  await expect(page.getByText(/not a certified level/)).toBeVisible();
+  await expect(page.getByText('What you missed')).toBeVisible();
   await page.getByRole('button', { name: 'Start recommended practice' }).click();
   await expect(page).toHaveURL(/\/foundation\/weekend-smalltalk$/);
 });
@@ -360,7 +355,7 @@ test('finished lesson phrases come back for spaced review the next day', async (
 
   await page.clock.setFixedTime(new Date('2026-09-29T10:00:00Z'));
   await page.goto('/review?track=DE');
-  await expect(page.getByText('Which phrase means:')).toBeVisible();
+  await expect(page.getByText('Which line means this?')).toBeVisible();
   for (let step = 0; step < 30; step++) {
     if (await page.getByText('Review complete').isVisible()) break;
     if (await page.getByRole('button', { name: 'Check', exact: true }).isVisible()) {
@@ -374,6 +369,39 @@ test('finished lesson phrases come back for spaced review the next day', async (
   }
   await expect(page.getByText('Review complete')).toBeVisible();
   await expect(page.getByText(/You remembered \d+ of 7 phrases/)).toBeVisible();
+});
+
+test('the day after a first German lesson, review asks only what it taught and ends with a sentence', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await page.clock.install({ time: new Date('2026-09-28T09:00:00Z') });
+  const lesson = unitSessions.find((item) => item.id === 'de-a1-u1-hallo')!;
+  await page.goto(`/foundation/${lesson.id}`);
+  for (const step of lesson.steps) await playStep(page, step);
+  await expect(page.getByText('These lines come back for review tomorrow')).toBeVisible();
+  // A first lesson opened straight from the welcome counts as today's session.
+  await expect(page.getByText('Today’s session is done')).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('lesson-done.png') });
+
+  await page.clock.setFixedTime(new Date('2026-09-29T10:00:00Z'));
+  await page.goto('/review?track=DE');
+  const written = page.getByText(/^(Write it|Build the subtitle)$/);
+  await expect(page.getByText('1/9')).toBeVisible();
+  // A missed card comes back once more before the sentence.
+  for (let card = 0; card < 16; card++) {
+    if (await written.isVisible()) break;
+    if (await page.getByRole('button', { name: 'Show answer' }).isVisible()) {
+      await page.getByRole('button', { name: 'Show answer' }).click();
+      await page.getByRole('button', { name: 'I knew it' }).click();
+    } else {
+      await page.getByRole('radio').first().click();
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    }
+  }
+  await expect(written).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('review-sentence.png') });
 });
 
 // One test per unit, so a failure names the unit. The content is the same at every screen size,
@@ -390,6 +418,6 @@ for (const number of unitNumbers)
       await expect(page.getByRole('heading', { name: lesson.title })).toBeVisible();
       for (const step of lesson.steps) await playStep(page, step);
       const marked = markedSteps(lesson);
-      await expect(page.getByText(`${marked}/${marked} right first time`)).toBeVisible();
+      await expect(page.getByText(`${marked} of ${marked} right first time`)).toBeVisible();
     }
   });

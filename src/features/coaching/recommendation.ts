@@ -1,3 +1,4 @@
+import { isLevelOpen } from '@/features/launch/open';
 import type { StartingAbility, StudyGoal } from './store';
 import type { LanguageTrack } from '@/features/language/config';
 export function learningRecommendation(
@@ -14,7 +15,7 @@ export function learningRecommendation(
       };
     if (ability === 'basics')
       return {
-        title: 'Unit 6: At a café',
+        title: 'Scene 6: At a café',
         why: 'Put familiar words to work in a real service conversation.',
         href: '/foundation/es-a1-u6-words',
       };
@@ -33,22 +34,28 @@ export function learningRecommendation(
   if (track === 'DE') {
     if (ability === 'new')
       return {
-        title: 'Unit 1: Hallo!',
+        title: 'Scene 1: Hallo!',
         why: 'Short sessions with real scenes, the words people use, and clear English explanations.',
         href: '/foundation/de-a1-u1-hallo',
       };
     if (ability === 'basics')
       return goal === 'work-study'
         ? {
-            title: 'Unit 8: Mein Tag',
-            why: 'Unit 8: times, your working day and answering an invitation, all at A1.',
+            title: 'Scene 8: Mein Tag',
+            why: 'Scene 8: times, your working day and answering an invitation, all at A1.',
             href: '/foundation/de-a1-u8-time',
           }
         : {
             title: 'Order and pay in a café',
-            why: 'Unit 5: order, change your mind and pay the way people do in Germany.',
+            why: 'Scene 5: order, change your mind and pay the way people do in Germany.',
             href: '/foundation/de-a1-u5-order',
           };
+    if (!isLevelOpen('DE', 'A2'))
+      return {
+        title: 'The A1 practice exam',
+        why: 'See if A1 is already yours. What you miss points to the scenes to play. A2 is coming soon.',
+        href: '/foundation/de-a1-cp5-listening-reading',
+      };
     return goal === 'work-study'
       ? {
           title: 'Arrange an appointment',

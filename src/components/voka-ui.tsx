@@ -1,5 +1,4 @@
 import { StatusBar } from 'expo-status-bar';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { Href } from 'expo-router';
 import { useRouter } from 'expo-router';
 import {
@@ -8,7 +7,6 @@ import {
   useContext,
   useEffect,
   useRef,
-  type ComponentProps,
   type PropsWithChildren,
   type ReactNode,
 } from 'react';
@@ -25,45 +23,29 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
 import {
-  Dark,
   FontSize,
   LineHeight,
-  OnDark,
+  OnStage,
   Palette,
-  Radius,
   space,
+  Stroke,
   VokaFonts,
 } from '@/constants/theme';
 import { useLanguageSelection } from '@/features/language/selection';
+import { BackButton } from './film';
 import { focusedInputScrollOffset } from './keyboard-scroll';
 
-type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+export type NavKey = 'today' | 'story' | 'practice' | 'you';
 
-export type NavKey = 'today' | 'course' | 'practice' | 'progress';
-
-/**
- * Four destinations, each answering one question: what now, where am I going, what can I
- * practise, what have I learned. Profile and settings sit behind the header's account button.
- */
-const navItems: { icon: IconName; activeIcon: IconName; label: string; key: NavKey }[] = [
-  { key: 'today', icon: 'home-outline', activeIcon: 'home', label: 'Today' },
-  { key: 'course', icon: 'map-outline', activeIcon: 'map', label: 'Course' },
-  {
-    key: 'practice',
-    icon: 'lightning-bolt-outline',
-    activeIcon: 'lightning-bolt',
-    label: 'Practice',
-  },
-  { key: 'progress', icon: 'chart-box-outline', activeIcon: 'chart-box', label: 'Progress' },
+/** Four tabs (§2), each answering one question: what now, where am I going, what can I practise, me. */
+const navItems: { icon: IconName; label: string; key: NavKey; href: string }[] = [
+  { key: 'today', icon: 'house', label: 'Today', href: '/' },
+  { key: 'story', icon: 'film-strip', label: 'Story', href: '/sprint' },
+  { key: 'practice', icon: 'target', label: 'Practice', href: '/practice' },
+  { key: 'you', icon: 'user-circle', label: 'You', href: '/progress' },
 ];
-
-const navHref: Record<NavKey, string> = {
-  today: '/',
-  course: '/sprint',
-  practice: '/practice',
-  progress: '/progress',
-};
 
 /**
  * Scrolls something on the current screen into view: what a tap opens must appear where the
@@ -79,8 +61,10 @@ const REVEAL_AFTER_MS = 240;
 
 type AppScreenProps = PropsWithChildren<{
   activeNav?: NavKey;
+  /** The credits, a call and a finished day are black; every other screen is the stage. */
   backgroundColor?: string;
-  dark?: boolean;
+  /** Lets a frame run under the status bar; the screen keeps its own top inset. */
+  bleed?: boolean;
   footer?: ReactNode;
   keyboardAware?: boolean;
   scroll?: boolean;
@@ -91,9 +75,9 @@ type AppScreenProps = PropsWithChildren<{
 
 export function AppScreen({
   activeNav,
-  backgroundColor = Palette.cream,
+  backgroundColor = Palette.stage,
+  bleed = false,
   children,
-  dark = false,
   footer,
   keyboardAware = false,
   scroll = true,
@@ -174,14 +158,18 @@ export function AppScreen({
 
   const screen = (
     <SafeAreaView
-      edges={showNav ? ['top', 'left', 'right'] : ['top', 'right', 'bottom', 'left']}
+      edges={[
+        ...(bleed ? [] : (['top'] as const)),
+        ...(showNav ? [] : (['bottom'] as const)),
+        'left',
+        'right',
+      ]}
       style={[styles.screen, { backgroundColor }]}
     >
-      {/* Light icons on dark screens, dark on cream; the most recent screen's choice wins. */}
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <RevealContext.Provider value={reveal}>{content}</RevealContext.Provider>
       {footer}
-      {showNav ? <BottomNav active={activeNav} dark={dark} /> : null}
+      {showNav ? <BottomNav active={activeNav} /> : null}
     </SafeAreaView>
   );
   return keyboardAware ? (
@@ -197,27 +185,15 @@ export function AppScreen({
   );
 }
 
-export function BottomNav({ active, dark = false }: { active?: NavKey; dark?: boolean }) {
+export function BottomNav({ active }: { active?: NavKey }) {
   const router = useRouter();
   const track = useLanguageSelection((state) => state.track);
-  const foreground = dark ? Palette.cream : Palette.ink;
-  // At least 3:1 against the bar, so unselected destinations stay readable.
-  const muted = dark ? OnDark.textSecondary : Palette.secondary;
-
   return (
-    <SafeAreaView
-      edges={['bottom']}
-      style={[
-        styles.navSafeArea,
-        {
-          backgroundColor: dark ? Palette.ink : Palette.cream,
-          borderTopColor: dark ? Dark.border : Palette.line,
-        },
-      ]}
-    >
+    <SafeAreaView edges={['bottom']} style={styles.navSafeArea}>
       <View accessibilityRole="tablist" style={styles.navRow}>
         {navItems.map((item) => {
           const selected = item.key === active;
+          const color = selected ? OnStage.text : OnStage.textFaint;
           return (
             <Pressable
               accessibilityLabel={item.label}
@@ -225,23 +201,13 @@ export function BottomNav({ active, dark = false }: { active?: NavKey; dark?: bo
               accessibilityState={{ selected }}
               aria-selected={selected}
               key={item.key}
-              onPress={() => router.navigate(`${navHref[item.key]}?track=${track}` as Href)}
-              style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}
+              onPress={() => router.navigate(`${item.href}?track=${track}` as Href)}
+              style={({ pressed }) => [styles.navButton, pressed && styles.navPressed]}
             >
-              <View style={[styles.navIconWrap, selected && { backgroundColor: foreground }]}>
-                <MaterialCommunityIcons
-                  color={selected ? (dark ? Palette.ink : Palette.cream) : muted}
-                  name={selected ? item.activeIcon : item.icon}
-                  size={20}
-                />
-              </View>
+              <Icon color={color} name={item.icon} weight={selected ? 'fill' : 'regular'} />
               <Text
                 numberOfLines={1}
-                style={[
-                  styles.navLabel,
-                  { color: selected ? foreground : muted },
-                  selected && styles.navLabelSelected,
-                ]}
+                style={[styles.navLabel, { color }, selected && styles.navLabelSelected]}
               >
                 {item.label}
               </Text>
@@ -253,117 +219,12 @@ export function BottomNav({ active, dark = false }: { active?: NavKey; dark?: bo
   );
 }
 
-/**
- * The one segmented control: a choice between a few views of the same thing. The chosen option
- * is ink with cream text everywhere, like every other selection in the app.
- */
-export function Segmented<T extends string | boolean>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string; detail?: string; accessibilityLabel?: string }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
+/** The bar of a page (back) or a flow (close). */
+export function HeaderBack({ variant = 'back' }: { variant?: 'back' | 'close' }) {
   return (
-    <View accessibilityRole="tablist" style={styles.segmented}>
-      {options.map((option) => {
-        const selected = option.value === value;
-        return (
-          <Pressable
-            key={String(option.value)}
-            accessibilityRole="tab"
-            accessibilityLabel={option.accessibilityLabel}
-            accessibilityState={{ selected }}
-            aria-selected={selected}
-            onPress={() => onChange(option.value)}
-            style={({ pressed }) => [
-              styles.segment,
-              selected && styles.segmentSelected,
-              pressed && !selected && styles.pressed,
-            ]}
-          >
-            <Text style={[styles.segmentLabel, selected && styles.segmentLabelSelected]}>
-              {option.label}
-            </Text>
-            {option.detail ? (
-              <Text style={[styles.segmentDetail, selected && styles.segmentDetailSelected]}>
-                {option.detail}
-              </Text>
-            ) : null}
-          </Pressable>
-        );
-      })}
+    <View style={styles.backBar}>
+      <BackButton variant={variant} />
     </View>
-  );
-}
-
-export function Eyebrow({
-  children,
-  color = Palette.muted,
-}: PropsWithChildren<{ color?: string }>) {
-  return <Text style={[styles.eyebrow, { color }]}>{children}</Text>;
-}
-
-export function RoundIcon({
-  backgroundColor,
-  color,
-  name,
-  size = 52,
-}: {
-  backgroundColor: string;
-  color: string;
-  name: IconName;
-  size?: number;
-}) {
-  return (
-    <View
-      style={[
-        styles.roundIcon,
-        { backgroundColor, borderRadius: size / 3.25, height: size, width: size },
-      ]}
-    >
-      <MaterialCommunityIcons color={color} name={name} size={size * 0.46} />
-    </View>
-  );
-}
-
-/**
- * The top-left control. Pages that sit in the app use “back” (an arrow). Learning activities,
- * which open as a focused screen from below, use “close” (a cross), matching lessons and review.
- */
-export function HeaderBack({
-  dark = false,
-  variant = 'back',
-}: {
-  dark?: boolean;
-  variant?: 'back' | 'close';
-}) {
-  const router = useRouter();
-  return (
-    <Pressable
-      accessibilityLabel={variant === 'close' ? 'Close' : 'Go back'}
-      accessibilityRole="button"
-      onPress={() => {
-        if (router.canGoBack()) {
-          router.back();
-          return;
-        }
-        router.navigate('/');
-      }}
-      style={({ pressed }) => [
-        styles.back,
-        { backgroundColor: dark ? OnDark.fillStrong : Palette.soft },
-        pressed && styles.pressed,
-      ]}
-    >
-      <MaterialCommunityIcons
-        color={dark ? Palette.cream : Palette.ink}
-        name={variant === 'close' ? 'close' : 'chevron-left'}
-        size={variant === 'close' ? 23 : 25}
-      />
-    </Pressable>
   );
 }
 
@@ -372,75 +233,27 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   fixedContent: { flex: 1 },
-  navSafeArea: { borderTopWidth: StyleSheet.hairlineWidth },
-  navRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    height: 68,
-    justifyContent: 'space-around',
-    paddingHorizontal: space(2),
+  navSafeArea: {
+    backgroundColor: Palette.black,
+    borderTopColor: OnStage.hairline,
+    borderTopWidth: Stroke.hairline,
   },
-  // The whole cell is the touch target, the bar's full 68 high: centred alone, a tab measured
-  // 34 on Android (below the 48 minimum), with its label hanging outside.
+  navRow: { alignItems: 'center', flexDirection: 'row', height: space(16) },
+  // The whole cell is the touch target, the bar's full height.
   navButton: {
     alignItems: 'center',
     alignSelf: 'stretch',
     flex: 1,
     gap: space(0.5),
     justifyContent: 'center',
-    minHeight: 56,
   },
-  navIconWrap: {
-    alignItems: 'center',
-    borderRadius: Radius.pill,
-    height: 32,
-    justifyContent: 'center',
-    width: 56,
-  },
-  navLabel: { fontFamily: VokaFonts.bodyMedium, fontSize: FontSize.caption },
-  navLabelSelected: { fontFamily: VokaFonts.bodySemiBold },
-  roundIcon: { alignItems: 'center', justifyContent: 'center' },
-  segmented: {
-    backgroundColor: Palette.soft,
-    borderRadius: Radius.lg,
-    flexDirection: 'row',
-    gap: space(1),
-    padding: space(1),
-  },
-  segment: {
-    alignItems: 'center',
-    borderRadius: Radius.md,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: space(2),
-    paddingVertical: space(1),
-  },
-  segmentSelected: { backgroundColor: Palette.ink },
-  segmentLabel: {
-    color: Palette.ink,
+  navPressed: { backgroundColor: OnStage.pressed },
+  navLabel: {
     fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    textAlign: 'center',
-  },
-  segmentLabelSelected: { color: Palette.cream },
-  segmentDetail: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.caption,
+    lineHeight: LineHeight.eyebrow,
   },
-  segmentDetailSelected: { color: OnDark.textSecondary },
-  pressed: { opacity: 0.66, transform: [{ scale: 0.97 }] },
-  eyebrow: {
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
-  back: {
-    alignItems: 'center',
-    borderRadius: Radius.pill,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-  },
+  navLabelSelected: { fontFamily: VokaFonts.bodyBold },
+  // 4 from the screen edge: the bar undoes its page's own margin.
+  backBar: { height: space(14), justifyContent: 'center', marginStart: -space(3) },
 });

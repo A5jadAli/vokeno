@@ -16,6 +16,14 @@ export type Database = {
         Args: { p_user_id: string; p_kind: string };
         Returns: { allowed: boolean; reason?: string; retryAfter?: number };
       };
+      voka_pass: {
+        Args: { p_action: string; p_user_id: string; p_snapshot?: unknown; p_force?: boolean };
+        Returns: unknown;
+      };
+      voka_pass_call: {
+        Args: { p_user_id: string; p_lease_id: string };
+        Returns: { allowed?: boolean; pass?: boolean; reason?: string };
+      };
       voka_unit_call: {
         Args: { p_action: string; p_user_id: string; p_call_id: string };
         Returns: { allowed?: boolean; plus?: boolean; reason?: string; released?: boolean };

@@ -1,24 +1,19 @@
-import { Pressable, Text, View } from 'react-native';
-import { FontSize, Palette, space, VokaFonts } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { lessonText, TextButton } from '@/components/lesson-ui';
+import { space } from '@/constants/theme';
 import { syncStatusCopy, useSyncStatus } from '@/features/sync/status';
 
 export function SyncStatusNotice() {
   const { status, retry } = useSyncStatus();
   return (
-    <View style={{ paddingHorizontal: space(5), paddingVertical: space(3), gap: space(2) }}>
-      <Text
-        accessibilityLiveRegion="polite"
-        style={{ color: Palette.secondary, fontFamily: VokaFonts.body, fontSize: FontSize.caption }}
-      >
+    <View style={styles.notice}>
+      <Text accessibilityLiveRegion="polite" style={lessonText.small}>
         {syncStatusCopy[status]}
       </Text>
-      {status === 'offline' ? (
-        <Pressable accessibilityRole="button" onPress={retry} style={{ paddingVertical: space(2) }}>
-          <Text style={{ color: Palette.ink, textDecorationLine: 'underline' }}>
-            Retry cloud sync
-          </Text>
-        </Pressable>
-      ) : null}
+      {status === 'offline' ? <TextButton onPress={retry} title="Retry cloud sync" /> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({ notice: { alignItems: 'flex-start', gap: space(1) } });

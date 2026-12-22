@@ -1,24 +1,16 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { PressableFace, SecondaryButton, TextButton } from '@/components/film';
 import { LanguageSwitch } from '@/components/language-switch';
-import { AppScreen, HeaderBack } from '@/components/voka-ui';
-import {
-  Feedback,
-  FontSize,
-  LineHeight,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { lessonText } from '@/components/lesson-ui';
+import { Page, PageSection } from '@/components/page';
+import { OnStage, Palette, Radius, space, VokaFonts } from '@/constants/theme';
 import { useCoachingStore } from '@/features/coaching/store';
-import { languageDetails } from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
 
 /**
- * What the coach remembers between unit calls: things the learner shared and the corrections
+ * What the coach remembers between calls (S40): things the learner shared and the corrections
  * that keep coming up. The learner can remove any of it, or all of it, at any time.
  */
 export default function CoachMemoryScreen() {
@@ -30,197 +22,116 @@ export default function CoachMemoryScreen() {
   const [confirming, setConfirming] = useState(false);
   const facts = memory?.facts ?? [];
   const mistakes = memory?.mistakes ?? [];
-  const language = languageDetails[track].name;
 
   return (
-    <AppScreen showNav={false}>
-      <View style={styles.header}>
-        <HeaderBack />
-        <Text style={styles.headerTitle}>Coach memory</Text>
-        <View style={styles.headerSpacer} />
-      </View>
-      <View style={styles.body}>
-        <Text accessibilityRole="header" style={styles.title}>
-          What your coach remembers
-        </Text>
-        <Text style={styles.description}>
-          After each unit call, your coach keeps a few things you shared and the corrections that
-          come up again, so the next call can follow up. It stays on this phone and is only sent to
-          the coach during your calls.
-        </Text>
-        <LanguageSwitch groupLabel="Memory for" onChange={setTrack} role="radio" track={track} />
+    <Page
+      lead="It stays on this phone and goes to the coach only during your calls."
+      title="Coach memory"
+    >
+      <LanguageSwitch onChange={setTrack} track={track} />
+      <PageSection title="Things you shared">
+        {facts.length ? (
+          facts.map((fact) => (
+            <MemoryRow key={fact} onClear={() => forgetFact(track, fact)} title={fact} />
+          ))
+        ) : (
+          <Text style={lessonText.lead}>Nothing yet. What you mention in a call appears here.</Text>
+        )}
+      </PageSection>
 
-        <Text style={styles.section}>Things you shared</Text>
-        <View style={styles.card}>
-          {facts.length ? (
-            facts.map((fact) => (
-              <View key={fact} style={styles.row}>
-                <Text style={styles.rowText}>{fact}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Forget: ${fact}`}
-                  hitSlop={8}
-                  onPress={() => forgetFact(track, fact)}
-                  style={styles.remove}
-                >
-                  <MaterialCommunityIcons name="close" size={18} color={Palette.secondary} />
-                </Pressable>
+      <PageSection title="Corrections that come up again">
+        {mistakes.length ? (
+          mistakes.map((item) => (
+            <MemoryRow
+              key={item.better}
+              meta={`You said “${item.said}”${item.count > 1 ? ` · ${item.count} times` : ''}`}
+              onClear={() => forgetMistake(track, item.better)}
+              title={item.better}
+            />
+          ))
+        ) : (
+          <Text style={lessonText.lead}>Nothing yet.</Text>
+        )}
+      </PageSection>
+
+      {facts.length || mistakes.length ? (
+        confirming ? (
+          <View style={styles.confirm}>
+            <Text style={lessonText.lead}>Clear everything your coach remembers?</Text>
+            <View style={styles.pair}>
+              <View style={styles.grow}>
+                <SecondaryButton onPress={() => setConfirming(false)} title="Keep it" />
               </View>
-            ))
-          ) : (
-            <Text style={styles.empty}>
-              Nothing yet. After a {language} unit call, what you mention appears here.
-            </Text>
-          )}
-        </View>
-
-        <Text style={styles.section}>Corrections that come up again</Text>
-        <View style={styles.card}>
-          {mistakes.length ? (
-            mistakes.map((item) => (
-              <View key={item.better} style={styles.row}>
-                <View style={{ flex: 1, gap: space(0.5) }}>
-                  <Text style={styles.rowText}>{item.better}</Text>
-                  <Text style={styles.rowMeta}>
-                    You said “{item.said}”{item.count > 1 ? ` · ${item.count} times` : ''}
-                  </Text>
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Forget correction: ${item.better}`}
-                  hitSlop={8}
-                  onPress={() => forgetMistake(track, item.better)}
-                  style={styles.remove}
-                >
-                  <MaterialCommunityIcons name="close" size={18} color={Palette.secondary} />
-                </Pressable>
-              </View>
-            ))
-          ) : (
-            <Text style={styles.empty}>
-              No repeated corrections. Your coach brings these back gently.
-            </Text>
-          )}
-        </View>
-
-        {facts.length || mistakes.length ? (
-          confirming ? (
-            <View style={styles.confirm}>
-              <Text style={styles.rowText}>
-                Clear everything your coach remembers in {language}?
-              </Text>
-              <View style={styles.confirmRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setConfirming(false)}
-                  style={[styles.button, styles.secondary]}
-                >
-                  <Text style={styles.buttonText}>Keep it</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
+              <View style={styles.grow}>
+                <SecondaryButton
                   onPress={() => {
                     clearMemory(track);
                     setConfirming(false);
                   }}
-                  style={[styles.button, styles.danger]}
-                >
-                  <Text style={[styles.buttonText, { color: Palette.white }]}>Clear</Text>
-                </Pressable>
+                  title="Clear"
+                />
               </View>
             </View>
-          ) : (
-            <Pressable accessibilityRole="button" onPress={() => setConfirming(true)}>
-              <Text style={styles.clear}>Clear everything</Text>
-            </Pressable>
-          )
-        ) : null}
+          </View>
+        ) : (
+          <TextButton onPress={() => setConfirming(true)} title="Clear everything" />
+        )
+      ) : null}
+    </Page>
+  );
+}
+
+function MemoryRow({
+  title,
+  meta,
+  onClear,
+}: {
+  title: string;
+  meta?: string;
+  onClear: () => void;
+}) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.grow}>
+        <Text style={styles.title}>{title}</Text>
+        {meta ? <Text style={lessonText.small}>{meta}</Text> : null}
       </View>
-    </AppScreen>
+      <PressableFace
+        accessibilityLabel={`Forget: ${title}`}
+        onPress={onClear}
+        radius={Radius.pill}
+        style={styles.clear}
+      >
+        <Text style={styles.clearText}>Clear</Text>
+      </PressableFace>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: space(4),
-  },
-  headerTitle: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
-  headerSpacer: { width: 40 },
-  body: { gap: space(3), paddingBottom: space(8), paddingHorizontal: space(5) },
-  title: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.displayExtraBold,
-    fontSize: FontSize.display,
-    lineHeight: LineHeight.display,
-  },
-  description: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  section: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    marginTop: space(2),
-  },
-  card: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.xl,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
   row: {
     alignItems: 'center',
-    borderBottomColor: Palette.line,
-    borderBottomWidth: 1,
+    backgroundColor: Palette.surface,
+    borderRadius: Radius.lg,
     flexDirection: 'row',
     gap: space(2),
-    minHeight: 56,
-    paddingHorizontal: space(4),
+    paddingStart: space(4),
     paddingVertical: space(2),
   },
-  rowText: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.body,
-  },
-  rowMeta: { color: Palette.secondary, fontFamily: VokaFonts.body, fontSize: FontSize.label },
-  remove: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
-  empty: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    padding: space(4),
-  },
+  grow: { flex: 1 },
+  title: { ...StyleSheet.flatten(lessonText.lead), color: OnStage.text },
   clear: {
-    color: Feedback.wrongFill,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    paddingVertical: space(4),
-    textAlign: 'center',
-  },
-  confirm: {
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    gap: space(3),
-    padding: space(4),
-  },
-  confirmRow: { flexDirection: 'row', gap: space(2) },
-  button: {
     alignItems: 'center',
-    borderRadius: Radius.md,
-    flex: 1,
+    borderRadius: Radius.pill,
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: space(12),
+    paddingHorizontal: space(4),
   },
-  secondary: { backgroundColor: Palette.soft },
-  danger: { backgroundColor: Feedback.wrongFill },
-  buttonText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
+  clearText: {
+    ...StyleSheet.flatten(lessonText.small),
+    color: OnStage.text,
+    fontFamily: VokaFonts.bodyBold,
+  },
+  confirm: { gap: space(3) },
+  pair: { flexDirection: 'row', gap: space(2.5) },
 });

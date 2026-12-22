@@ -1,6 +1,19 @@
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
 import { defineConfig, devices } from '@playwright/test';
 
 const localChrome = process.env.CI ? {} : { channel: 'chrome' as const };
+
+// Metro keeps EXPO_PUBLIC_ values in its cache, which lives in the temporary folder. This build
+// has every course open, so it gets its own: a later release must never pick that up.
+const pass = process.env.EXPO_PUBLIC_VOKA_PASS ?? '';
+const buildCache = path.join(tmpdir(), pass ? 'voka-e2e-pass' : 'voka-e2e');
+mkdirSync(buildCache, { recursive: true });
+
+// The specs read the content too, so they see the same courses as the build.
+process.env.EXPO_PUBLIC_VOKA_ALL_COURSES = '1';
 
 export default defineConfig({
   testDir: './e2e',
@@ -29,7 +42,11 @@ export default defineConfig({
     // Deterministic test-only configuration. The browser specs intercept these
     // requests; CI must not need local credentials or reach a real backend.
     env: {
+      TMPDIR: buildCache,
       EXPO_NO_DOTENV: '1',
+      // Every course is open here, so the specs also cover what is "Coming soon" in the app.
+      EXPO_PUBLIC_VOKA_ALL_COURSES: '1',
+      EXPO_PUBLIC_VOKA_PASS: pass,
       EXPO_PUBLIC_SUPABASE_URL: 'https://voka-e2e.example.test',
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_voka_browser_tests',
       EXPO_PUBLIC_VOKA_API_URL: 'https://voka-e2e.example.test/functions/v1/realtime-session',

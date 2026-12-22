@@ -6,7 +6,7 @@ import type { LessonLevel } from './types';
  * Whether a level's lessons cover what the level really requires (see
  * docs/curriculum-standards-audit.md). A level becomes 'complete' only after it passes every
  * gate there; until then it is never presented as the full level. 'units' means every planned unit
- * is built, but the mock exams and the native-teacher review are still to come.
+ * is built, but a native-teacher review is still to come, and in most levels practice exams too.
  */
 export const levelStatus: Record<
   LanguageTrack,
@@ -70,6 +70,6 @@ export function levelNote(track: LanguageTrack, level: LessonLevel) {
   if (!isStarterLevel(track, level)) return '';
   const exam = exams[track]?.[level];
   if (levelStatus[track][level] === 'units')
-    return `All ${level} units are here. Practice exams and a teacher review are still to come, so finishing the units does not yet mean you are ready${exam ? ` for the ${exam} exam` : ''}.`;
+    return `All ${level} units are here, with a practice exam at the end. A native teacher has not reviewed them yet, and ${level} also takes regular speaking and listening outside the lessons. Use the practice exam to see whether you are ready${exam ? ` for the ${exam} exam` : ''}.`;
   return `A starter set: first steps towards ${level}, not yet everything ${level} needs. Finishing it does not mean you have reached ${level}${exam ? ` or are ready for the ${exam} exam` : ''}.`;
 }

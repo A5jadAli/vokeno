@@ -1,51 +1,46 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { Eyebrow, Group, GroupRow, TitleCard } from '@/components/film';
+import { Icon } from '@/components/icon';
 import { AnswerChoice } from '@/components/answer-choice';
-import { AudioIconButton } from '@/components/lesson-audio-button';
+import { ListenControls } from '@/components/lesson-audio-button';
+import { ScreenTrack } from '@/components/accent-context';
 import {
   ActionBar,
   InfoCard,
   LessonTopBar,
   lessonText,
   PrimaryButton,
-  SectionLabel,
+  StepName,
   TextButton,
-  PrimaryAccent,
 } from '@/components/lesson-ui';
 import { AppScreen } from '@/components/voka-ui';
 import {
-  Feedback,
   FontSize,
   LineHeight,
   Palette,
   Radius,
   space,
   VokaFonts,
+  IconSize,
 } from '@/constants/theme';
 import { optionOrder } from '@/features/foundations/catalog';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
-import {
-  evaluatePlacement,
-  placementStages,
-  STAGE_PASS_MARK,
-  stagePassed,
-} from '@/features/placement/items';
+import { evaluatePlacement, placementStages, stagePassed } from '@/features/placement/items';
 import { LanguageSwitch } from '@/components/language-switch';
 import { useCoachingStore } from '@/features/coaching/store';
-import { lessonIdFromHref } from '@/features/journey/course';
-import { languageDetails, type LanguageTrack, trackColors } from '@/features/language/config';
+import { lessonIdFromHref, levelNames } from '@/features/journey/course';
+import { languageDetails, type LanguageTrack } from '@/features/language/config';
 
 export default function PlacementScreen() {
   const [track, setTrack] = useSelectedLanguage();
   return (
-    <PrimaryAccent colors={trackColors[track]}>
+    <ScreenTrack track={track}>
       <PlacementCheck key={track} track={track} onTrack={setTrack} />
-    </PrimaryAccent>
+    </ScreenTrack>
   );
 }
 
@@ -98,32 +93,27 @@ function PlacementCheck({
         showNav={false}
         footer={
           <ActionBar>
-            <PrimaryButton
-              title="Start the check"
-              icon="arrow-right"
-              onPress={() => setStarted(true)}
-            />
+            <PrimaryButton title="Start the check" onPress={() => setStarted(true)} />
           </ActionBar>
         }
       >
-        <LessonTopBar progress={0} />
+        <LessonTopBar />
         <View style={styles.body}>
-          <Text style={lessonText.meta}>Where should I start?</Text>
           <Text accessibilityRole="header" style={lessonText.title}>
-            {language} placement check
+            Where should I start?
           </Text>
           <Text style={lessonText.lead}>
-            About 3 to 5 minutes. It gets harder as you go and stops at your level.
+            {stages.length > 1
+              ? `A short ${language} check. It gets harder as you go and stops at your level. About 5 minutes.`
+              : `${totalItems} short ${language} questions. About 2 minutes.`}
           </Text>
-          <LanguageSwitch
-            groupLabel="Placement language"
-            onChange={onTrack}
-            role="radio"
-            track={track}
-          />
-          <InfoCard icon="format-list-checks" title="What it covers">
-            Five questions per level. Turn your sound on for listening.
-          </InfoCard>
+          <LanguageSwitch onChange={onTrack} track={track} />
+          <Group>
+            {stages.map(([first]) => (
+              <GroupRow key={first.level} title={`${first.level} · ${levelNames[first.level]}`} />
+            ))}
+          </Group>
+          <Text style={lessonText.small}>Turn your sound on for the listening questions.</Text>
         </View>
       </AppScreen>
     );
@@ -141,7 +131,6 @@ function PlacementCheck({
             <PrimaryButton
               title="Start practice"
               accessibilityLabel="Start recommended practice"
-              icon="arrow-right"
               onPress={() => {
                 // Accepting the result is the learner's choice of where to start; keep it.
                 const lessonId = lessonIdFromHref(result.recommendation.href);
@@ -155,36 +144,26 @@ function PlacementCheck({
         <LessonTopBar progress={1} />
         <View style={styles.body}>
           <View style={styles.center}>
-            <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.badge}>
-              <Text style={styles.badgeText}>{result.secure ?? 'A0'}</Text>
-            </Animated.View>
-            <Text accessibilityRole="header" style={[lessonText.title, { textAlign: 'center' }]}>
+            <Eyebrow>Your result</Eyebrow>
+            <TitleCard center>{result.secure ?? 'Start'}</TitleCard>
+            <Text accessibilityRole="header" style={[lessonText.prompt, styles.centered]}>
               {result.secure ? `Secure up to ${result.secure} tasks` : 'Start from the beginning'}
             </Text>
-            <Text style={[lessonText.lead, { textAlign: 'center' }]}>
-              {result.correct} of {result.answered} answers correct. A level counts as secure with{' '}
-              {STAGE_PASS_MARK} of 5. This suggests where to start; it is not a certified CEFR level
-              or an exam score.
+            <Text style={[lessonText.lead, styles.centered]}>
+              {`${result.correct} of ${result.answered} right. This suggests where to start. It is not a certified level or an exam score.`}
             </Text>
           </View>
-          <InfoCard icon="compass-outline" title={result.recommendation.title} tone="tint">
+          <InfoCard icon="compass" title={result.recommendation.title}>
             {result.recommendation.why}
           </InfoCard>
           {missed.length ? (
             <>
-              <SectionLabel>Review what you missed</SectionLabel>
+              <Eyebrow>What you missed</Eyebrow>
               {missed.map((entry) => (
                 <View key={entry.id} style={styles.missed}>
-                  <Text style={lessonText.meta}>
-                    {entry.level} · {entry.skill}
-                  </Text>
-                  <Text style={styles.missedPrompt}>{entry.prompt}</Text>
+                  <Text style={lessonText.line}>{entry.prompt}</Text>
                   <View style={styles.missedAnswer}>
-                    <MaterialCommunityIcons
-                      name="check-circle"
-                      size={18}
-                      color={Feedback.correctText}
-                    />
+                    <Icon name="check-circle" size={IconSize.button} color={Palette.right} />
                     <Text style={styles.missedAnswerText}>{entry.options[entry.answer]}</Text>
                   </View>
                   <Text style={lessonText.small}>{entry.explanation}</Text>
@@ -208,43 +187,23 @@ function PlacementCheck({
       scrollKey={`${stageIndex}-${itemIndex}`}
       footer={
         <ActionBar>
-          <PrimaryButton
-            title={itemIndex === stage.length - 1 ? 'Finish this stage' : 'Next question'}
-            disabled={selected === null}
-            onPress={next}
-          />
+          <PrimaryButton title="Continue" disabled={selected === null} onPress={next} />
         </ActionBar>
       }
     >
-      <LessonTopBar progress={answeredCount / totalItems} label={item.level} />
+      <LessonTopBar
+        progress={answeredCount / totalItems}
+        label={`${itemIndex + 1}/${stage.length}`}
+      />
       <View style={styles.body}>
-        <Text style={lessonText.meta}>
-          Stage {stageIndex + 1} of {stages.length} · {item.level} · Question {itemIndex + 1} of{' '}
-          {stage.length}
-        </Text>
+        <StepName>{item.audio ? 'Listen' : 'Your choice'}</StepName>
         <Text accessibilityRole="header" style={lessonText.prompt}>
           {item.prompt}
         </Text>
         {item.audio ? (
-          <View style={styles.listen}>
-            <AudioIconButton
-              speech={speech}
-              label="Play the question audio"
-              text={item.audio}
-              size={76}
-              tone="accent"
-            />
-            <AudioIconButton
-              speech={speech}
-              label="Play the question audio slowly"
-              text={item.audio}
-              rate={0.6}
-              slow
-              size={56}
-            />
-          </View>
+          <ListenControls label="Play the question audio" speech={speech} text={item.audio} />
         ) : null}
-        <View style={{ gap: space(2) }}>
+        <View style={styles.options}>
           {optionOrder(item.id, item.options.length).map((choice) => (
             <AnswerChoice
               key={item.options[choice]}
@@ -265,39 +224,22 @@ function PlacementCheck({
 }
 
 const styles = StyleSheet.create({
-  body: {
-    gap: space(4),
-    paddingBottom: space(8),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
-  },
-  center: { alignItems: 'center', gap: space(3), paddingTop: space(3) },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    height: 96,
-    justifyContent: 'center',
-    width: 96,
-  },
-  badgeText: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.display },
-  listen: { alignItems: 'center', flexDirection: 'row', gap: space(4) },
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
+  center: { alignItems: 'center', gap: space(3), paddingTop: space(8) },
+  centered: { textAlign: 'center' },
+  options: { gap: space(3) },
   missed: {
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     borderRadius: Radius.lg,
     gap: space(2),
     padding: space(4),
   },
-  missedPrompt: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
   missedAnswer: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
   missedAnswerText: {
-    color: Feedback.correctText,
+    color: Palette.right,
+    flex: 1,
     fontFamily: VokaFonts.bodyBold,
     fontSize: FontSize.body,
+    lineHeight: LineHeight.body,
   },
 });

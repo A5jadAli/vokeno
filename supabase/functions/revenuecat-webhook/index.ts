@@ -7,6 +7,7 @@ import {
   verifyWebhookSignature,
   webhookUsers,
 } from '../_shared/subscription-policy.ts';
+import { syncPass } from '../_shared/pass.ts';
 import { syncSubscription } from '../_shared/subscription-service.ts';
 
 Deno.serve(async (request) => {
@@ -43,7 +44,12 @@ Deno.serve(async (request) => {
     });
     // Never grant from the webhook payload. Re-fetch canonical state for both
     // sides of a transfer. Replays are harmless and cannot refill usage counters.
-    await Promise.all(users.map((userId) => syncSubscription(client, userId, apiSecret, true)));
+    await Promise.all(
+      users.flatMap((userId) => [
+        syncSubscription(client, userId, apiSecret, true),
+        syncPass(client, userId, apiSecret, true),
+      ]),
+    );
     return Response.json({ received: true });
   } catch {
     // Retryable status: RevenueCat will redeliver. Do not acknowledge failed work.

@@ -10,6 +10,6 @@ export async function chooseLanguage(page: Page, name: 'English' | 'German' | 'S
 }
 
 /** Opens one of the four labelled destinations in the bottom navigation. */
-export async function openTab(page: Page, name: 'Today' | 'Course' | 'Practice' | 'Progress') {
+export async function openTab(page: Page, name: 'Today' | 'Story' | 'Practice' | 'You') {
   await page.getByRole('tab', { name, exact: true }).last().click();
 }

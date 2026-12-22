@@ -44,7 +44,9 @@ describe('the goal plan', () => {
   });
 
   it('calls a fresh, doable goal on track and adds lessons to today when the pace needs it', () => {
-    const plan = goal()!;
+    // All of A1 in ten weeks is more than two lessons a day; in four months it is not.
+    expect(goal()!.status).toBe('tight');
+    const plan = goal({ date: inDays(120) })!;
     expect(plan.status).toBe('on-track');
     expect(plan.lessonsToday).toBe(Math.ceil(plan.perWeek / 6));
     expect(goal({ date: inDays(300) })!.lessonsToday).toBe(1);
@@ -58,7 +60,7 @@ describe('the goal plan', () => {
   });
 
   it('says behind once a week has passed without enough lessons', () => {
-    expect(goal({ since: inDays(-10) })!.status).toBe('behind');
+    expect(goal({ since: inDays(-10), date: inDays(120) })!.status).toBe('behind');
   });
 
   it('says on track when the recent pace is enough', () => {

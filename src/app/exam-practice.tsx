@@ -25,7 +25,7 @@ export default function ExamPracticeScreen() {
           Practise all four skills. Vokeno is independent of IELTS and does not award band scores.
         </Text>
         <ActionRow
-          icon="swap-horizontal"
+          icon="arrows-left-right"
           title="Change Academic or General Training goal"
           onPress={() => open('/learning-plan')}
         />
@@ -39,7 +39,7 @@ export default function ExamPracticeScreen() {
             onPress={() => open('/listening?track=EN')}
           />
           <ActionRow
-            icon="book-open-variant"
+            icon="book-open"
             title="Read and justify"
             subtitle="Main idea, detail and True / False / Not Given"
             onPress={() => open('/reading')}
@@ -57,7 +57,7 @@ export default function ExamPracticeScreen() {
             }
           />
           <ActionRow
-            icon="text-box-edit-outline"
+            icon="note-pencil"
             title="Task 2: support an opinion"
             subtitle="Timed exam mode (40 min, 250 words) and AI feedback"
             onPress={() => open('/activity/write?task=opinion')}
@@ -67,13 +67,13 @@ export default function ExamPracticeScreen() {
         <SectionLabel>Speaking</SectionLabel>
         <View style={styles.group}>
           <ActionRow
-            icon="card-text-outline"
+            icon="identification-card"
             title="Speaking mock: Parts 2 and 3"
             subtitle="Task card, one minute to prepare, then a live examiner"
             onPress={() => open('/speaking-mock?track=EN')}
           />
           <ActionRow
-            icon="school-outline"
+            icon="graduation-cap"
             title="Skills lessons for every paper"
             subtitle="Short guided lessons from listening traps to Part 3 discussion"
             onPress={() => open('/sprint?track=EN')}
@@ -81,13 +81,13 @@ export default function ExamPracticeScreen() {
         </View>
 
         <ActionRow
-          icon="open-in-new"
+          icon="arrow-square-out"
           title="Official IELTS preparation resources"
           onPress={() =>
             void Linking.openURL('https://ielts.org/take-a-test/preparation-resources')
           }
         />
-        <InfoCard icon="information-outline" title="About scores">
+        <InfoCard icon="info" title="About scores">
           Short practice and AI feedback describe your work; they do not predict an exam result.
         </InfoCard>
       </View>

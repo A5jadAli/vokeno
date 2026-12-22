@@ -115,6 +115,21 @@ export const characters: Record<LanguageTrack, Record<string, Casting>> = {
       'A neighbour in her sixties making a polite complaint. Calm and courteous.',
     ),
     Mieter: cast('cedar', 'A tenant in his thirties, surprised and apologetic.'),
+    Empfang: cast('nova', 'A hotel receptionist by the sea in the evening. Warm and unhurried.'),
+    Aufsicht: cast('shimmer', 'A museum attendant in her forties. Polite, firm and a little dry.'),
+    Kellner: cast('cedar', 'A waiter in his forties in a small restaurant. Attentive and calm.'),
+    Notruf: cast('sage', 'An emergency call handler. Very calm, clear and quick.'),
+    Schalter: cast('cedar', 'A post office clerk in his fifties, just before closing. Dry humour.'),
+    // The spoken story (src/features/story).
+    Du: cast(
+      'alloy',
+      'An adult learner of German at an everyday moment: friendly, natural and very clear.',
+    ),
+    Paketbote: cast('cedar', 'A courier with a full van outside. Cheerful and in a hurry.'),
+    Emil: cast(
+      'onyx',
+      'Emil, a man in his seventies from the Baltic coast. Warm, slow, with a smile in his voice.',
+    ),
   },
   ES: {
     Ana: cast('coral', 'Ana, a friendly young woman from Mexico City. Warm and curious.'),

@@ -75,7 +75,7 @@ describe('cloud sync ownership and failures', () => {
         foundations: {},
         writing: {},
         assessments: {},
-        coachTone: 'tough',
+        coachTone: 'adaptive',
         completedScenarioIds: [],
         completedUnitIds: [],
         preferences: {
@@ -91,7 +91,7 @@ describe('cloud sync ownership and failures', () => {
       }),
     );
     expect(useCoachingStore.getState().testDate).toBeNull();
-    expect(useCoachingStore.getState().coachTone).toBe('supportive');
+    expect(useCoachingStore.getState().coachTone).toBe('tough');
     expect(
       jest.mocked(saveLearningCloudState).mock.calls.filter(([owner]) => owner === 'account-a'),
     ).toHaveLength(0);

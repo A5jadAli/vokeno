@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { AudioIconButton } from '@/components/lesson-audio-button';
-import { InfoCard, lessonText, TextButton } from '@/components/lesson-ui';
+import { PaperPage, paperText } from '@/components/film';
+import { ListenControls } from '@/components/lesson-audio-button';
+import { TextButton } from '@/components/lesson-ui';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
 import { space } from '@/constants/theme';
 
@@ -21,48 +22,30 @@ export function ListeningPrompt({
   const [revealed, setRevealed] = useState(false);
   return (
     <View style={styles.stack}>
-      <View style={styles.audio}>
-        <AudioIconButton
-          speech={speech}
-          text={text}
-          label="Play the audio"
-          size={64}
-          tone="accent"
-        />
-        <AudioIconButton
-          speech={speech}
-          text={text}
-          label="Play the audio slowly"
-          rate={0.6}
-          slow
-          size={48}
-        />
+      <View style={styles.row}>
+        <ListenControls speech={speech} text={text} />
+        {!complete && !revealed ? (
+          <TextButton
+            expanded={false}
+            onPress={() => {
+              speech.stop();
+              setRevealed(true);
+              onHelp();
+            }}
+            title="Read instead"
+          />
+        ) : null}
       </View>
-      {!complete && !revealed ? (
-        <TextButton
-          title="Read instead"
-          expanded={false}
-          onPress={() => {
-            speech.stop();
-            setRevealed(true);
-            onHelp();
-          }}
-        />
-      ) : null}
       {complete || revealed ? (
-        <InfoCard icon="text-box-outline" title={complete ? 'You heard' : 'Reading support'}>
-          {text}
-        </InfoCard>
-      ) : null}
-      {revealed ? (
-        <Text style={lessonText.small}>
-          With text help, this counts as reading practice rather than an unaided listening answer.
-        </Text>
+        <PaperPage>
+          <Text style={paperText.body}>{text}</Text>
+        </PaperPage>
       ) : null}
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   stack: { gap: space(3) },
-  audio: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  row: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
 });

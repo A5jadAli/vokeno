@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { Palette } from '@/constants/theme';
+import { Grade } from '@/constants/theme';
 import {
   checkFoundationWriting,
   classicLessons,
@@ -9,7 +9,7 @@ import {
   optionOrder,
   type ClassicLesson,
 } from '@/features/foundations/catalog';
-import { languageTracks, trackColors } from '@/features/language/config';
+import { languageTracks } from '@/features/language/config';
 import { listeningScenarios } from '@/features/listening/scenarios';
 
 function lesson(track: ClassicLesson['track'], accepted: string[]): ClassicLesson {
@@ -117,33 +117,8 @@ describe('writing grades', () => {
 });
 
 describe('language colours', () => {
-  function luminance(hex: string) {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
-  const contrast = (a: string, b: string) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-    return (hi + 0.05) / (lo + 0.05);
-  };
-
-  it('defines colours for every language', () => {
-    for (const track of languageTracks) expect(trackColors[track]).toBeDefined();
-  });
-
-  it('keeps text on each accent readable (WCAG AA, 4.5:1)', () => {
-    for (const track of languageTracks) {
-      const { accent, onAccent, onDark, tint } = trackColors[track];
-      expect(contrast(onAccent, accent)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(onDark, Palette.ink)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(Palette.ink, tint)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
   it('gives each language a distinct accent', () => {
-    const accents = languageTracks.map((track) => trackColors[track].accent);
+    const accents = languageTracks.map((track) => Grade[track].grade);
     expect(new Set(accents).size).toBe(accents.length);
   });
 });

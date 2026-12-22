@@ -1,11 +1,12 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { type Href, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { type Href, Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
+import { Icon } from '@/components/icon';
 import { AnswerChoice } from '@/components/answer-choice';
-import { AudioIconButton } from '@/components/lesson-audio-button';
+import { AudioIconButton, ListenControls } from '@/components/lesson-audio-button';
+import { ScreenTrack } from '@/components/accent-context';
 import {
   answerInputProps,
   ActionBar,
@@ -16,20 +17,21 @@ import {
   PrimaryButton,
   SectionLabel,
   TextButton,
-  PrimaryAccent,
   praise,
 } from '@/components/lesson-ui';
 import { SessionFooter } from '@/components/session-footer';
 import { StepLessonPlayer } from '@/components/step-lesson';
 import { AppScreen, HeaderBack } from '@/components/voka-ui';
 import {
-  Feedback,
   FontSize,
+  Grade,
   LineHeight,
+  OnStage,
   Palette,
   Radius,
   space,
   VokaFonts,
+  IconSize,
 } from '@/constants/theme';
 import { useCoachingStore } from '@/features/coaching/store';
 import {
@@ -41,11 +43,11 @@ import {
 import {
   freshFoundationEntry,
   MAX_DRAFT_LENGTH,
-  MAX_FOUNDATION_ATTEMPTS,
+  attemptLimit,
   type FoundationEntry,
 } from '@/features/foundations/progress';
 import { useLanguageSelection } from '@/features/language/selection';
-import { languageDetails, trackColors } from '@/features/language/config';
+import { languageDetails } from '@/features/language/config';
 import { lessonLines } from '@/features/audio/inventory';
 import { useLessonAudio, type LessonAudio } from '@/features/audio/use-lesson-audio';
 import { REVIEW_INTERVALS, seedCards } from '@/features/review/schedule';
@@ -53,6 +55,7 @@ import { answeredRight, useAnswerSound } from '@/features/feedback/answer';
 import { wrongChoiceMessage } from '@/features/foundations/wrong-answer';
 import { haptic } from '@/features/feedback/haptics';
 import { levelLabel } from '@/features/foundations/level-status';
+import { isPassLesson, usePassNeeded } from '@/features/pass/access';
 
 const closeHint = {
   DE: 'Check endings, umlauts and spelling.',
@@ -63,16 +66,18 @@ const closeHint = {
 export default function FoundationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lesson = foundationLessons.find((item) => item.id === id);
+  const passNeeded = usePassNeeded();
   if (!lesson)
     return (
       <AppScreen showNav={false}>
         <HeaderBack />
         <View style={styles.body}>
-          <Text style={lessonText.title}>Lesson not found</Text>
+          <Text style={lessonText.title}>Scene not found</Text>
           <Text style={lessonText.lead}>Go back and choose a lesson from your learning path.</Text>
         </View>
       </AppScreen>
     );
+  if (passNeeded && isPassLesson(lesson)) return <Redirect href={'/pass' as Href} />;
   return lesson.format === 'steps' ? (
     <StepLessonPlayer key={lesson.id} lesson={lesson} />
   ) : (
@@ -220,7 +225,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
             entry.firstTry.filter(Boolean).length + (entry.writingMistakes === 0 ? 1 : 0),
           spoken,
         },
-      ].slice(-MAX_FOUNDATION_ATTEMPTS),
+      ].slice(-attemptLimit(lesson)),
     });
   };
   const retry = () => {
@@ -300,7 +305,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
   else if (lastAttempt) footer = <SessionFooter track={lesson.track} />;
 
   return (
-    <PrimaryAccent colors={trackColors[lesson.track]}>
+    <ScreenTrack track={lesson.track}>
       <AppScreen showNav={false} keyboardAware footer={footer} scrollKey={`${entry.step}-${index}`}>
         <LessonTopBar
           progress={position / segments}
@@ -333,7 +338,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
               ) : null}
               <SectionLabel>Key phrases</SectionLabel>
               <PhraseList lesson={lesson} speech={speech} />
-              <InfoCard icon="lightbulb-on-outline" title="How it works" tone="tint">
+              <InfoCard icon="lightbulb" title="How it works">
                 {lesson.notice}
               </InfoCard>
               {lesson.pronunciation ? (
@@ -362,26 +367,11 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
                   {question.prompt}
                 </Text>
                 {question.audio ? (
-                  <View style={styles.listenBlock}>
-                    <AudioIconButton
-                      speech={speech}
-                      text={question.audio}
-                      label="Play the listening question"
-                      size={76}
-                      tone="accent"
-                    />
-                    <AudioIconButton
-                      speech={speech}
-                      text={question.audio}
-                      label="Play the listening question slowly"
-                      rate={0.6}
-                      slow
-                      size={56}
-                    />
-                    <Text style={[lessonText.small, { flex: 1 }]}>
-                      Listen first. The words appear after you answer correctly.
-                    </Text>
-                  </View>
+                  <ListenControls
+                    label="Play the listening question"
+                    speech={speech}
+                    text={question.audio}
+                  />
                 ) : null}
                 <View style={styles.options}>
                   {optionOrder(`${lesson.id}:${index}`, question.options.length).map((choice) => (
@@ -426,11 +416,11 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
                 maxLength={MAX_DRAFT_LENGTH}
                 multiline
                 placeholder={`Type in ${languageName}`}
-                placeholderTextColor={Palette.muted}
+                placeholderTextColor={OnStage.textFaint}
                 style={[
                   styles.input,
-                  result?.tone === 'correct' && { borderColor: Feedback.correctFill },
-                  result?.tone === 'wrong' && { borderColor: Feedback.wrongText },
+                  result?.tone === 'correct' && { borderColor: Palette.right },
+                  result?.tone === 'wrong' && { borderColor: Palette.wrong },
                 ]}
                 value={entry.draft}
                 editable={!correctNow}
@@ -457,7 +447,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
               {/* Under the field, not in the result sheet, so it stays while the learner types. */}
               {entry.writingMistakes >= 2 && !correctNow ? (
                 showAnswer ? (
-                  <InfoCard icon="lightbulb-outline" title="One possible answer" tone="quiet">
+                  <InfoCard icon="lightbulb" title="One possible answer">
                     {`${lesson.writing.accepted[0]}. Type it yourself to continue.`}
                   </InfoCard>
                 ) : (
@@ -484,7 +474,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
               <Text accessibilityRole="header" style={lessonText.prompt}>
                 Speak out loud
               </Text>
-              <InfoCard icon="account-voice" title="Your task" tone="ink">
+              <InfoCard icon="chat-circle" title="Your task">
                 {lesson.speaking}
               </InfoCard>
               <Text style={lessonText.small}>Say each phrase, then play it to compare.</Text>
@@ -501,13 +491,9 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
               <View style={styles.celebrate}>
                 <Animated.View
                   entering={ZoomIn.springify().damping(12)}
-                  style={[styles.badge, { backgroundColor: trackColors[lesson.track].accent }]}
+                  style={[styles.badge, { backgroundColor: Grade[lesson.track].grade }]}
                 >
-                  <MaterialCommunityIcons
-                    name="check-bold"
-                    size={40}
-                    color={trackColors[lesson.track].onAccent}
-                  />
+                  <Icon name="check" size={IconSize.default} color={Palette.black} />
                 </Animated.View>
                 <Text accessibilityRole="header" style={lessonText.title}>
                   Lesson complete
@@ -537,7 +523,7 @@ function GuidedLesson({ lesson }: { lesson: ClassicLesson }) {
           ) : null}
         </View>
       </AppScreen>
-    </PrimaryAccent>
+    </ScreenTrack>
   );
 }
 
@@ -554,7 +540,7 @@ function ReadingCard({
 }) {
   if (!lesson.reading) return null;
   return (
-    <InfoCard icon="book-open-variant" title="Read in context">
+    <InfoCard icon="book-open" title="Read in context">
       <View style={styles.readingRow}>
         <Text selectable style={styles.readingText}>
           {lesson.reading.target}
@@ -568,10 +554,10 @@ function ReadingCard({
       </View>
       {showTranslation ? <Text style={lessonText.small}>{lesson.reading.meaning}</Text> : null}
       <Pressable accessibilityRole="button" onPress={onToggle} style={styles.toggle}>
-        <MaterialCommunityIcons
-          name={showTranslation ? 'eye-off-outline' : 'translate'}
-          size={16}
-          color={Palette.ink}
+        <Icon
+          name={showTranslation ? 'eye-slash' : 'translate'}
+          size={IconSize.chip}
+          color={Palette.paper}
         />
         <Text style={styles.toggleText}>
           {showTranslation ? 'Hide translation' : 'Show translation'}
@@ -602,13 +588,13 @@ function Stat({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   retryHint: {
-    color: Feedback.wrongText,
+    color: Palette.wrong,
     fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
   },
   footerHint: {
-    color: Palette.secondary,
+    color: OnStage.textSecondary,
     fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.label,
     paddingVertical: space(2),
@@ -617,13 +603,13 @@ const styles = StyleSheet.create({
   body: {
     gap: space(4),
     paddingBottom: space(8),
-    paddingHorizontal: space(5),
+    paddingHorizontal: space(4),
     paddingTop: space(2),
   },
   alert: {
-    backgroundColor: Palette.canvas,
+    backgroundColor: Palette.raised,
     borderRadius: Radius.md,
-    color: Palette.ink,
+    color: Palette.paper,
     fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
@@ -632,11 +618,11 @@ const styles = StyleSheet.create({
   listenBlock: { alignItems: 'center', flexDirection: 'row', gap: space(4) },
   options: { gap: space(2) },
   input: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
+    backgroundColor: Palette.surface,
+    borderColor: OnStage.hairline,
     borderRadius: Radius.lg,
     borderWidth: 2,
-    color: Palette.ink,
+    color: Palette.paper,
     fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.heading,
     minHeight: 120,
@@ -645,7 +631,7 @@ const styles = StyleSheet.create({
   },
   readingRow: { alignItems: 'flex-start', flexDirection: 'row', gap: space(3) },
   readingText: {
-    color: Palette.ink,
+    color: Palette.paper,
     flex: 1,
     fontFamily: VokaFonts.bodyMedium,
     fontSize: FontSize.body,
@@ -654,32 +640,40 @@ const styles = StyleSheet.create({
   toggle: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: Palette.soft,
+    backgroundColor: Palette.raised,
     borderRadius: Radius.pill,
     flexDirection: 'row',
     gap: space(2),
     minHeight: 36,
     paddingHorizontal: space(3),
   },
-  toggleText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
+  toggleText: {
+    color: Palette.paper,
+    fontFamily: VokaFonts.bodySemiBold,
+    fontSize: FontSize.label,
+  },
   celebrate: { alignItems: 'center', gap: space(2), paddingTop: space(4) },
   badge: {
     alignItems: 'center',
-    backgroundColor: Palette.canvas,
+    backgroundColor: Palette.raised,
     borderRadius: Radius.pill,
     height: 88,
     justifyContent: 'center',
     width: 88,
   },
-  score: { color: Palette.secondary, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.body },
+  score: {
+    color: OnStage.textSecondary,
+    fontFamily: VokaFonts.bodySemiBold,
+    fontSize: FontSize.body,
+  },
   stats: { flexDirection: 'row', gap: space(2) },
   stat: {
     alignItems: 'center',
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     borderRadius: Radius.lg,
     flex: 1,
     gap: space(0.5),
     paddingVertical: space(4),
   },
-  statValue: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
+  statValue: { color: Palette.paper, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.heading },
 });

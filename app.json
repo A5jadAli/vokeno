@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "voka",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.asjadali.voka",
       "icon": "./assets/images/icon.png",
@@ -43,7 +43,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F1EDE3",
+          "backgroundColor": "#131211",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 96
         }
@@ -59,6 +59,7 @@
       ],
       "./plugins/with-webrtc-media-audio",
       "./plugins/with-single-top-main-activity",
+      "./plugins/with-small-android-build",
       "@react-native-community/datetimepicker",
       "expo-secure-store",
       [

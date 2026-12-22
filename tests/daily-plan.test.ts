@@ -156,7 +156,7 @@ describe('lessons', () => {
     };
     expect(plan({ progress }).steps[0]).toMatchObject({
       title: 'Meet someone',
-      action: 'Continue lesson',
+      action: 'Continue scene',
       href: '/foundation/es-names',
     });
   });
@@ -280,5 +280,74 @@ describe('one language at a time', () => {
   it('ticks the Spanish lesson for the Spanish lesson finished', () => {
     const today = plan({ activities: { [TODAY]: ['lesson:es-a1-u1-words'] } });
     expect(today.steps.find((step) => step.kind === 'lesson')?.done).toBe(true);
+  });
+});
+
+describe('German: the story, and days without new words', () => {
+  const today = dayNumberOf(TODAY);
+  const path = getTrackLessons('DE');
+  const upTo = (id: string, due = 0): FoundationProgress =>
+    Object.fromEntries(
+      path.slice(0, path.findIndex((lesson) => lesson.id === id) + 1).map((lesson, index) => [
+        lesson.id,
+        {
+          ...completed(),
+          cards: lesson.phrases.map((): [number, number] => [1, index < due ? today : today + 9]),
+        },
+      ]),
+    );
+  const german = (overrides: Partial<TodayPlanInput>) =>
+    plan({ track: 'DE', log: activeDays(8, 1, 'DE'), ...overrides });
+  const first = 'speaking:de-a1-story-1';
+
+  it('gives a new episode the lesson’s place for a day, and keeps the lesson as the extra', () => {
+    const ready = german({ progress: upTo('de-a1-u1-ich-bin', 1) });
+    expect(ready.steps.map((step) => step.kind)).toEqual(['review', 'speaking']);
+    expect(ready.steps[1]).toMatchObject({ key: first, href: '/story/de-a1-story-1' });
+    const played = german({
+      progress: upTo('de-a1-u1-ich-bin'),
+      completedUnitIds: ['de-a1-story-1'],
+      session: ready.snapshot,
+      activities: { [TODAY]: ['review:DE', first] },
+    });
+    expect(played.doneCount).toBe(2);
+    expect(played.bonus?.kind).toBe('lesson');
+    // The next day is a lesson again.
+    const after = german({
+      progress: upTo('de-a1-u1-ich-bin'),
+      completedUnitIds: ['de-a1-story-1'],
+    });
+    expect(after.steps[0].kind).toBe('lesson');
+  });
+
+  it('spreads several waiting episodes over every other day', () => {
+    const kinds = [0, 1].map((later) =>
+      german({ progress: upTo('de-a1-u6-kein'), now: NOON + later * 86_400_000 }).steps.map(
+        (step) => step.kind,
+      ),
+    );
+    expect(kinds.filter((day) => !day.includes('lesson'))).toHaveLength(1);
+  });
+
+  it('adds the story to the lesson once there is room for three steps', () => {
+    const routine = german({
+      progress: upTo('de-a1-u1-ich-bin', 1),
+      log: activeDays(20, 1, 'DE'),
+    });
+    expect(routine.steps.map((step) => step.kind)).toEqual(['review', 'lesson', 'speaking']);
+  });
+
+  it('takes a day off from new words when too many are due, unless a goal date needs them', () => {
+    const progress = upTo('de-a1-u5-exam', 12);
+    const input = { progress, log: activeDays(20, 1, 'DE') };
+    expect(german(input).steps.map((step) => step.kind)).toEqual([
+      'review',
+      'speaking',
+      'listening',
+    ]);
+    expect(german(input).steps[0]).toMatchObject({ title: 'Review 20 phrases', minutes: 6 });
+    expect(german({ ...input, lessonsToday: 1 }).steps.map((step) => step.kind)).toContain(
+      'lesson',
+    );
   });
 });

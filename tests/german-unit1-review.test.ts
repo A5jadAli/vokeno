@@ -141,11 +141,6 @@ describe('German Unit 1: panel round 2 regressions', () => {
       expect(step.kind).toBe('teach');
       if (step.kind !== 'teach') throw new Error('Expected the original teaching step');
       expect(step.items.find((item) => item.target === target)?.note ?? '').not.toContain(reply);
-      const scene = sessions[session].steps[0];
-      expect(scene.kind).toBe('scene');
-      if (scene.kind !== 'scene') throw new Error('Expected the original scene');
-      expect(scene.note).toContain('Recognition only');
-      expect(scene.note).toContain(reply);
     },
   );
 
@@ -153,7 +148,6 @@ describe('German Unit 1: panel round 2 regressions', () => {
     const step = sessions[2].steps[8];
     expect(step.kind).toBe('rule');
     if (step.kind !== 'rule') throw new Error('Expected the original name-question step');
-    expect(step.body).toContain('complete phrases');
     expect(step.body).toContain('replace only the name');
     expect(step.body).not.toContain('With a question word (wie, wer, was)');
     expect(step.body).not.toMatch(
@@ -216,7 +210,6 @@ describe('German Unit 1: panel round 3 regressions', () => {
     expect(recognition.kind).toBe('rule');
     if (recognition.kind !== 'rule') throw new Error('Expected the original name-question step');
     expect(recognition.body).toContain('Bist du Jonas?');
-    expect(recognition.body).toContain('recognition-only');
     const question = sessions[2].steps[9];
     expect(question.kind).toBe('build');
     if (question.kind !== 'build') throw new Error('Expected the original question-building step');

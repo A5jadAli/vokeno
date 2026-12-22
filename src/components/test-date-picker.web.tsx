@@ -1,7 +1,7 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { FontSize, OnDark, Palette, Radius, space, VokaFonts } from '@/constants/theme';
+import { Icon } from '@/components/icon';
+import { FontSize, Palette, Radius, space, VokaFonts, IconSize } from '@/constants/theme';
 
 export function TestDatePicker({
   minimumDate,
@@ -20,7 +20,7 @@ export function TestDatePicker({
   return (
     <View style={styles.row}>
       <Pressable accessibilityLabel="Previous day" onPress={() => move(-1)} style={styles.button}>
-        <MaterialCommunityIcons color={Palette.cream} name="chevron-left" size={24} />
+        <Icon color={Palette.black} name="caret-left" size={IconSize.default} />
       </Pressable>
       <Text style={styles.date}>
         {new Intl.DateTimeFormat(undefined, {
@@ -30,7 +30,7 @@ export function TestDatePicker({
         }).format(value)}
       </Text>
       <Pressable accessibilityLabel="Next day" onPress={() => move(1)} style={styles.button}>
-        <MaterialCommunityIcons color={Palette.cream} name="chevron-right" size={24} />
+        <Icon color={Palette.black} name="caret-right" size={IconSize.default} />
       </Pressable>
     </View>
   );
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   row: { alignItems: 'center', flexDirection: 'row', gap: space(2), justifyContent: 'center' },
   button: {
     alignItems: 'center',
-    borderColor: OnDark.border,
+    borderColor: Palette.edge,
     borderRadius: Radius.pill,
     borderWidth: 1,
     height: 44,
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     width: 44,
   },
   date: {
-    color: Palette.cream,
+    color: Palette.black,
     fontFamily: VokaFonts.bodyBold,
     fontSize: FontSize.label,
     minWidth: 170,

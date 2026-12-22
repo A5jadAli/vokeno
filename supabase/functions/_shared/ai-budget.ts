@@ -10,7 +10,7 @@ export type BudgetDecision =
 export async function claimAiBudget(
   client: BudgetClient,
   userId: string,
-  kind: 'voice' | 'assessment',
+  kind: 'voice' | 'assessment' | 'speech',
 ): Promise<BudgetDecision> {
   const unavailable: BudgetDecision = {
     allowed: false,
@@ -43,7 +43,7 @@ export async function claimAiBudget(
           : result.reason === 'capacity'
             ? 'Live practice has reached its service capacity. Please try again later; offline lessons remain available.'
             : result.reason === 'daily'
-              ? `Today’s ${kind === 'voice' ? 'live-practice' : 'assessment'} allowance has been reached. Try again after midnight UTC; offline lessons remain available.`
+              ? `Today’s ${{ voice: 'live-practice', assessment: 'assessment', speech: 'listening' }[kind]} allowance has been reached. Try again after midnight UTC; offline lessons remain available.`
               : `Please wait ${retryAfter} seconds before trying again.`,
     };
   } catch {

@@ -1,16 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, StyleSheet, Text, View } from 'react-native';
 
-import { answerInputProps, lessonText } from '@/components/lesson-ui';
-import {
-  Feedback,
-  FontSize,
-  LineHeight,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { Field, PaperPage, paperText } from '@/components/film';
+import { Icon } from '@/components/icon';
+import { answerInputProps, lessonText, StepName } from '@/components/lesson-ui';
+import { IconSize, Paper, space, VokaFonts } from '@/constants/theme';
+import type { LanguageTrack } from '@/features/language/config';
 import { ListeningPrompt } from '@/components/listening-prompt';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
 import {
@@ -32,8 +27,10 @@ export function FormPractice({
   complete,
   speech,
   onHelp,
+  track,
 }: {
   step: FormStep;
+  track: LanguageTrack;
   draft: string;
   onDraft: (draft: string) => void;
   setReady: (ready: { check: () => void } | null) => void;
@@ -45,7 +42,6 @@ export function FormPractice({
   onHelp: () => void;
 }) {
   const values = readFormDraft(draft, step.fields.length);
-  const inputs = useRef<(TextInput | null)[]>([]);
   const [checked, setChecked] = useState<boolean[] | null>(null);
   const check = (answers: string[]) => {
     const results = step.fields.map((field, index) => formFieldCorrect(field, answers[index]));
@@ -72,86 +68,68 @@ export function FormPractice({
   }, []);
   return (
     <View style={styles.stack}>
-      <Text style={lessonText.meta}>Complete the form</Text>
+      <StepName>Fill in the form</StepName>
       <Text accessibilityRole="header" style={lessonText.prompt}>
         {step.prompt}
       </Text>
-      <View style={styles.context}>
-        <Text selectable style={lessonText.lead}>
-          {step.context}
-        </Text>
-      </View>
-      <Text style={lessonText.small}>
-        Use the fictional details above, not your own contact information. Keep accents and every
-        digit.
+      <Text selectable style={lessonText.lead}>
+        {step.context}
       </Text>
       {step.audio ? (
-        <ListeningPrompt text={step.audio} speech={speech} complete={complete} onHelp={onHelp} />
+        <ListeningPrompt complete={complete} onHelp={onHelp} speech={speech} text={step.audio} />
       ) : null}
-      {step.fields.map((field, index) => (
-        <View key={field.label} style={styles.field}>
-          <Text style={styles.label}>{field.label}</Text>
-          <TextInput
-            ref={(input) => {
-              inputs.current[index] = input;
-            }}
-            {...answerInputProps}
-            accessibilityLabel={field.label}
-            accessibilityHint={field.hint}
-            autoCapitalize="none"
-            maxLength={MAX_FORM_FIELD_LENGTH}
-            value={values[index]}
-            editable={!complete}
-            onFocus={onEdit}
-            style={[
-              styles.input,
-              checked?.[index] === false && styles.wrong,
-              checked?.[index] === true && styles.correct,
-            ]}
-            onChangeText={(value) => {
-              const next = values.map((previous, i) =>
-                i === index ? cleanFormValue(value) : previous,
-              );
-              onDraft(writeFormDraft(next));
-              setChecked(null);
-              onEdit?.();
-              setReady({ check: () => check(next) });
-            }}
-          />
-          {checked?.[index] === false ? (
-            <Text accessibilityRole="alert" style={styles.hint}>
-              {field.hint}
-            </Text>
-          ) : null}
-          {checked?.[index] === true ? <Text style={lessonText.small}>Correct</Text> : null}
-        </View>
-      ))}
+      <PaperPage style={styles.form}>
+        {step.fields.map((field, index) => {
+          const verdict = checked?.[index];
+          return (
+            <View key={field.label} style={styles.field}>
+              <Text style={paperText.strong}>{field.label}</Text>
+              <Field
+                label={field.label}
+                {...answerInputProps}
+                accessibilityHint={field.hint}
+                autoCapitalize="none"
+                disabled={complete}
+                maxLength={MAX_FORM_FIELD_LENGTH}
+                onChangeText={(value) => {
+                  const next = values.map((previous, i) =>
+                    i === index ? cleanFormValue(value) : previous,
+                  );
+                  onDraft(writeFormDraft(next));
+                  setChecked(null);
+                  onEdit?.();
+                  setReady({ check: () => check(next) });
+                }}
+                onFocus={onEdit}
+                onPaper
+                track={track}
+                value={values[index]}
+                verdict={verdict === undefined ? undefined : verdict ? 'right' : 'wrong'}
+              />
+              {verdict === undefined ? null : (
+                <View accessibilityLiveRegion="polite" style={styles.verdict}>
+                  <Icon
+                    color={verdict ? Paper.right : Paper.wrong}
+                    name={verdict ? 'check' : 'x'}
+                    size={IconSize.chip}
+                  />
+                  <Text style={[styles.hint, { color: verdict ? Paper.right : Paper.wrong }]}>
+                    {verdict ? 'Correct' : field.hint}
+                  </Text>
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </PaperPage>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: space(4) },
-  field: { gap: space(2) },
-  context: { backgroundColor: Palette.white, borderRadius: Radius.lg, padding: space(4) },
-  label: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.body },
-  input: {
-    borderColor: Palette.line,
-    borderWidth: 2,
-    borderRadius: Radius.md,
-    minHeight: 52,
-    padding: space(4),
-    backgroundColor: Palette.white,
-    color: Palette.ink,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.heading,
-  },
-  wrong: { borderColor: Feedback.wrongText },
-  correct: { borderColor: Feedback.correctText },
-  hint: {
-    color: Feedback.wrongText,
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-  },
+  stack: { gap: space(3) },
+  form: { gap: space(4) },
+  field: { gap: space(1.5) },
+  verdict: { flexDirection: 'row', gap: space(1.5) },
+  hint: { ...StyleSheet.flatten(paperText.small), flex: 1, fontFamily: VokaFonts.bodySemiBold },
 });

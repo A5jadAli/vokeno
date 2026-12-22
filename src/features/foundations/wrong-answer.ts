@@ -57,3 +57,10 @@ export function wrongChoiceMessage(track: LanguageTrack, option: string, retry: 
       : '';
   return [why, retry].filter(Boolean).join(' ');
 }
+
+/** After a listening question: the whole line first, then only what the explanation adds to it. */
+export function heardMessage(audio: string, explanation: string) {
+  if (explanation.toLowerCase().includes(audio.toLowerCase())) return explanation;
+  const adds = explanation.replace(/^You heard (?=“)/, '');
+  return /^“[^”]*”\.?$/.test(adds) ? `You heard “${audio}”` : `You heard “${audio}”\n${adds}`;
+}

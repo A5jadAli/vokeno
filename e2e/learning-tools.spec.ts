@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 test('Today has one main action and every destination is labelled', async ({ page }) => {
   await page.goto('/');
-  for (const name of ['Today', 'Course', 'Practice', 'Progress']) {
+  for (const name of ['Today', 'Story', 'Practice', 'You']) {
     const tab = page.getByRole('tab', { name, exact: true });
     await expect(tab).toBeVisible();
     await expect(tab.getByText(name, { exact: true })).toBeVisible();
@@ -17,22 +17,22 @@ test('Today has one main action and every destination is labelled', async ({ pag
     'aria-selected',
     'true',
   );
-  await expect(page.getByRole('button', { name: /^Start lesson:/ })).toHaveCount(1);
-  await page.getByRole('tab', { name: 'Course', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Play scene:/ })).toHaveCount(1);
+  await page.getByRole('tab', { name: 'Story', exact: true }).click();
   await page.getByRole('button', { name: 'Change where I start', exact: true }).click();
   await expect(page).toHaveURL(/\/learning-plan$/);
 });
 test('writing draft survives reload and submitted text can be revised', async ({ page }) => {
-  await page.goto('/activity/write');
+  await page.goto('/activity/write?track=EN');
   await expect(page.getByText('Describe the coffee sales chart.', { exact: false })).toBeVisible();
   const draft = 'Coffee sales increased during the week and reached their highest point on Friday.';
   await page.getByLabel('Writing response').fill(draft);
   await page.reload();
   await expect(page.getByLabel('Writing response')).toHaveValue(draft);
   await page.getByRole('button', { name: 'Submit my writing' }).click();
-  await expect(page.getByText('Quick checks')).toBeVisible();
+  await expect(page.getByText(/^Saved, \d+ words\./)).toBeVisible();
   await page.reload();
-  await expect(page.getByText('Quick checks')).toBeVisible();
+  await expect(page.getByText(/^Saved, \d+ words\./)).toBeVisible();
   await page.getByLabel('Writing response').fill(`${draft} Sales then fell sharply on Saturday.`);
   await expect(page.getByRole('button', { name: 'Submit my writing' })).toBeVisible();
   await page.getByRole('button', { name: 'Submit my writing' }).click();
@@ -101,7 +101,7 @@ test('AI writing feedback shows criteria, corrections and an improved version', 
       },
     }),
   );
-  await page.goto('/activity/write');
+  await page.goto('/activity/write?track=EN');
   await page
     .getByLabel('Writing response')
     .fill(
@@ -117,8 +117,7 @@ test('AI writing feedback shows criteria, corrections and an improved version', 
 });
 
 test('starting ability and exam goal change the recommended practice', async ({ page }) => {
-  await page.goto('/learning-plan');
-  await page.getByRole('radio', { name: 'English', exact: true }).click();
+  await page.goto('/learning-plan?track=EN');
   await page.getByRole('radio', { name: 'I know basic English' }).click();
   await page.getByRole('radio', { name: 'IELTS General Training', exact: true }).click();
   await page.reload();
@@ -134,28 +133,16 @@ test('starting ability and exam goal change the recommended practice', async ({ 
   await expect(page).toHaveURL(/\/foundation\/en-ielts-listening$/);
 });
 test('reading gives correction, records completion and offers the next text', async ({ page }) => {
-  await page.goto('/reading');
-  const wrong = page.getByRole('radio', { name: 'To announce a permanent closure', exact: true });
+  await page.goto('/reading?track=EN');
+  const wrong = page.getByRole('radio', { name: /^To announce a permanent closure/ });
   await wrong.click();
   await expect(wrong).toBeChecked();
-  // The coloured face sits inside the tactile lip.
-  await expect(wrong.getByTestId('answer-face')).toHaveCSS(
-    'background-color',
-    'rgb(253, 235, 231)',
-  );
   await expect(page.getByText(/Not quite. Check the evidence/)).toBeVisible();
   await page
     .getByRole('radio', { name: 'To explain temporary service changes', exact: true })
     .click();
-  const correct = page.getByRole('radio', {
-    name: 'To explain temporary service changes',
-    exact: true,
-  });
+  const correct = page.getByRole('radio', { name: /^To explain temporary service changes/ });
   await expect(correct).toBeChecked();
-  await expect(correct.getByTestId('answer-face')).toHaveCSS(
-    'background-color',
-    'rgb(229, 246, 235)',
-  );
   await expect(correct).toBeDisabled();
   await expect(wrong).not.toBeChecked();
   await page.getByRole('button', { name: 'Read a practical notice', exact: true }).click();

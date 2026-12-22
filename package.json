@@ -5,6 +5,7 @@
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^15.0.2",
     "@expo-google-fonts/bricolage-grotesque": "^0.4.1",
+    "@expo-google-fonts/courier-prime": "^0.4.1",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/ui": "~57.0.26",
     "@expo/vector-icons": "^15.0.2",
@@ -79,6 +80,7 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web",
     "qa:web:serve": "npm run export:web && serve -s dist -l 4173",
+    "qa:web:serve:dev": "expo export --platform web --dev --output-dir .expo/web-dev && serve -s .expo/web-dev -l 4174",
     "doctor": "expo-doctor",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -88,6 +90,7 @@
     "test:ci": "jest --runInBand",
     "test:subscriptions:db": "bash scripts/test-subscriptions-db.sh",
     "test:e2e": "playwright test",
+    "test:e2e:pass": "EXPO_PUBLIC_VOKA_PASS=1 playwright test pass.spec",
     "test:realtime": "node --env-file=.env.local scripts/realtime-smoke.mjs",
     "review:english": "node --import tsx scripts/export-english-pilot-review.ts && prettier --write docs/english-a1-pilot-scripts.md docs/english-m3-review.html",
     "review:english:audio": "python3 scripts/audit-english-pilot-audio.py",
@@ -108,6 +111,18 @@
     "node": ">=22.13.0 <25"
   },
   "expo": {
+    "install": {
+      "exclude": [
+        "expo",
+        "expo-asset",
+        "expo-constants",
+        "expo-glass-effect",
+        "expo-notifications",
+        "expo-router",
+        "expo-splash-screen",
+        "expo-updates"
+      ]
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [

@@ -1,34 +1,30 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-native';
 
+import { ScreenTrack } from '@/components/accent-context';
 import {
-  ActionBar,
-  InfoCard,
-  lessonText,
-  PrimaryButton,
-  SectionLabel,
-  TextButton,
-  PrimaryAccent,
-} from '@/components/lesson-ui';
-import { AppScreen, HeaderBack, Segmented } from '@/components/voka-ui';
+  Eyebrow,
+  Field,
+  Group,
+  GroupRow,
+  PaperPage,
+  paperText,
+  Segmented,
+  Slug,
+} from '@/components/film';
+import { Icon } from '@/components/icon';
+import { ActionBar, InfoCard, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
 import { ReportContent } from '@/components/report-content';
+import { AppScreen, HeaderBack } from '@/components/voka-ui';
 import {
-  Feedback,
   FontSize,
+  IconSize,
   LineHeight,
+  OnStage,
   Palette,
+  Paper,
   Radius,
-  Selection,
   space,
   VokaFonts,
 } from '@/constants/theme';
@@ -43,12 +39,12 @@ import {
   type WritingTaskId,
 } from '@/features/writing/progress';
 import { countWritingWords } from '@/features/writing/validation';
-import { languageDetails, type LanguageTrack, trackColors } from '@/features/language/config';
+import { languageDetails, type LanguageTrack } from '@/features/language/config';
 
-const ratingStyle = {
-  strong: { bg: Feedback.correctBg, ink: Feedback.correctText },
-  developing: { bg: Feedback.closeBg, ink: Feedback.closeInk },
-  'needs work': { bg: Feedback.wrongBg, ink: Feedback.wrongText },
+const ratingColor = {
+  strong: Palette.right,
+  developing: OnStage.textSecondary,
+  'needs work': Palette.wrong,
 } as const;
 
 const keyboardTip = {
@@ -59,9 +55,9 @@ const keyboardTip = {
 export function WritingActivity() {
   const [track] = useSelectedLanguage();
   return (
-    <PrimaryAccent colors={trackColors[track]}>
+    <ScreenTrack track={track}>
       <WritingPractice key={track} track={track} />
-    </PrimaryAccent>
+    </ScreenTrack>
   );
 }
 
@@ -136,7 +132,10 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
     } catch (error) {
       if (!controller.signal.aborted)
         setFeedbackError(
-          error instanceof Error ? error.message : 'Feedback is unavailable right now.',
+          // The phone's own words for a lost connection ("Failed to fetch") help nobody.
+          !(error instanceof Error) || /fetch|network/i.test(error.message)
+            ? 'No connection. Your text is saved. Try again in a moment.'
+            : error.message,
         );
     } finally {
       if (!controller.signal.aborted) setLoading(false);
@@ -150,14 +149,13 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
       ) : !feedback && isWritingFeedbackConfigured ? (
         <PrimaryButton
           title={loading ? 'Getting feedback…' : 'Get AI feedback'}
-          icon="auto-fix"
+          icon="magic-wand"
           disabled={loading}
           onPress={() => void getFeedback()}
         />
       ) : (
         <PrimaryButton
           title="Try the next task"
-          icon="arrow-right"
           onPress={() => chooseTask(ids[(ids.indexOf(taskId) + 1) % ids.length])}
         />
       )}
@@ -165,110 +163,83 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
   );
 
   return (
-    <AppScreen showNav={false} keyboardAware footer={footer}>
+    <AppScreen footer={footer} keyboardAware showNav={false}>
       <View style={styles.header}>
         <HeaderBack />
-        <Text style={styles.headerTitle}>{language} writing</Text>
         {deadline ? (
-          <View
+          <Text
             accessibilityLabel={`Time left ${clock}`}
             style={[styles.clock, remaining === 0 && styles.clockDone]}
           >
-            <MaterialCommunityIcons name="timer-outline" size={16} color={Palette.ink} />
-            <Text style={styles.clockText}>{clock}</Text>
-          </View>
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
+            {clock}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.body}>
         <Segmented
-          value={taskId}
           onChange={chooseTask}
           options={ids.map((id) => ({ value: id, label: writingTasks[id].label }))}
+          value={taskId}
         />
 
         <Text accessibilityRole="header" style={lessonText.title}>
           {task.title}
         </Text>
-        <Text style={styles.prompt}>{task.prompt}</Text>
+        <PaperPage>
+          <Text style={paperText.body}>{task.prompt}</Text>
+          {'promptHelp' in task && showHelp ? (
+            <Text style={paperText.meaning}>{task.promptHelp}</Text>
+          ) : null}
+        </PaperPage>
         {'promptHelp' in task ? (
-          <>
-            <TextButton
-              title={showHelp ? 'Hide English' : 'Show in English'}
-              onPress={() => setShowHelp(!showHelp)}
-            />
-            {showHelp ? <Text style={lessonText.small}>{task.promptHelp}</Text> : null}
-          </>
+          <TextButton
+            expanded={showHelp}
+            onPress={() => setShowHelp(!showHelp)}
+            title={showHelp ? 'Hide English' : 'Show in English'}
+          />
         ) : null}
-        <Text style={lessonText.small}>
-          {task.target} Practice for one task: it does not show that you are ready for a whole exam.
-        </Text>
 
         {taskId === 'chart' ? <CoffeeChart /> : null}
 
         {exam && !submitted ? (
-          <Pressable
-            accessibilityRole="switch"
-            accessibilityState={{ checked: examMode }}
-            onPress={() => {
-              const next = !examMode;
-              setExamMode(next);
-              setDeadline(next ? Date.now() + exam.minutes * 60_000 : null);
-              setNow(Date.now());
-            }}
-            style={[styles.examToggle, examMode && styles.examToggleOn]}
-          >
-            <MaterialCommunityIcons
-              name={examMode ? 'timer' : 'timer-outline'}
-              size={22}
-              color={Palette.ink}
+          <Group>
+            <GroupRow
+              icon="timer"
+              meta={`${exam.minutes} minutes, at least ${exam.minimum} words, as in the real test`}
+              onSwitch={(next) => {
+                setExamMode(next);
+                setDeadline(next ? Date.now() + exam.minutes * 60_000 : null);
+                setNow(Date.now());
+              }}
+              switchValue={examMode}
+              title="Timed exam mode"
             />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.examTitle}>Timed exam mode</Text>
-              <Text style={lessonText.small}>
-                {exam.minutes} minutes · at least {exam.minimum} words, as in the real test
-              </Text>
-            </View>
-            <View style={[styles.switch, examMode && styles.switchOn]}>
-              <View style={[styles.knob, examMode && styles.knobOn]} />
-            </View>
-          </Pressable>
+          </Group>
         ) : null}
 
-        <TextInput
-          accessibilityLabel="Writing response"
+        <Field
           // The phone's autocorrect rewrites German (im → I'm) and exams have none.
-          autoCorrect={false}
           autoComplete="off"
-          spellCheck={false}
+          autoCorrect={false}
+          disabled={loading}
+          label="Writing response"
+          maxLength={8000}
           multiline
-          editable={!loading}
           onChangeText={(value) => {
             saveWriting(taskId, value);
             setMessage('');
           }}
-          maxLength={8000}
-          placeholder={`Write your answer in ${language}. Your draft saves automatically.`}
-          placeholderTextColor={Palette.muted}
-          style={styles.input}
-          textAlignVertical="top"
+          placeholder={`Write in ${language}. Your draft saves itself.`}
+          spellCheck={false}
+          track={track}
           value={answer}
         />
-        <View style={styles.counter}>
-          <View style={styles.counterTrack}>
-            <View
-              style={[
-                styles.counterFill,
-                { width: `${Math.min(100, (words / minimum) * 100)}%` },
-                words >= minimum && { backgroundColor: Feedback.correctFill },
-              ]}
-            />
-          </View>
-          <Text style={styles.counterText}>
-            {words} / {minimum} words
-          </Text>
-        </View>
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[lessonText.small, words >= minimum && { color: Palette.right }]}
+        >
+          {words} / {minimum} words
+        </Text>
         {track !== 'EN' && !submitted ? (
           <Text style={lessonText.small}>{keyboardTip[track]}</Text>
         ) : null}
@@ -285,33 +256,21 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
 
         {!submitted ? (
           <TextButton
-            title="Answer by speaking instead"
             onPress={() => router.push(`/conversation?track=${track}` as Href)}
+            title="Answer by speaking instead"
           />
         ) : null}
         {submitted ? (
           <>
-            <Text accessibilityLiveRegion="polite" style={styles.saved}>
-              Writing activity complete. {words} words submitted and saved. Editing your text starts
-              a new revision.
-            </Text>
-            <SectionLabel>Quick checks</SectionLabel>
-            <View style={styles.checklist}>
-              {writingChecklist(answer, taskId, examMode).map((tip) => (
-                <View key={tip} style={styles.checkRow}>
-                  <MaterialCommunityIcons
-                    name="check-circle-outline"
-                    size={18}
-                    color={Palette.secondary}
-                  />
-                  <Text style={[lessonText.small, { flex: 1 }]}>{tip}</Text>
-                </View>
-              ))}
-            </View>
+            {feedback ? null : (
+              <Text accessibilityLiveRegion="polite" style={lessonText.lead}>
+                Saved, {words} words. If you edit your text, you can submit it again.
+              </Text>
+            )}
             {loading ? (
-              <View style={styles.loading}>
-                <ActivityIndicator color={Palette.ink} />
-                <Text style={lessonText.small}>Reading your text carefully…</Text>
+              <View style={styles.checkRow}>
+                <ActivityIndicator color={Palette.paper} />
+                <Text style={lessonText.lead}>Reading your text carefully…</Text>
               </View>
             ) : null}
             {feedbackError ? (
@@ -323,10 +282,26 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
             {!isWritingFeedbackConfigured ? (
               <Text style={lessonText.small}>AI feedback is not available in this build.</Text>
             ) : null}
-            <Model example={task.example} />
-            <TextButton
-              title="View my progress"
-              onPress={() => router.replace('/progress' as Href)}
+            {/* The fixed checks only stand in for feedback that did not come. */}
+            {feedbackError || !isWritingFeedbackConfigured ? (
+              <View style={styles.card}>
+                <Text style={lessonText.line}>Quick checks</Text>
+                {writingChecklist(answer, taskId, examMode).map((tip) => (
+                  <View key={tip} style={styles.checkRow}>
+                    <Icon
+                      color={OnStage.textSecondary}
+                      name="check-circle"
+                      size={IconSize.button}
+                    />
+                    <Text style={[lessonText.lead, styles.grow]}>{tip}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <Folded
+              note="One possible answer, not the only right one."
+              text={task.example}
+              title="Compare with a short example"
             />
           </>
         ) : null}
@@ -335,108 +310,76 @@ function WritingPractice({ track }: { track: LanguageTrack }) {
   );
 }
 
+/** The teacher's notes on the script (S25): the summary, what to fix, and a better version. */
 function FeedbackView({ feedback, track }: { feedback: WritingFeedback; track: LanguageTrack }) {
-  const [showImproved, setShowImproved] = useState(false);
+  const [ratings, setRatings] = useState(false);
   return (
-    <View style={{ gap: space(3) }}>
-      <View style={styles.feedbackHeader}>
-        <SectionLabel>AI feedback</SectionLabel>
-        <ReportContent
-          surface="writing-feedback"
-          track={track}
-          excerpt={`${feedback.summary}\n${feedback.improvedVersion}`}
-        />
-      </View>
-      <InfoCard icon="auto-fix" title="Overall" tone="ink">
-        {feedback.summary}
-      </InfoCard>
-      {feedback.criteria.map((criterion) => (
-        <View key={criterion.name} style={styles.criterion}>
-          <View style={styles.criterionTop}>
-            <Text style={styles.criterionName}>{criterion.name}</Text>
-            <Text
-              style={[
-                styles.pill,
-                {
-                  backgroundColor: ratingStyle[criterion.rating].bg,
-                  color: ratingStyle[criterion.rating].ink,
-                },
-              ]}
-            >
-              {criterion.rating}
-            </Text>
-          </View>
-          <Text style={lessonText.small}>{criterion.comment}</Text>
-        </View>
-      ))}
+    <View style={styles.feedback}>
+      <Eyebrow track={track}>AI feedback</Eyebrow>
+      <Text style={lessonText.lead}>{feedback.summary}</Text>
       {feedback.corrections.length ? (
-        <View style={styles.criterion}>
-          <Text style={styles.criterionName}>Corrections</Text>
+        <PaperPage>
+          <Slug>Your text, with notes</Slug>
           {feedback.corrections.map((item) => (
-            <View key={item.original} style={styles.correction}>
+            <View key={item.original}>
               <Text style={styles.original}>{item.original}</Text>
               <Text style={styles.corrected}>{item.corrected}</Text>
-              <Text style={lessonText.small}>{item.why}</Text>
+              <Text style={paperText.small}>{item.why}</Text>
+            </View>
+          ))}
+        </PaperPage>
+      ) : null}
+      <InfoCard icon="flag" title="Next step">
+        {feedback.nextStep}
+      </InfoCard>
+      <TextButton
+        expanded={ratings}
+        onPress={() => setRatings(!ratings)}
+        title={ratings ? 'Hide the details' : 'Task, order, words and grammar'}
+      />
+      {ratings ? (
+        <View style={styles.card}>
+          {feedback.criteria.map((criterion) => (
+            <View key={criterion.name}>
+              <View style={styles.criterionTop}>
+                <Text style={[lessonText.line, styles.grow]}>{criterion.name}</Text>
+                <Text style={[lessonText.small, { color: ratingColor[criterion.rating] }]}>
+                  {criterion.rating}
+                </Text>
+              </View>
+              <Text style={lessonText.lead}>{criterion.comment}</Text>
             </View>
           ))}
         </View>
       ) : null}
-      <View style={styles.criterion}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: showImproved }}
-          onPress={() => setShowImproved(!showImproved)}
-          style={styles.criterionTop}
-        >
-          <Text style={styles.criterionName}>Improved version</Text>
-          <MaterialCommunityIcons
-            name={showImproved ? 'chevron-up' : 'chevron-down'}
-            size={22}
-            color={Palette.ink}
-          />
-        </Pressable>
-        {showImproved ? (
-          <Text selectable style={styles.improved}>
-            {feedback.improvedVersion}
-          </Text>
-        ) : (
-          <Text style={lessonText.small}>
-            Your ideas, rewritten slightly above your level. Compare before you revise.
-          </Text>
-        )}
-      </View>
-      <InfoCard icon="flag-checkered" title="Next step" tone="tint">
-        {feedback.nextStep}
-      </InfoCard>
+      <Folded
+        note="Your ideas, a little above your level."
+        text={feedback.improvedVersion}
+        title="Improved version"
+      />
       <Text style={lessonText.small}>AI feedback can be wrong. It is not a score or a level.</Text>
+      <ReportContent
+        excerpt={`${feedback.summary}\n${feedback.improvedVersion}`}
+        surface="writing-feedback"
+        track={track}
+      />
     </View>
   );
 }
 
-function Model({ example }: { example: string }) {
+/** A text that waits behind its title, so the learner compares only when they want to. */
+function Folded({ title, text, note }: { title: string; text: string; note: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <View style={styles.criterion}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(!open)}
-        style={styles.criterionTop}
-      >
-        <Text style={styles.criterionName}>Compare with a short example</Text>
-        <MaterialCommunityIcons
-          name={open ? 'chevron-up' : 'chevron-down'}
-          size={22}
-          color={Palette.ink}
-        />
-      </Pressable>
+    <View style={styles.feedback}>
+      <TextButton expanded={open} onPress={() => setOpen(!open)} title={title} />
       {open ? (
-        <>
-          <Text selectable style={styles.improved}>
-            {example}
+        <PaperPage>
+          <Text selectable style={paperText.body}>
+            {text}
           </Text>
-          <Text style={lessonText.small}>One possible response, not the only correct answer.</Text>
-        </>
+          <Text style={paperText.small}>{note}</Text>
+        </PaperPage>
       ) : null}
     </View>
   );
@@ -476,161 +419,45 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: space(3),
-    paddingHorizontal: space(4),
-    paddingVertical: space(2),
-  },
-  headerTitle: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
+    justifyContent: 'space-between',
+    minHeight: space(14),
+    paddingEnd: space(4),
+    paddingStart: space(1),
   },
   clock: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    flexDirection: 'row',
-    gap: space(1),
-    paddingHorizontal: space(3),
-    paddingVertical: space(2),
+    color: OnStage.text,
+    fontFamily: VokaFonts.scriptBold,
+    fontSize: FontSize.heading,
+    lineHeight: LineHeight.heading,
   },
-  clockDone: { backgroundColor: Feedback.wrongBg },
-  clockText: { color: Palette.ink, fontFamily: VokaFonts.bodySemiBold, fontSize: FontSize.label },
-  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(5) },
-  prompt: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  examToggle: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderColor: 'transparent',
+  clockDone: { color: Palette.wrong },
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
+  warning: { ...StyleSheet.flatten(lessonText.lead), color: Palette.wrong },
+  card: {
+    backgroundColor: Palette.surface,
     borderRadius: Radius.lg,
-    borderWidth: 2,
-    flexDirection: 'row',
     gap: space(3),
     padding: space(4),
   },
-  examToggleOn: { borderColor: Selection.border },
-  examTitle: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  switch: {
-    backgroundColor: Palette.handle,
-    borderRadius: Radius.pill,
-    height: 28,
-    padding: space(1),
-    width: 48,
-  },
-  switchOn: { backgroundColor: Feedback.correctFill },
-  knob: { backgroundColor: Palette.white, borderRadius: Radius.pill, height: 22, width: 22 },
-  knobOn: { transform: [{ translateX: 20 }] },
-  input: {
-    backgroundColor: Palette.white,
-    borderColor: Palette.line,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyMedium,
+  checkRow: { flexDirection: 'row', gap: space(3) },
+  grow: { flex: 1 },
+  feedback: { gap: space(4) },
+  criterionTop: { alignItems: 'center', flexDirection: 'row', gap: space(3) },
+  original: {
+    color: Paper.textSecondary,
+    fontFamily: VokaFonts.script,
     fontSize: FontSize.body,
     lineHeight: LineHeight.body,
-    maxHeight: 360,
-    minHeight: 180,
-    padding: space(4),
-  },
-  counter: { alignItems: 'center', flexDirection: 'row', gap: space(2) },
-  counterTrack: {
-    backgroundColor: Palette.pressed,
-    borderRadius: Radius.pill,
-    flex: 1,
-    height: 6,
-    overflow: 'hidden',
-  },
-  counterFill: { backgroundColor: Palette.ink, height: '100%' },
-  counterText: {
-    color: Palette.secondary,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-  },
-  warning: {
-    backgroundColor: Feedback.wrongBg,
-    borderRadius: Radius.md,
-    color: Feedback.wrongText,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    padding: space(3),
-  },
-  saved: {
-    backgroundColor: Feedback.correctBg,
-    borderRadius: Radius.md,
-    color: Feedback.correctText,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    padding: space(3),
-  },
-  feedbackHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  checklist: {
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    gap: space(2),
-    padding: space(4),
-  },
-  checkRow: { flexDirection: 'row', gap: space(2) },
-  loading: { alignItems: 'center', flexDirection: 'row', gap: space(2), padding: space(3) },
-  criterion: {
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    gap: space(2),
-    padding: space(4),
-  },
-  criterionTop: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    minHeight: 32,
-  },
-  criterionName: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.body },
-  pill: {
-    borderRadius: Radius.pill,
-    fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.caption,
-    overflow: 'hidden',
-    paddingHorizontal: space(2),
-    paddingVertical: space(1),
-    textTransform: 'capitalize',
-  },
-  correction: {
-    borderTopColor: Palette.line,
-    borderTopWidth: 1,
-    gap: space(1),
-    paddingTop: space(2),
-  },
-  original: {
-    color: Feedback.wrongText,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.body,
     textDecorationLine: 'line-through',
   },
   corrected: {
-    color: Feedback.correctText,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-  },
-  improved: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.body,
+    color: Paper.text,
+    fontFamily: VokaFonts.scriptBold,
     fontSize: FontSize.body,
     lineHeight: LineHeight.body,
   },
   chartCard: {
-    backgroundColor: Palette.white,
+    backgroundColor: Palette.surface,
     borderRadius: Radius.xl,
     gap: space(3),
     padding: space(4),
@@ -638,22 +465,22 @@ const styles = StyleSheet.create({
   chart: { alignItems: 'flex-end', flexDirection: 'row', gap: space(2), height: 130 },
   barColumn: { alignItems: 'center', flex: 1, justifyContent: 'flex-end' },
   bar: {
-    backgroundColor: Palette.neutralBar,
+    backgroundColor: Palette.field,
     borderRadius: Radius.sm,
     marginVertical: space(1),
     width: '100%',
   },
-  barPeak: { backgroundColor: Palette.ink },
+  barPeak: { backgroundColor: Palette.paper },
   barLabel: {
-    color: Palette.muted,
+    color: OnStage.textFaint,
     fontFamily: VokaFonts.bodySemiBold,
     fontSize: FontSize.caption,
   },
   wordChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
   wordChip: {
-    backgroundColor: Palette.soft,
+    backgroundColor: Palette.raised,
     borderRadius: Radius.pill,
-    color: Palette.ink,
+    color: Palette.paper,
     fontFamily: VokaFonts.bodySemiBold,
     fontSize: FontSize.caption,
     overflow: 'hidden',

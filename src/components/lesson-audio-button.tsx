@@ -1,189 +1,139 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+
+import { PressableFace } from '@/components/film';
+import { Icon } from '@/components/icon';
+import { lessonTextStyles } from '@/components/lesson-text';
 import {
-  Dark,
   FontSize,
+  IconSize,
   LineHeight,
+  OnStage,
   Palette,
+  Paper,
   Radius,
-  Selection,
   space,
   VokaFonts,
 } from '@/constants/theme';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
-import { useAccentColors } from '@/components/accent-context';
 
-/** Label and status space stay mounted, so starting/stopping never moves the target. */
+/**
+ * Plays one line. `main` is the step's one play button (paper, 56); the others are 48, raised on
+ * the stage and black on script paper. `slow` says so in a word.
+ */
+export function AudioIconButton({
+  speech,
+  text,
+  label,
+  speaker,
+  rate = 0.9,
+  slow = false,
+  main = false,
+  onPaper = false,
+}: {
+  speech: LessonAudio;
+  text: string;
+  label: string;
+  /** The character who says it, for a line from a scene or story. */
+  speaker?: string;
+  rate?: number;
+  slow?: boolean;
+  main?: boolean;
+  onPaper?: boolean;
+}) {
+  const active = speech.activeText === text && speech.activeRate === rate && speech.busy;
+  const loading = active && speech.loading;
+  const ink = main ? Palette.black : onPaper ? Paper.face : OnStage.text;
+  const face = main ? Palette.paper : onPaper ? Palette.black : Palette.raised;
+  return (
+    <PressableFace
+      accessibilityLabel={label}
+      accessibilityState={{ busy: loading, selected: active }}
+      onPress={() =>
+        active
+          ? speech.stop()
+          : void (speaker ? speech.play(text, rate, speaker) : speech.play(text, rate))
+      }
+      radius={Radius.pill}
+      style={[styles.round, main && styles.main, slow && styles.slow, { backgroundColor: face }]}
+    >
+      {loading ? (
+        <ActivityIndicator color={ink} size="small" />
+      ) : slow && !active ? (
+        <Text style={[styles.slowText, { color: ink }]}>Slow</Text>
+      ) : (
+        <Icon
+          color={ink}
+          name={active ? 'stop' : main ? 'play' : 'speaker-high'}
+          size={main ? IconSize.default : IconSize.button}
+          weight={main || active ? 'fill' : 'regular'}
+        />
+      )}
+    </PressableFace>
+  );
+}
+
+/** The step's play button with its slow twin, for a line to listen to. */
+export function ListenControls({
+  speech,
+  text,
+  label = 'Play the audio',
+}: {
+  speech: LessonAudio;
+  text: string;
+  label?: string;
+}) {
+  return (
+    <View style={styles.controls}>
+      <AudioIconButton label={label} main speech={speech} text={text} />
+      <AudioIconButton label={`${label} slowly`} rate={0.6} slow speech={speech} text={text} />
+    </View>
+  );
+}
+
+/** Play with its words beside it, for a page about one sentence. */
 export function LessonAudioButton({
   speech,
   text,
   label,
   rate = 0.82,
-  dark = false,
 }: {
   speech: LessonAudio;
   text: string;
   label: string;
   rate?: number;
-  dark?: boolean;
 }) {
-  const ownsAudio = speech.activeText === text && speech.activeRate === rate;
-  const active = ownsAudio && speech.busy;
-  const loading = active && speech.loading;
-  const error = ownsAudio ? speech.error : '';
-  const color = dark && !active ? Palette.cream : Palette.ink;
-  const status = loading ? 'Preparing audio...' : active ? 'Playing audio' : 'Tap to listen';
+  const own = speech.activeText === text && speech.activeRate === rate;
   return (
-    <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityHint={
-          active ? (loading ? 'Preparing audio. Tap to cancel.' : 'Playing. Tap to stop.') : status
-        }
-        accessibilityState={{ busy: loading, selected: active }}
-        aria-busy={loading}
-        aria-pressed={active}
-        onPress={() => (active ? speech.stop() : void speech.play(text, rate))}
-        style={({ pressed }) => [
-          styles.button,
-          dark && styles.dark,
-          active && styles.active,
-          pressed && styles.pressed,
-        ]}
-      >
-        <View style={styles.icon}>
-          {loading ? (
-            <ActivityIndicator size="small" color={color} />
-          ) : (
-            <MaterialCommunityIcons
-              name={active ? 'stop' : 'volume-high'}
-              size={22}
-              color={color}
-            />
-          )}
-        </View>
-        <View style={styles.copy}>
-          <Text style={[styles.label, { color }]}>{label}</Text>
-          <Text accessibilityLiveRegion="polite" style={[styles.status, { color }]}>
-            {status}
-          </Text>
-        </View>
-      </Pressable>
-      {error ? (
-        <Text accessibilityRole="alert" style={[styles.error, dark && { color: Palette.cream }]}>
-          {error}
+    <View style={styles.labelled}>
+      <View style={styles.controls}>
+        <AudioIconButton label={label} main rate={rate} speech={speech} text={text} />
+        <Text style={[lessonTextStyles.lead, styles.grow]}>{label}</Text>
+      </View>
+      {own && speech.error ? (
+        <Text accessibilityRole="alert" style={lessonTextStyles.small}>
+          {speech.error}
         </Text>
       ) : null}
     </View>
   );
 }
+
 const styles = StyleSheet.create({
-  container: { gap: space(2) },
-  button: {
-    flexDirection: 'row',
+  round: {
     alignItems: 'center',
-    gap: space(3),
-    // White with a border, so it reads as a control rather than a disabled grey block.
-    backgroundColor: Palette.white,
-    borderRadius: Radius.md,
-    borderWidth: 2,
-    borderColor: Palette.border,
-    padding: space(3),
-    minHeight: 76,
+    borderRadius: Radius.pill,
+    height: space(12),
+    justifyContent: 'center',
+    minWidth: space(12),
   },
-  dark: { backgroundColor: Dark.raised, borderColor: 'transparent' },
-  active: { backgroundColor: Selection.faceStrong, borderColor: Selection.border },
-  pressed: { opacity: 0.8 },
-  icon: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  copy: { flex: 1, gap: space(1) },
-  label: {
+  main: { height: space(14), width: space(14) },
+  slow: { paddingHorizontal: space(3) },
+  slowText: {
     fontFamily: VokaFonts.bodySemiBold,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  status: {
-    fontFamily: VokaFonts.body,
-    fontSize: FontSize.caption,
-    lineHeight: LineHeight.caption,
-  },
-  error: {
-    fontFamily: VokaFonts.body,
-    color: Palette.secondary,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
   },
-  round: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.pill,
-    backgroundColor: Palette.soft,
-  },
-  roundAccent: { backgroundColor: Palette.ink },
-  slowLabel: { fontFamily: VokaFonts.bodyBold, fontSize: FontSize.caption },
-  roundActive: {
-    backgroundColor: Selection.faceStrong,
-    borderWidth: 2,
-    borderColor: Selection.border,
-  },
+  controls: { alignItems: 'center', flexDirection: 'row', gap: space(3) },
+  labelled: { gap: space(2) },
+  grow: { flex: 1 },
 });
-
-/** A compact round play control for dense lists; slow playback is labelled "Slow". */
-export function AudioIconButton({
-  speech,
-  text,
-  label,
-  rate = 0.9,
-  slow = false,
-  size = 44,
-  tone = 'light',
-}: {
-  speech: LessonAudio;
-  text: string;
-  label: string;
-  rate?: number;
-  slow?: boolean;
-  size?: number;
-  tone?: 'light' | 'accent';
-}) {
-  const active = speech.activeText === text && speech.activeRate === rate && speech.busy;
-  const loading = active && speech.loading;
-  const accent = tone === 'accent';
-  // The accent play button takes the language's colour on a language screen.
-  const colors = useAccentColors();
-  const filled = accent && !active && colors;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ busy: loading, selected: active }}
-      aria-busy={loading}
-      aria-pressed={active}
-      hitSlop={6}
-      onPress={() => (active ? speech.stop() : void speech.play(text, rate))}
-      style={({ pressed }) => [
-        styles.round,
-        { width: size, height: size },
-        accent && styles.roundAccent,
-        filled && { backgroundColor: Palette.ink },
-        active && styles.roundActive,
-        pressed && styles.pressed,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator size="small" color={Palette.ink} />
-      ) : slow && !active ? (
-        // A word, not a tortoise: at this size the tortoise read as a bird.
-        <Text style={[styles.slowLabel, { color: accent ? Palette.cream : Palette.ink }]}>
-          Slow
-        </Text>
-      ) : (
-        <MaterialCommunityIcons
-          name={active ? 'stop' : 'volume-high'}
-          size={Math.round(size * 0.46)}
-          color={accent && !active ? Palette.cream : Palette.ink}
-        />
-      )}
-    </Pressable>
-  );
-}

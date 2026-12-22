@@ -8,6 +8,7 @@ import {
 } from '@/features/foundations/catalog';
 import { freshFoundationEntry } from '@/features/foundations/progress';
 import { fittingConversations, fittingScenarios } from '@/features/journey/practice';
+import { storiesFor } from '@/features/story/catalog';
 
 const english = (id: string) => classicLessons.find((lesson) => lesson.id === id)!;
 
@@ -62,6 +63,8 @@ describe('English review regressions', () => {
       expect(plan.courseFinished).toBe(true);
       const expected = [
         ...fittingConversations(track, lastLevel).map((unit) => `speaking:${unit.id}`),
+        // The next episode of the spoken story, where the language has one.
+        ...storiesFor(track).map((story) => `speaking:${story.id}`),
         ...fittingScenarios(track, lastLevel).map((scene) => `listening:${scene.id}`),
       ];
       expect(plan.steps.length).toBeGreaterThan(0);

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Redirect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppScreen, Eyebrow, HeaderBack } from '@/components/voka-ui';
+import { Eyebrow } from '@/components/film';
+import { AppScreen, HeaderBack } from '@/components/voka-ui';
 import { AnswerChoice } from '@/components/answer-choice';
 import {
   FontSize,
   LineHeight,
+  OnStage,
   Palette,
   Radius,
-  Selection,
   space,
   VokaFonts,
 } from '@/constants/theme';
@@ -40,7 +41,11 @@ function EnglishReading() {
         <HeaderBack variant="close" />
         <Eyebrow>Read, check, explain</Eyebrow>
         <Text
-          style={{ color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.display }}
+          style={{
+            color: Palette.paper,
+            fontFamily: VokaFonts.bodyBold,
+            fontSize: FontSize.display,
+          }}
         >
           English reading practice
         </Text>
@@ -127,19 +132,19 @@ function EnglishReading() {
 
 const styles = StyleSheet.create({
   passage: {
-    color: Palette.ink,
+    color: Palette.paper,
     fontFamily: VokaFonts.body,
     fontSize: FontSize.body,
     lineHeight: LineHeight.body,
   },
   question: {
-    color: Palette.ink,
+    color: Palette.paper,
     fontFamily: VokaFonts.bodySemiBold,
     fontSize: FontSize.heading,
     lineHeight: LineHeight.heading,
   },
   copy: {
-    color: Palette.secondary,
+    color: OnStage.textSecondary,
     fontFamily: VokaFonts.body,
     fontSize: FontSize.label,
     lineHeight: LineHeight.label,
@@ -169,15 +174,18 @@ function Button({
       style={({ pressed }) => ({
         minHeight: 48,
         padding: space(4),
-        backgroundColor: primary ? Palette.ink : selected ? Selection.faceStrong : Palette.white,
-        borderColor: selected ? Selection.border : primary ? Palette.ink : Palette.line,
+        backgroundColor: primary ? Palette.paper : selected ? Palette.raised : Palette.surface,
+        borderColor: selected ? Palette.paper : primary ? Palette.paper : OnStage.hairline,
         borderWidth: 2,
         borderRadius: Radius.lg,
         opacity: disabled || pressed ? 0.7 : 1,
       })}
     >
       <Text
-        style={{ color: primary ? Palette.cream : Palette.ink, fontFamily: VokaFonts.bodySemiBold }}
+        style={{
+          color: primary ? Palette.black : Palette.paper,
+          fontFamily: VokaFonts.bodySemiBold,
+        }}
       >
         {label}
       </Text>

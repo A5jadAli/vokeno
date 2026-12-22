@@ -1,20 +1,11 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import { ActionBar, InfoCard, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
-import { AppScreen, HeaderBack } from '@/components/voka-ui';
-import {
-  Feedback,
-  FontSize,
-  LineHeight,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { Group, GroupRow } from '@/components/film';
+import { ActionBar, lessonText, PrimaryButton, TextButton } from '@/components/lesson-ui';
+import { Page } from '@/components/page';
+import { OnStage, Palette, VokaFonts } from '@/constants/theme';
 import { emailProviderName, openEmailInbox } from '@/features/auth/email-app';
 import { supabase } from '@/features/auth/supabase';
 import { haptic } from '@/features/feedback/haptics';
@@ -80,180 +71,91 @@ export default function VerifyEmailScreen() {
 
   if (confirmed)
     return (
-      <AppScreen
-        showNav={false}
+      <Page
+        close
         footer={
           <ActionBar>
-            <PrimaryButton
-              title="Continue"
-              icon="arrow-right"
-              onPress={() => router.replace('/profile' as Href)}
-            />
+            <PrimaryButton onPress={() => router.replace('/profile' as Href)} title="Continue" />
           </ActionBar>
         }
+        lead="Your account is ready and your progress is saved to it."
+        title="Email confirmed"
       >
-        <View style={styles.center}>
-          <Animated.View
-            entering={ZoomIn.springify().damping(12)}
-            style={[styles.badge, styles.ok]}
-          >
-            <MaterialCommunityIcons name="check-bold" size={44} color={Palette.ink} />
-          </Animated.View>
-          <Text accessibilityRole="header" style={[lessonText.title, styles.centerText]}>
-            Email confirmed
-          </Text>
-          <Text style={[lessonText.lead, styles.centerText]}>
-            Your account is ready and your progress is saved to it.
-          </Text>
-        </View>
-      </AppScreen>
+        {null}
+      </Page>
     );
 
+  const steps = [
+    'Open the email',
+    'Tap the link',
+    kind === 'email_change' ? 'Come back here' : 'Vokeno opens and signs you in',
+  ];
   return (
-    <AppScreen
-      showNav={false}
+    <Page
       footer={
         <ActionBar>
           <PrimaryButton
-            title={provider ? `Open ${provider}` : 'Open email app'}
-            icon="email-open-outline"
             onPress={() => void openEmailInbox(email).catch(() => undefined)}
+            title={provider ? `Open ${provider}` : 'Open email app'}
           />
-          <TextButton
-            title={
-              sending
-                ? 'Sending…'
-                : cooldown > 0
-                  ? `Resend email in 0:${String(cooldown).padStart(2, '0')}`
-                  : 'Resend email'
-            }
-            disabled={sending || cooldown > 0}
-            onPress={() => void resend()}
-          />
-        </ActionBar>
-      }
-    >
-      <View style={styles.header}>
-        <HeaderBack />
-      </View>
-      <View style={styles.body}>
-        <View style={styles.center}>
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.badge}>
-            <MaterialCommunityIcons name="email-fast-outline" size={44} color={Palette.ink} />
-          </Animated.View>
-          <Text accessibilityRole="header" style={[lessonText.title, styles.centerText]}>
-            Check your email
-          </Text>
-          <Text style={[lessonText.lead, styles.centerText]}>We sent a verification link to</Text>
-          <Text selectable style={styles.email}>
-            {email || 'your email address'}
-          </Text>
-        </View>
-
-        <InfoCard icon="format-list-numbered" title="Three quick steps">
-          <View style={styles.steps}>
-            {[
-              'Open the email we just sent you.',
-              'Tap the confirmation link inside.',
-              kind === 'email_change'
-                ? 'Come back here. Vokeno continues automatically.'
-                : 'Vokeno opens and signs you in.',
-            ].map((step, index) => (
-              <View key={step} style={styles.step}>
-                <Text style={styles.stepNumber}>{index + 1}</Text>
-                <Text style={styles.stepText}>{step}</Text>
-              </View>
-            ))}
-          </View>
-        </InfoCard>
-
-        {notice ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[styles.notice, notice.tone === 'error' && styles.noticeError]}
-          >
-            {notice.text}
-          </Text>
-        ) : null}
-
-        <Text style={[lessonText.small, styles.centerText]}>
-          Can’t find it? Check your Spam or Promotions folder. The link expires after 1 hour.
-        </Text>
-        <View style={styles.links}>
           {kind === 'signup' ? (
             <TextButton
-              title="I’ve confirmed. Sign in"
               onPress={() => router.replace('/auth?mode=sign-in' as Href)}
+              title="I’ve confirmed. Sign in"
             />
           ) : (
-            <TextButton title="I’ve confirmed it" onPress={() => void checkConfirmed()} />
+            <TextButton onPress={() => void checkConfirmed()} title="I’ve confirmed it" />
           )}
-          <TextButton
-            title="Use a different email"
-            onPress={() => router.replace('/auth?mode=sign-up' as Href)}
-          />
-        </View>
+        </ActionBar>
+      }
+      title="Check your email"
+    >
+      <Text style={lessonText.lead}>
+        We sent a verification link to{' '}
+        <Text selectable style={styles.email}>
+          {email || 'your email address'}
+        </Text>
+      </Text>
+      <Group>
+        {steps.map((step, index) => (
+          <GroupRow key={step} title={`${index + 1}. ${step}`} />
+        ))}
+      </Group>
+      {notice ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[
+            lessonText.lead,
+            { color: notice.tone === 'error' ? Palette.wrong : Palette.right },
+          ]}
+        >
+          {notice.text}
+        </Text>
+      ) : null}
+      <Text style={lessonText.small}>
+        Can’t find it? Look in Spam or Promotions. The link works for 1 hour.
+      </Text>
+      <View>
+        <TextButton
+          disabled={sending || cooldown > 0}
+          onPress={() => void resend()}
+          title={
+            sending
+              ? 'Sending…'
+              : cooldown > 0
+                ? `Resend email in 0:${String(cooldown).padStart(2, '0')}`
+                : 'Resend email'
+          }
+        />
+        <TextButton
+          onPress={() => router.replace('/auth?mode=sign-up' as Href)}
+          title="Use a different email"
+        />
       </View>
-    </AppScreen>
+    </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: space(4), paddingTop: space(2) },
-  body: {
-    gap: space(4),
-    paddingBottom: space(8),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
-  },
-  center: { alignItems: 'center', gap: space(2), paddingTop: space(3) },
-  centerText: { textAlign: 'center' },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    height: 96,
-    justifyContent: 'center',
-    marginBottom: space(2),
-    width: 96,
-  },
-  ok: { backgroundColor: Feedback.correctSoft },
-  email: {
-    color: Palette.ink,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.body,
-    textAlign: 'center',
-  },
-  steps: { gap: space(2) },
-  step: { alignItems: 'flex-start', flexDirection: 'row', gap: space(2) },
-  stepNumber: {
-    backgroundColor: Palette.ink,
-    borderRadius: Radius.pill,
-    color: Palette.cream,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.label,
-    height: 24,
-    lineHeight: LineHeight.label,
-    overflow: 'hidden',
-    textAlign: 'center',
-    width: 24,
-  },
-  stepText: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.body,
-    lineHeight: LineHeight.body,
-  },
-  notice: {
-    backgroundColor: Feedback.correctBg,
-    borderRadius: Radius.md,
-    color: Feedback.correctText,
-    fontFamily: VokaFonts.bodyMedium,
-    fontSize: FontSize.label,
-    lineHeight: LineHeight.label,
-    padding: space(3),
-  },
-  noticeError: { backgroundColor: Feedback.wrongBg, color: Feedback.wrongText },
-  links: { gap: space(2) },
+  email: { color: OnStage.text, fontFamily: VokaFonts.bodyBold },
 });

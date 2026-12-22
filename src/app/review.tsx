@@ -1,35 +1,27 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { type Href, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { PaperPage, paperText } from '@/components/film';
 import { AnswerChoice } from '@/components/answer-choice';
-import { AudioIconButton } from '@/components/lesson-audio-button';
+import { AudioIconButton, ListenControls } from '@/components/lesson-audio-button';
+import { ScreenTrack } from '@/components/accent-context';
 import {
   ActionBar,
-  InfoCard,
   LessonTopBar,
   lessonText,
   PrimaryButton,
-  PrimaryAccent,
   praise,
+  StepName,
 } from '@/components/lesson-ui';
+import { ReviewSentenceStep } from '@/components/review-sentence';
 import { SessionFooter } from '@/components/session-footer';
 import { AppScreen } from '@/components/voka-ui';
-import {
-  Feedback,
-  FontSize,
-  LineHeight,
-  Palette,
-  Radius,
-  space,
-  VokaFonts,
-} from '@/constants/theme';
+import { FontSize, LineHeight, Paper, space, Stroke, VokaFonts } from '@/constants/theme';
 import { useCoachingStore } from '@/features/coaching/store';
 import { freshFoundationEntry } from '@/features/foundations/progress';
 import { useSelectedLanguage } from '@/features/language/selection';
-import { languageDetails, trackColors } from '@/features/language/config';
+import { languageDetails } from '@/features/language/config';
 import type { LanguageTrack } from '@/features/language/config';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
 import {
@@ -39,13 +31,14 @@ import {
   reviewSummary,
   type ReviewItem,
 } from '@/features/review/schedule';
+import { reviewSentences } from '@/features/review/sentences';
 
 export default function ReviewScreen() {
   const [track] = useSelectedLanguage();
   return (
-    <PrimaryAccent colors={trackColors[track]}>
+    <ScreenTrack track={track}>
       <ReviewSession key={track} track={track} />
-    </PrimaryAccent>
+    </ScreenTrack>
   );
 }
 
@@ -58,6 +51,9 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
   // Build once so grading does not reshuffle the running session.
   const [queue, setQueue] = useState<ReviewItem[]>(() => buildReviewSession(progress, track));
   const [total] = useState(queue.length);
+  // Sentences from earlier lessons follow the cards; with no cards due there is no session.
+  const [sentences] = useState(() => (total ? reviewSentences(progress, track) : []));
+  const [sentencesDone, setSentencesDone] = useState(0);
   const { prefetch } = speech;
   useEffect(() => prefetch(queue.map((entry) => ({ text: entry.target }))), [prefetch, queue]);
   const [position, setPosition] = useState(0);
@@ -68,7 +64,8 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
   const [remembered, setRemembered] = useState(0);
   const item = queue[position];
   // Today's review is done when the session is finished, not when the first card is answered.
-  const finished = total > 0 && !item;
+  const sentence = item ? undefined : sentences[sentencesDone];
+  const finished = total > 0 && !item && !sentence;
   useEffect(() => {
     if (finished) useCoachingStore.getState().recordActivity(`review:${track}`, track);
   }, [finished, track]);
@@ -93,6 +90,22 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
     setPosition(position + 1);
   };
 
+  if (sentence)
+    return (
+      <ReviewSentenceStep
+        key={sentence.key}
+        item={sentence}
+        position={queue.length + sentencesDone}
+        count={queue.length + sentences.length}
+        languageName={language}
+        speech={speech}
+        onNext={() => {
+          speech.stop();
+          setSentencesDone(sentencesDone + 1);
+        }}
+      />
+    );
+
   if (!total || !item) {
     const summary = reviewSummary(useCoachingStore.getState().foundations, track);
     return (
@@ -104,7 +117,7 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
           ) : (
             <ActionBar>
               <PrimaryButton
-                title={summary.learning ? 'Back to Today' : 'Go to your next lesson'}
+                title={summary.learning ? 'Back to Today' : 'Go to your next scene'}
                 onPress={() => router.replace(`/?track=${track}` as Href)}
               />
             </ActionBar>
@@ -113,34 +126,25 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
       >
         {/* A finished session shows its full bar; with nothing to review there is no bar. */}
         <LessonTopBar progress={total ? 1 : undefined} />
-        <View style={styles.center}>
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.badge}>
-            <MaterialCommunityIcons
-              name={total ? 'brain' : 'calendar-check'}
-              size={40}
-              color={Palette.ink}
-            />
-          </Animated.View>
-          <Text accessibilityRole="header" style={lessonText.title}>
+        <View style={styles.end}>
+          <Text accessibilityRole="header" style={[lessonText.title, styles.centered]}>
             {total
               ? 'Review complete'
               : summary.learning
                 ? 'All caught up'
                 : 'Nothing to review yet'}
           </Text>
-          <Text style={[lessonText.lead, { textAlign: 'center' }]}>
+          <Text style={[lessonText.lead, styles.centered]}>
             {total
               ? `You remembered ${remembered} of ${total} phrases first time. Missed ones come back tomorrow.`
               : summary.learning
-                ? `No phrases are due. ${summary.nextInDays === 1 ? 'The next ones come back tomorrow.' : `The next ones come back in ${summary.nextInDays} days.`} Scheduled review helps you remember them.`
-                : 'Finish a lesson and its phrases appear here the next day.'}
+                ? `No phrases are due. ${summary.nextInDays === 1 ? 'The next ones come back tomorrow.' : `The next ones come back in ${summary.nextInDays} days.`}`
+                : 'Play a scene and its lines appear here the next day.'}
           </Text>
           {summary.learning ? (
-            <View style={styles.stats}>
-              <Stat label="In review" value={summary.learning} />
-              <Stat label="Strong" value={summary.strong} />
-              <Stat label="Due now" value={summary.due} />
-            </View>
+            <Text style={[lessonText.small, styles.centered]}>
+              {`${summary.learning} in review · ${summary.strong} strong`}
+            </Text>
           ) : null}
         </View>
       </AppScreen>
@@ -184,10 +188,10 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
     <ActionBar>
       {revealed ? (
         <View style={styles.selfGrade}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.grow}>
             <PrimaryButton
               tone="secondary"
-              icon="close"
+              icon="x"
               title="Not yet"
               onPress={() => {
                 grade(false);
@@ -195,7 +199,7 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
               }}
             />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.grow}>
             <PrimaryButton
               icon="check"
               title="I knew it"
@@ -215,46 +219,23 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
   return (
     <AppScreen showNav={false} footer={footer} scrollKey={position}>
       <LessonTopBar
-        progress={position / queue.length}
-        label={`${Math.min(position + 1, queue.length)}/${queue.length}`}
+        progress={position / (queue.length + sentences.length)}
+        label={`${position + 1}/${queue.length + sentences.length}`}
       />
       <View style={styles.body}>
-        <Text style={lessonText.meta}>
-          {language} review ·{' '}
-          {item.kind === 'choose' ? 'recognise' : item.kind === 'listen' ? 'listen' : 'recall'}
-        </Text>
-        {item.kind === 'choose' ? (
-          <>
-            <Text style={lessonText.prompt}>Which phrase means:</Text>
-            <InfoCard icon="translate" title={item.meaning}>
-              {item.use}
-            </InfoCard>
-          </>
-        ) : null}
+        <StepName>
+          {item.kind === 'choose'
+            ? 'Which line means this?'
+            : item.kind === 'listen'
+              ? 'What does it mean?'
+              : 'Do you remember?'}
+        </StepName>
+        {item.kind === 'choose' ? <Card meaning={item.meaning} use={item.use} /> : null}
         {item.kind === 'listen' ? (
-          <>
-            <Text style={lessonText.prompt}>What does this mean?</Text>
-            <View style={styles.listen}>
-              <AudioIconButton
-                speech={speech}
-                text={item.target}
-                label="Play the phrase"
-                size={76}
-                tone="accent"
-              />
-              <AudioIconButton
-                speech={speech}
-                text={item.target}
-                label="Play the phrase slowly"
-                rate={0.6}
-                slow
-                size={56}
-              />
-            </View>
-          </>
+          <ListenControls label="Play the phrase" speech={speech} text={item.target} />
         ) : null}
         {objective ? (
-          <View style={{ gap: space(2) }}>
+          <View style={styles.options}>
             {item.options.map((option, index) => (
               <AnswerChoice
                 key={option}
@@ -274,22 +255,26 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
           </View>
         ) : (
           <>
-            <Text style={lessonText.prompt}>Say it in {language} before you reveal it:</Text>
-            <InfoCard icon="translate" title={item.meaning}>
-              {item.use}
-            </InfoCard>
-            {revealed ? (
-              <View style={styles.answer}>
-                <Text selectable style={styles.answerText}>
-                  {item.target}
-                </Text>
-                <AudioIconButton speech={speech} text={item.target} label="Hear the answer" />
-              </View>
-            ) : (
-              <Text style={lessonText.small}>
-                Saying it out loud builds speaking recall. Be honest when you grade yourself.
-              </Text>
-            )}
+            <Card meaning={item.meaning} use={item.use}>
+              {revealed ? (
+                <View style={styles.answer}>
+                  <Text selectable style={[paperText.strong, styles.grow]}>
+                    {item.target}
+                  </Text>
+                  <AudioIconButton
+                    label="Hear the answer"
+                    onPaper
+                    speech={speech}
+                    text={item.target}
+                  />
+                </View>
+              ) : null}
+            </Card>
+            <Text style={[lessonText.small, styles.centered]}>
+              {revealed
+                ? 'Be honest: it only decides when it comes back.'
+                : `Say it in ${language} first.`}
+            </Text>
           </>
         )}
         {speech.error ? (
@@ -302,55 +287,41 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+/** What to say, on a card: the meaning, when it is used and, once shown, the line. */
+function Card({ meaning, use, children }: { meaning: string; use: string; children?: ReactNode }) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={lessonText.small}>{label}</Text>
-    </View>
+    <PaperPage style={styles.card}>
+      <Text accessibilityRole="header" style={styles.meaning}>
+        {meaning}
+      </Text>
+      {use ? <Text style={[paperText.small, styles.centered]}>{use}</Text> : null}
+      {children}
+    </PaperPage>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
-    gap: space(4),
-    paddingBottom: space(8),
-    paddingHorizontal: space(5),
-    paddingTop: space(2),
+  body: { gap: space(4), paddingBottom: space(8), paddingHorizontal: space(4) },
+  end: { alignItems: 'center', gap: space(3), padding: space(8), paddingTop: space(24) },
+  centered: { textAlign: 'center' },
+  options: { gap: space(3) },
+  card: { gap: space(2), justifyContent: 'center', minHeight: space(36) },
+  meaning: {
+    color: Paper.text,
+    fontFamily: VokaFonts.displayExtraBold,
+    fontSize: FontSize.title,
+    lineHeight: LineHeight.title,
+    textAlign: 'center',
   },
-  center: { alignItems: 'center', gap: space(4), padding: space(6), paddingTop: space(10) },
-  badge: {
-    alignItems: 'center',
-    backgroundColor: Palette.canvas,
-    borderRadius: Radius.pill,
-    height: 88,
-    justifyContent: 'center',
-    width: 88,
-  },
-  stats: { alignSelf: 'stretch', flexDirection: 'row', gap: space(2) },
-  stat: {
-    alignItems: 'center',
-    backgroundColor: Palette.white,
-    borderRadius: Radius.lg,
-    flex: 1,
-    paddingVertical: space(4),
-  },
-  statValue: { color: Palette.ink, fontFamily: VokaFonts.bodyBold, fontSize: FontSize.title },
-  listen: { alignItems: 'center', flexDirection: 'row', gap: space(4), justifyContent: 'center' },
   answer: {
     alignItems: 'center',
-    backgroundColor: Feedback.correctBg,
-    borderRadius: Radius.xl,
+    borderTopColor: Paper.hairline,
+    borderTopWidth: Stroke.hairline,
     flexDirection: 'row',
     gap: space(3),
-    padding: space(4),
+    marginTop: space(2),
+    paddingTop: space(3),
   },
-  answerText: {
-    color: Palette.ink,
-    flex: 1,
-    fontFamily: VokaFonts.bodyBold,
-    fontSize: FontSize.heading,
-    lineHeight: LineHeight.heading,
-  },
-  selfGrade: { flexDirection: 'row', gap: space(2) },
+  grow: { flex: 1 },
+  selfGrade: { flexDirection: 'row', gap: space(3) },
 });

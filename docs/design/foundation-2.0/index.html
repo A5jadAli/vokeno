@@ -1,0 +1,1260 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vokeno Design Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500..800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* The film foundation. The page is the screening room, so it has one dark theme, like the app. */
+:root {
+  color-scheme: dark;
+  --black: #0B0A0A; --stage: #131211; --surface: #1E1D1B; --raised: #2A2826; --edge: #3A3733;
+  --paper: #FAF8F2; --dim: #B8B3AA; --faint: #9A958E; --field: #86817B;
+  --script: #F3EFE4; --script-ink: #1C1A18; --script-grey: #5F5B58;
+  --lime: #D8FF4F; --right: #6FCF8E; --wrong: #FF8A93; --end: #B42335;
+  --es: #9C8CF5; --en: #F08A5D; --de: #F2B705; --ar: #4FC1CF;
+  --es-d: #5B45D6; --en-d: #B5471A; --de-d: #8A6500; --ar-d: #0C6F7E;
+  --g: var(--es); --gd: var(--es-d);
+  --display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--black); color: var(--paper); font-family: var(--body); font-size: 16px; line-height: 1.6; padding: 40px 16px 96px; -webkit-font-smoothing: antialiased; }
+main { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 20px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 7vw, 64px); line-height: 1; font-variation-settings: "wdth" 78; text-transform: uppercase; }
+h2 { font-size: clamp(26px, 3.6vw, 34px); line-height: 1.14; }
+h3 { font-size: 18px; line-height: 1.3; }
+.num { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: 0.2em; color: var(--es); text-transform: uppercase; }
+.lead { font-size: 19px; line-height: 1.5; max-width: 66ch; color: var(--dim); }
+.prose { max-width: 70ch; color: var(--dim); display: flex; flex-direction: column; gap: 12px; }
+.prose b, .item b { color: var(--paper); }
+.note { font-size: 14px; color: var(--dim); max-width: 78ch; }
+a { color: inherit; text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: 0.92em; background: #1E1D1B; padding: 1px 5px; border-radius: 4px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a { text-decoration: none; font-size: 14px; font-weight: 600; border: 1px solid var(--edge); border-radius: 99px; padding: 6px 12px; color: var(--dim); }
+.toc a:hover { color: var(--paper); border-color: var(--field); }
+.status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; color: var(--dim); }
+.pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 99px; padding: 3px 10px; }
+.pill.ok { background: var(--lime); color: var(--black); }
+.pill.mute { background: var(--raised); color: var(--dim); }
+.pill.plan { background: transparent; color: var(--dim); border: 1px solid var(--field); }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.item { background: #161514; border: 1px solid #2A2826; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.item p, .item li { font-size: 15px; line-height: 1.5; color: var(--dim); }
+.item ul, .item ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.table-wrap { overflow-x: auto; border: 1px solid #2A2826; border-radius: 14px; background: #161514; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #2A2826; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12.5px; color: var(--dim); background: #1E1D1B; font-weight: 700; white-space: nowrap; }
+td:first-child { font-weight: 600; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(250, 248, 242, 0.2); }
+.decide { background: var(--paper); color: var(--black); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.decide ol, .decide ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.decide .muted { color: #5F5B58; }
+
+/* ---------- Phone catalogue: 1 CSS px = 1 dp, at 360 dp wide ---------- */
+.cat { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 40px 28px; justify-items: center; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; min-width: 0; }
+figcaption { font-size: 14px; line-height: 1.5; color: var(--dim); }
+figcaption b { color: var(--paper); display: block; font-size: 15px; }
+figcaption .route { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.ph { --g: var(--es); --gd: var(--es-d); position: relative; width: 100%; max-width: 360px; height: 760px; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 6px #262422; display: flex; flex-direction: column; background: var(--stage); color: var(--paper); font-size: 16px; line-height: 1.5; }
+.ph.de { --g: var(--de); --gd: var(--de-d); }
+.ph.en { --g: var(--en); --gd: var(--en-d); }
+.ph.black { background: var(--black); }
+.sb { flex: none; height: 28px; padding: 6px 18px 0; font-size: 12px; font-weight: 600; color: var(--paper); display: flex; justify-content: space-between; position: relative; z-index: 5; }
+.sb::after { content: "▾ ▮"; letter-spacing: 3px; font-size: 10px; opacity: 0.8; }
+.ic { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.ic.s20 { width: 20px; height: 20px; }
+.ic.s16 { width: 16px; height: 16px; }
+.ic.s28 { width: 28px; height: 28px; }
+.scroll { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 16px; }
+.fill { flex: 1; min-height: 0; }
+
+/* Type */
+.eb { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--g); }
+.eb.p { color: var(--faint); }
+.d32 { font-family: var(--display); font-weight: 800; font-variation-settings: "opsz" 14; font-size: 32px; line-height: 38px; letter-spacing: -0.02em; }
+.t24 { font-family: var(--display); font-weight: 800; font-variation-settings: "opsz" 14; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; }
+.h18 { font-size: 18px; line-height: 24px; font-weight: 700; }
+.b16 { font-size: 16px; line-height: 24px; }
+.l14 { font-size: 14px; line-height: 20px; }
+.c12 { font-size: 12px; line-height: 18px; }
+.dim { color: var(--dim); }
+.faint { color: var(--faint); }
+.tc { font-family: var(--display); font-weight: 800; font-variation-settings: "wdth" 75, "opsz" 44; text-transform: uppercase; letter-spacing: -0.01em; font-size: 44px; line-height: 42px; padding: 0.07em 0 0.01em; }
+.tc.s36 { font-size: 36px; line-height: 35px; }
+.tl { font-size: 24px; line-height: 30px; font-weight: 700; }
+.mean { font-style: italic; color: var(--dim); }
+
+/* Buttons */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 999px; background: var(--paper); color: var(--black); font-weight: 700; font-size: 16px; padding: 0 20px; text-align: center; }
+.btn.sec { background: transparent; color: var(--paper); box-shadow: inset 0 0 0 1.5px rgba(250, 248, 242, 0.32); }
+.btn.off { background: var(--edge); color: var(--faint); }
+.btn.end { background: var(--end); color: var(--paper); }
+.tbtn { min-height: 48px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--dim); }
+.foot { flex: none; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+.round { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--paper); flex: none; }
+.round.p { background: var(--paper); color: var(--black); }
+.round.l { width: 56px; height: 56px; }
+
+/* Chrome */
+.topbar { flex: none; height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 4; }
+.lang { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(11, 10, 10, 0.55); box-shadow: inset 0 0 0 1px rgba(250, 248, 242, 0.14); font-size: 14px; font-weight: 600; }
+.lang i { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+.streak { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px; border-radius: 999px; background: rgba(11, 10, 10, 0.55); box-shadow: inset 0 0 0 1px rgba(250, 248, 242, 0.14); font-size: 14px; font-weight: 700; }
+.tabs { flex: none; height: 64px; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--black); border-top: 1px solid rgba(250, 248, 242, 0.08); position: relative; z-index: 4; }
+.tabs div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--faint); }
+.tabs .on { color: var(--paper); font-weight: 700; }
+.navbar { flex: none; height: 16px; background: var(--black); }
+.lessonbar { flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px; }
+.lessonbar .x { width: 48px; height: 48px; display: grid; place-items: center; color: var(--paper); }
+.scrub { flex: 1; height: 4px; border-radius: 99px; background: rgba(250, 248, 242, 0.16); position: relative; }
+.scrub i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--g); }
+.scrub i::after { content: ""; position: absolute; right: -5px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); }
+.count { font-family: var(--mono); font-size: 12px; color: var(--faint); width: 44px; text-align: right; }
+.back { flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 4px; }
+.back span { width: 48px; height: 48px; display: grid; place-items: center; }
+
+/* Frames */
+.frame { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 10, 10, 0.6) 0%, rgba(11, 10, 10, 0) 16%, rgba(11, 10, 10, 0) 42%, rgba(11, 10, 10, 0.9) 68%, #0B0A0A 100%); }
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; z-index: 3; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.move { animation: push 18s ease-in-out infinite alternate; }
+@keyframes push { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-8px); } }
+.hero { position: relative; flex: none; height: 600px; margin-top: -84px; }
+.card16 { position: relative; flex: none; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+.card16 video, .card16 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tcode { position: absolute; top: 8px; left: 10px; font-family: var(--mono); font-size: 11px; color: rgba(250, 248, 242, 0.8); z-index: 2; }
+.subt { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; padding: 0 14px; z-index: 2; }
+.subt .who { display: block; font-size: 11px; line-height: 14px; letter-spacing: 0.14em; font-weight: 700; color: rgba(250, 248, 242, 0.8); margin-bottom: 2px; }
+.subt b { font-size: 18px; line-height: 26px; font-weight: 700; background: rgba(11, 10, 10, 0.72); padding: 1px 8px; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.subt em { display: block; margin-top: 2px; font-size: 14px; line-height: 20px; color: rgba(250, 248, 242, 0.88); }
+.close { position: relative; flex: none; height: 280px; overflow: hidden; }
+.close .frame { background-position: center 28%; }
+.close .fade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(19, 18, 17, 0.5) 0%, rgba(19, 18, 17, 0) 22%, rgba(19, 18, 17, 0) 55%, #131211 100%); }
+
+/* Paper: things you read, write or hold */
+.page { background: var(--script); color: var(--script-ink); border-radius: 6px; padding: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.page .mean { color: var(--script-grey); }
+.scr { font-family: var(--mono); font-size: 16px; line-height: 24px; display: flex; flex-direction: column; }
+.scr .slug { font-weight: 700; font-size: 12px; line-height: 16px; letter-spacing: 0.04em; color: var(--script-grey); margin-bottom: 8px; }
+.scr .who { text-align: center; font-weight: 700; margin-top: 8px; }
+.scr .par { text-align: center; font-size: 14px; color: var(--script-grey); }
+.scr .line { text-align: center; padding: 0 10px; }
+.scr .blank { text-align: center; margin: 4px 16px 0; padding: 4px 8px; border-bottom: 2px dashed #8A857E; color: #6B6660; }
+
+/* Rows, options, chips */
+.row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--surface); }
+.row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row .tx b { font-size: 16px; line-height: 22px; font-weight: 600; }
+.row .tx span { font-size: 14px; line-height: 20px; color: var(--dim); }
+.row .chev { color: var(--faint); }
+.thumb { width: 48px; height: 48px; border-radius: 12px; background-size: cover; background-position: center; flex: none; display: grid; place-items: center; background-color: var(--raised); color: var(--paper); }
+.thumb.face { border-radius: 50%; }
+.thumb.wide { width: 96px; height: 54px; border-radius: 8px; }
+.opt { min-height: 56px; border-radius: 12px; border: 1.5px solid var(--edge); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; }
+.opt .r { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--field); flex: none; }
+.opt.sel { border-color: var(--g); background: color-mix(in srgb, var(--g) 12%, transparent); }
+.opt.sel .r { border: 6px solid var(--g); }
+.opt.ok { border-color: var(--right); background: rgba(111, 207, 142, 0.12); }
+.opt.no { border-color: var(--wrong); background: rgba(255, 138, 147, 0.1); }
+.opt.ok .mk { color: var(--right); }
+.opt.no .mk { color: var(--wrong); }
+.chip { display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 8px; background: var(--raised); font-weight: 600; }
+.chip.used { background: transparent; box-shadow: inset 0 0 0 1.5px var(--edge); color: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.field { min-height: 56px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--field); padding: 14px; color: var(--faint); }
+.field.on { box-shadow: inset 0 0 0 2px var(--g); color: var(--paper); }
+.seg { display: flex; background: var(--surface); border-radius: 999px; padding: 4px; gap: 4px; }
+.seg span { flex: 1; min-height: 40px; display: grid; place-items: center; border-radius: 999px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--dim); }
+.seg .on { background: var(--paper); color: var(--black); }
+.bar { height: 4px; border-radius: 99px; background: rgba(250, 248, 242, 0.16); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--g); border-radius: 99px; }
+.lvl { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--g) 18%, transparent); color: var(--g); font-size: 12px; font-weight: 700; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 24px 24px 0 0; padding: 20px 16px 20px; display: flex; flex-direction: column; gap: 10px; z-index: 6; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5); }
+.sheet .handle { width: 36px; height: 4px; border-radius: 99px; background: var(--edge); align-self: center; margin: -8px 0 4px; }
+.scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 5; }
+.verdict { display: flex; align-items: center; gap: 10px; }
+.badge { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--black); flex: none; }
+.badge.ok { background: var(--right); }
+.badge.no { background: var(--wrong); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.week div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--faint); }
+.week i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--raised); color: var(--faint); }
+.week .lit i { background: var(--paper); color: var(--black); }
+.week .now i { box-shadow: 0 0 0 2px var(--paper); background: transparent; color: var(--paper); }
+.rec { width: 76px; height: 76px; border-radius: 50%; background: var(--black); box-shadow: 0 0 0 3px var(--raised); display: grid; place-items: center; flex: none; }
+.rec::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 18px rgba(216, 255, 79, 0.55); }
+.rec.live::before { border-radius: 6px; width: 22px; height: 22px; }
+.reclabel { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--lime); }
+.voice { width: 100%; height: 40px; }
+.sw-on { width: 52px; height: 32px; border-radius: 99px; background: var(--paper); position: relative; flex: none; }
+.sw-on::after { content: ""; position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--black); }
+.sw-off { width: 52px; height: 32px; border-radius: 99px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--field); position: relative; flex: none; }
+.sw-off::after { content: ""; position: absolute; left: 6px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--field); }
+.group { background: var(--surface); border-radius: 16px; display: flex; flex-direction: column; }
+.group > div { min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid rgba(250, 248, 242, 0.08); }
+.group > div:last-child { border-bottom: 0; }
+.group .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.group .grow span { font-size: 14px; line-height: 20px; color: var(--dim); }
+.poster { position: relative; border-radius: 12px; overflow: hidden; background-size: cover; background-position: center; flex: none; }
+.poster .pshade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11, 10, 10, 0) 35%, rgba(11, 10, 10, 0.92) 100%); }
+.poster .pt { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-direction: column; }
+.hrow { display: flex; gap: 10px; overflow: hidden; margin-right: -16px; }
+.credits { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 24px 0; gap: 2px; background: var(--black); }
+.credits .role { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--faint); margin-top: 12px; }
+.credits .name { font-family: var(--display); font-weight: 800; font-variation-settings: "opsz" 14; font-size: 22px; line-height: 28px; }
+.credits .you { color: var(--lime); }
+.credits .lines { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 16px; line-height: 22px; }
+.credits .lines span::before { content: "“"; color: var(--g); }
+.credits .lines span::after { content: "”"; color: var(--g); }
+.tag { position: absolute; top: 40px; right: 12px; z-index: 9; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--paper); color: var(--black); opacity: 0.92; }
+.tag.new { background: var(--lime); }
+@media (prefers-reduced-motion: reduce) { .move { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-fill-film-strip" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM184,56h32V72H184ZM72,200H40V184H72ZM72,72H40V56H72Zm48,128H88V184h32Zm0-128H88V56h32Zm48,128H136V184h32Zm0-128H136V56h32Zm48,128H184V184h32v16Z"/></symbol>
+<symbol id="i-fill-house" viewBox="0 0 256 256"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></symbol>
+<symbol id="i-fill-target" viewBox="0 0 256 256"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32L167.6,99.71h0l-37.71,37.71-23.95,23.95a40,40,0,0,0,62-35.67,8,8,0,1,1,16-.9,56,56,0,0,1-95.5,42.79h0a56,56,0,0,1,73.13-84.43L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></symbol>
+<symbol id="i-fill-user-circle" viewBox="0 0 256 256"><path d="M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z"/></symbol>
+<symbol id="i-regular-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol>
+<symbol id="i-regular-arrow-left" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-regular-book-open-text" viewBox="0 0 256 256"><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z"/></symbol>
+<symbol id="i-regular-brain" viewBox="0 0 256 256"><path d="M248,124a56.11,56.11,0,0,0-32-50.61V72a48,48,0,0,0-88-26.49A48,48,0,0,0,40,72v1.39a56,56,0,0,0,0,101.2V176a48,48,0,0,0,88,26.49A48,48,0,0,0,216,176v-1.41A56.09,56.09,0,0,0,248,124ZM88,208a32,32,0,0,1-31.81-28.56A55.87,55.87,0,0,0,64,180h8a8,8,0,0,0,0-16H64A40,40,0,0,1,50.67,86.27,8,8,0,0,0,56,78.73V72a32,32,0,0,1,64,0v68.26A47.8,47.8,0,0,0,88,128a8,8,0,0,0,0,16,32,32,0,0,1,0,64Zm104-44h-8a8,8,0,0,0,0,16h8a55.87,55.87,0,0,0,7.81-.56A32,32,0,1,1,168,144a8,8,0,0,0,0-16,47.8,47.8,0,0,0-32,12.26V72a32,32,0,0,1,64,0v6.73a8,8,0,0,0,5.33,7.54A40,40,0,0,1,192,164Zm16-52a8,8,0,0,1-8,8h-4a36,36,0,0,1-36-36V80a8,8,0,0,1,16,0v4a20,20,0,0,0,20,20h4A8,8,0,0,1,208,112ZM60,120H56a8,8,0,0,1,0-16h4A20,20,0,0,0,80,84V80a8,8,0,0,1,16,0v4A36,36,0,0,1,60,120Z"/></symbol>
+<symbol id="i-regular-calendar-blank" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="i-regular-cards" viewBox="0 0 256 256"><path d="M184,72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V88A16,16,0,0,0,184,72Zm0,128H40V88H184V200ZM232,56V176a8,8,0,0,1-16,0V56H64a8,8,0,0,1,0-16H216A16,16,0,0,1,232,56Z"/></symbol>
+<symbol id="i-regular-caret-right" viewBox="0 0 256 256"><path d="M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z"/></symbol>
+<symbol id="i-regular-chat-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+<symbol id="i-regular-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-regular-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol>
+<symbol id="i-regular-film-strip" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z"/></symbol>
+<symbol id="i-regular-flag" viewBox="0 0 256 256"><path d="M42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,16.4,8.11,34.06,16.85,53,16.85,13.93,0,28.54-4.75,43.82-18a8,8,0,0,0,2.76-6V56A8,8,0,0,0,218.76,50c-28,24.23-51.72,12.49-79.21-1.12C111.07,34.76,78.78,18.79,42.76,50ZM216,172.25c-26.79,21.16-49.87,9.74-76.45-3.41-25-12.35-52.81-26.13-83.55-8.4V59.79c26.79-21.16,49.87-9.75,76.45,3.4,25,12.35,52.82,26.13,83.55,8.4Z"/></symbol>
+<symbol id="i-regular-flame" viewBox="0 0 256 256"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Zm77.27,15.93A47.8,47.8,0,0,0,176,184c0-44-42.09-69.79-43.88-70.86a8,8,0,0,0-8.24,0C122.09,114.21,80,140,80,184a47.8,47.8,0,0,0,2.73,15.93A71.88,71.88,0,0,1,56,144c0-34.41,20.4-63.15,37.52-81.19A216.21,216.21,0,0,1,128,33.54a215.77,215.77,0,0,1,34.48,29.27C193.49,95.5,200,125,200,144A71.88,71.88,0,0,1,173.27,199.93Z"/></symbol>
+<symbol id="i-regular-gear" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></symbol>
+<symbol id="i-regular-headphones" viewBox="0 0 256 256"><path d="M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88,88,0,0,1,128,40h.67a87.71,87.71,0,0,1,87,80H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h16a24,24,0,0,0,24-24V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm152,48a8,8,0,0,1-8,8H192a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24Z"/></symbol>
+<symbol id="i-regular-house" viewBox="0 0 256 256"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></symbol>
+<symbol id="i-regular-microphone" viewBox="0 0 256 256"><path d="M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z"/></symbol>
+<symbol id="i-regular-pause" viewBox="0 0 256 256"><path d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></symbol>
+<symbol id="i-regular-pencil-simple" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></symbol>
+<symbol id="i-regular-phone-call" viewBox="0 0 256 256"><path d="M144.27,45.93a8,8,0,0,1,9.8-5.66,86.22,86.22,0,0,1,61.66,61.66,8,8,0,0,1-5.66,9.8A8.23,8.23,0,0,1,208,112a8,8,0,0,1-7.73-5.94,70.35,70.35,0,0,0-50.33-50.33A8,8,0,0,1,144.27,45.93Zm-2.33,41.8c13.79,3.68,22.65,12.54,26.33,26.33A8,8,0,0,0,176,120a8.23,8.23,0,0,0,2.07-.27,8,8,0,0,0,5.66-9.8c-5.12-19.16-18.5-32.54-37.66-37.66a8,8,0,1,0-4.13,15.46Zm81.94,95.35A56.26,56.26,0,0,1,168,232C88.6,232,24,167.4,24,88A56.26,56.26,0,0,1,72.92,32.12a16,16,0,0,1,16.62,9.52l21.12,47.15,0,.12A16,16,0,0,1,109.39,104c-.18.27-.37.52-.57.77L88,129.45c7.49,15.22,23.41,31,38.83,38.51l24.34-20.71a8.12,8.12,0,0,1,.75-.56,16,16,0,0,1,15.17-1.4l.13.06,47.11,21.11A16,16,0,0,1,223.88,183.08Zm-15.88-2s-.07,0-.11,0h0l-47-21.05-24.35,20.71a8.44,8.44,0,0,1-.74.56,16,16,0,0,1-15.75,1.14c-18.73-9.05-37.4-27.58-46.46-46.11a16,16,0,0,1,1-15.7,6.13,6.13,0,0,1,.57-.77L96,95.15l-21-47a.61.61,0,0,1,0-.12A40.2,40.2,0,0,0,40,88,128.14,128.14,0,0,0,168,216,40.21,40.21,0,0,0,208,181.07Z"/></symbol>
+<symbol id="i-regular-play" viewBox="0 0 256 256"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></symbol>
+<symbol id="i-regular-sign-out" viewBox="0 0 256 256"><path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></symbol>
+<symbol id="i-regular-speaker-high" viewBox="0 0 256 256"><path d="M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z"/></symbol>
+<symbol id="i-regular-star" viewBox="0 0 256 256"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></symbol>
+<symbol id="i-regular-subtitles" viewBox="0 0 256 256"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192ZM48,136a8,8,0,0,1,8-8H72a8,8,0,0,1,0,16H56A8,8,0,0,1,48,136Zm160,0a8,8,0,0,1-8,8H104a8,8,0,0,1,0-16h96A8,8,0,0,1,208,136Zm-48,32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h96A8,8,0,0,1,160,168Zm48,0a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16h16A8,8,0,0,1,208,168Z"/></symbol>
+<symbol id="i-regular-target" viewBox="0 0 256 256"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></symbol>
+<symbol id="i-regular-translate" viewBox="0 0 256 256"><path d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.76,87.76,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"/></symbol>
+<symbol id="i-regular-trash" viewBox="0 0 256 256"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol>
+<symbol id="i-regular-user-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></symbol>
+<symbol id="i-regular-wifi-slash" viewBox="0 0 256 256"><path d="M213.92,210.62a8,8,0,1,1-11.84,10.76l-52-57.15a60,60,0,0,0-57.41,7.24,8,8,0,1,1-9.42-12.93A75.43,75.43,0,0,1,128,144c1.28,0,2.55,0,3.82.1L104.9,114.49A108,108,0,0,0,61,135.31,8,8,0,0,1,49.73,134,8,8,0,0,1,51,122.77a124.27,124.27,0,0,1,41.71-21.66L69.37,75.4a155.43,155.43,0,0,0-40.29,24A8,8,0,0,1,18.92,87,171.87,171.87,0,0,1,58,62.86L42.08,45.38A8,8,0,1,1,53.92,34.62ZM128,192a12,12,0,1,0,12,12A12,12,0,0,0,128,192ZM237.08,87A172.3,172.3,0,0,0,106,49.4a8,8,0,1,0,2,15.87A158.33,158.33,0,0,1,128,64a156.25,156.25,0,0,1,98.92,35.37A8,8,0,0,0,237.08,87ZM195,135.31a8,8,0,0,0,11.24-1.3,8,8,0,0,0-1.3-11.24,124.25,124.25,0,0,0-51.73-24.2A8,8,0,1,0,150,114.24,108.12,108.12,0,0,1,195,135.31Z"/></symbol>
+<symbol id="i-regular-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="i-fill-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></symbol>
+<symbol id="i-fill-pause" viewBox="0 0 256 256"><path d="M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z"/></symbol>
+<symbol id="i-fill-flame" viewBox="0 0 256 256"><path d="M173.79,51.48a221.25,221.25,0,0,0-41.67-34.34,8,8,0,0,0-8.24,0A221.25,221.25,0,0,0,82.21,51.48C54.59,80.48,40,112.47,40,144a88,88,0,0,0,176,0C216,112.47,201.41,80.48,173.79,51.48ZM96,184c0-27.67,22.53-47.28,32-54.3,9.48,7,32,26.63,32,54.3a32,32,0,0,1-64,0Z"/></symbol>
+<symbol id="i-fill-phone-disconnect" viewBox="0 0 256 256"><path d="M236.28,161.84a16,16,0,0,1-18.38,5.06l-49-17.39-.29-.11a16,16,0,0,1-9.72-11.59l-6.21-29.75h0a76.52,76.52,0,0,0-49.68.11l-5.9,29.52a16,16,0,0,1-9.75,11.73l-.29.11-49,17.37A15.8,15.8,0,0,1,32.35,168a16,16,0,0,1-12.63-6.14c-17.23-22.22-15.3-51.71,4.69-71.71,56.15-56.17,151-56.17,207.18,0h0C251.58,110.13,253.51,139.62,236.28,161.84ZM216,192H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="voice" viewBox="0 0 120 40"><path d="M6 18c8 0 10-12 18-12 12 0 12 28 36 28s24-28 36-28c8 0 10 12 18 12" fill="none" stroke="#D8FF4F" stroke-width="9" stroke-linecap="round"/></symbol>
+<symbol id="voicelive" viewBox="0 0 320 40"><path d="M4 20h40c6 0 6-14 12-14s6 28 12 28 6-22 12-22 6 16 12 16 6-26 12-26 6 32 12 32 6-18 12-18 6 10 12 10 6-14 12-14 6 8 12 8h120" fill="none" stroke="#D8FF4F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:18px">
+  <div class="status"><span class="pill ok">Version 2.0.9 · Film</span><span>6 November 2026</span><span>·</span><span>Owner chose film on 6 November. Ready for development.</span></div>
+  <h1>Vokeno is a film you speak in</h1>
+  <p class="lead">Each language is a film set in its own city, with its own cast. Every unit is a scene. You watch it, you learn the lines, then you say your line and take the call. This page is the full specification: every screen in the app, every token, every size and every motion, so what is built matches what is drawn. It replaces version 1.1 (Paper) and the rules in <code>docs/design-system.md</code>.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#ready">Ready to build</a><a href="#idea">1 Idea</a><a href="#structure">2 Structure</a><a href="#colour">3 Colour</a><a href="#type">4 Type</a><a href="#parts">5 Components</a><a href="#screens">6 Every screen</a><a href="#steps">7 Lesson steps</a><a href="#motion">8 Motion</a><a href="#art">9 Art and video</a><a href="#words">10 Words</a><a href="#access">11 Access</a><a href="#build">12 Build plan</a><a href="#exact">13 Built exactly</a><a href="#stable">14 Stable</a>
+  </nav>
+</header>
+
+<section id="ready">
+  <div class="decide">
+    <h2 style="font-size:26px">Ready for development</h2>
+    <p>Everything a developer needs is decided on this page. Nothing below waits on you before phase 1 starts.</p>
+    <ul>
+      <li><b>Decided:</b> structure, all 31 screens, tokens, type, components with sizes, the 9 lesson steps, motion, art style, video rules, words, accessibility, build order and the acceptance test.</li>
+      <li><b>Already true in the code:</b> every piece of content and every feature shown here exists today, except the parts tagged <span class="pill plan" style="color:#5F5B58;border-color:#86817B">Planned</span>, which carry their phase.</li>
+      <li><b>Before the preview channel</b> (not before building): five learners use the phase 2 test build (section 12). Please line them up: three for English, one each for German and Spanish.</li>
+      <li class="muted">Native Spanish, German and English speakers check the new short lines (loglines, place lines) before release, as with all content.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="idea">
+  <span class="num">1 · The idea</span>
+  <h2>Familiar to use, nothing like anything else to look at</h2>
+  <div class="prose">
+    <p>Subtitle players exist, but they put subtitles on other people's films. In Vokeno you play a part in the app's own story: the scene, a page of the script with your line left blank, the call with the character, and your name in the credits. The structure underneath stays the one people know (Jakob's law): bottom tabs, one main button at the bottom, a progress bar, choices with a radio mark, a result sheet, settings in rows.</p>
+  </div>
+  <div class="list">
+    <div class="item"><h3>1. Show, then tell</h3><p>The frame and the sound come first, words last. Every screen keeps its word budget (section 10).</p></div>
+    <div class="item"><h3>2. One next step</h3><p>One paper button per screen. Everything else is a row, a text button or one tap away.</p></div>
+    <div class="item"><h3>3. You speak in every scene</h3><p>No scene ends without your line. Watching alone never counts as learning.</p></div>
+    <div class="item"><h3>4. End on a win</h3><p>Every lesson ends in credits with the lines you can now say. Progress is shown as abilities, never points.</p></div>
+    <div class="item"><h3>5. Calm, adult, made by hand</h3><p>Cut paper under stage light. No mascot, no confetti, no XP, no leagues, no guilt.</p></div>
+    <div class="item"><h3>6. Learns you, respects you</h3><p>Suggestions say why, every day ends, and nothing uses location. Same policy as version 1.1.</p></div>
+  </div>
+</section>
+
+<section id="structure">
+  <span class="num">2 · Structure</span>
+  <h2>Four tabs, and where every screen lives</h2>
+  <div class="prose">
+    <p><b>Tabs: Today · Story · Practice · You.</b> Course becomes Story (the scenes in order). Progress and Profile merge into You, the common place for "me" in modern apps, so the avatar button in the header goes. The language chip stays top left on the tabs. Tabs cross-fade (150 ms); learning flows rise from the bottom with a close button; other pages slide in from the right with a back button. These are the motions the app uses today.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Route today</th><th>Film name</th><th>Pattern</th><th>Screen</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td><code>index</code></td><td>Today</td><td>Hero frame + rows</td><td>S1, S2, S3</td><td>Full-bleed scene still with title card and "Play scene". Plan steps become rows under it. Greeting removed.</td></tr>
+      <tr><td><code>sprint</code></td><td>Story</td><td>Tab list</td><td>S4</td><td>Units as scene rows with a 16:9 still; levels and checkpoints keep their rules.</td></tr>
+      <tr><td><code>practice</code></td><td>Practice</td><td>Tab list + poster rows</td><td>S5</td><td>Same sections; listening scenes as a row of posters.</td></tr>
+      <tr><td><code>progress</code> + <code>profile</code></td><td>You</td><td>Tab list</td><td>S6</td><td>One tab. Progress first, then the account rows from Profile.</td></tr>
+      <tr><td><code>foundation/[id]</code> (steps)</td><td>Scene, parts</td><td>Lesson</td><td>S7–S18</td><td>Every step type restyled (section 7). Finish becomes credits.</td></tr>
+      <tr><td><code>foundation/[id]</code> (classic)</td><td>Lesson</td><td>Lesson</td><td>S8, S10, S14, S17, S18</td><td>Phrases, checks, writing and speaking use the same step screens in that order.</td></tr>
+      <tr><td><code>conversation</code></td><td>Call</td><td>Call</td><td>S19, S20</td><td>Character close-up behind the voice line; captions as subtitles; the review as notes on paper.</td></tr>
+      <tr><td><code>conversations</code></td><td>All calls</td><td>Back page list</td><td>S21</td><td>Rows by level with faces or city stills.</td></tr>
+      <tr><td><code>review</code></td><td>Review</td><td>Lesson</td><td>S22</td><td>Cards become paper cards that flip.</td></tr>
+      <tr><td><code>lesson/[id]</code>, <code>listening</code></td><td>Listening scene</td><td>Lesson</td><td>S23</td><td>Letterboxed frame with the subtitle modes it already has.</td></tr>
+      <tr><td><code>reading</code></td><td>Reading</td><td>Lesson</td><td>S24</td><td>The text is a paper page.</td></tr>
+      <tr><td><code>activity/[kind]</code> (write)</td><td>Writing</td><td>Lesson</td><td>S25</td><td>You write on paper.</td></tr>
+      <tr><td><code>activity/[kind]</code> (listen)</td><td>Listening warm-up</td><td>Lesson</td><td>S23</td><td>As listening scene.</td></tr>
+      <tr><td><code>vocabulary</code></td><td>Vocabulary</td><td>Lesson</td><td>S26</td><td>Paper cards with the prop picture.</td></tr>
+      <tr><td><code>speaking-mock</code></td><td>Speaking mock</td><td>Lesson</td><td>S27</td><td>Cue card on paper, timer, record light.</td></tr>
+      <tr><td><code>level-check</code></td><td>Spoken level check</td><td>Lesson</td><td>S28</td><td>Black screen, sentence on paper, record light.</td></tr>
+      <tr><td><code>assessment-result</code></td><td>Your spoken range</td><td>Credits</td><td>S29</td><td>A title card with the range, then strengths and priorities.</td></tr>
+      <tr><td><code>placement</code></td><td>Where should I start?</td><td>Lesson</td><td>S30</td><td>Question steps as S10.</td></tr>
+      <tr><td><code>exam-practice</code></td><td>Exam practice</td><td>Back page list</td><td>S21</td><td>Rows as S21.</td></tr>
+      <tr><td><code>onboarding</code></td><td>Welcome, choose a language</td><td>First run</td><td>S31, S32</td><td>Title card, then three city posters.</td></tr>
+      <tr><td><code>learning-plan</code>, <code>accent</code>, <code>test-date</code></td><td>Plan questions</td><td>Back page, one question</td><td>S33, S34</td><td>Radio rows on dark; the date picker stays native.</td></tr>
+      <tr><td><code>auth</code>, <code>verify-email</code>, <code>oauth-callback</code></td><td>Sign in</td><td>Back page form</td><td>S35, S36</td><td>Dark form, paper buttons. The callback shows the loading state.</td></tr>
+      <tr><td><code>plus</code></td><td>Vokeno Plus</td><td>Back page</td><td>S37</td><td>Cast montage still, benefits, plans.</td></tr>
+      <tr><td><code>settings</code></td><td>Settings</td><td>Back page rows</td><td>S38</td><td>Grouped rows, knob-state switches.</td></tr>
+      <tr><td><code>legal/[document]</code></td><td>Privacy, terms</td><td>Paper page</td><td>S39</td><td>Long text on a paper page.</td></tr>
+      <tr><td><code>coach-memory</code></td><td>Coach memory</td><td>Back page rows</td><td>S40</td><td>Rows with Keep and Clear.</td></tr>
+      <tr><td><code>+not-found</code></td><td>Missing</td><td>Empty state</td><td>S41</td><td>One sentence and "Back to Today".</td></tr>
+      <tr><td>Sheets</td><td>Language, checkpoint, reminder, goal</td><td>Bottom sheet</td><td>S42, S43</td><td>One sheet style for all.</td></tr>
+      <tr><td>States</td><td>Loading, empty, offline, error, update banner</td><td>State</td><td>S41, S44</td><td>Designed once, used everywhere.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="colour">
+  <span class="num">3 · Colour</span>
+  <h2>A dark stage, paper for reading, the language as the light</h2>
+  <div class="prose">
+    <p>The whole app is dark, all the time, like a cinema: there is no light theme to keep in step. Long reading and writing sit on <b>script paper</b>, so text-heavy screens stay easy to read. Each language is a <b>grade</b>, the colour of its light: used for small marks, selection and progress, never as a big fill. <b>Lime is you speaking</b>: the record light, the live voice line and your name in the credits, nothing else. Every figure below is the WCAG contrast ratio, calculated.</p>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Token</th><th>Value</th><th>Job</th><th>Contrast</th></tr></thead>
+    <tbody>
+      <tr><td>black</td><td><span class="sw" style="background:#0B0A0A"></span>#0B0A0A</td><td>Tab bar, letterbox, credits, behind frames</td><td>—</td></tr>
+      <tr><td>stage</td><td><span class="sw" style="background:#131211"></span>#131211</td><td>Every screen background</td><td>—</td></tr>
+      <tr><td>surface</td><td><span class="sw" style="background:#1E1D1B"></span>#1E1D1B</td><td>Rows, groups, sheets, fields</td><td>—</td></tr>
+      <tr><td>raised</td><td><span class="sw" style="background:#2A2826"></span>#2A2826</td><td>Round buttons, chips, tiles, track</td><td>—</td></tr>
+      <tr><td>edge</td><td><span class="sw" style="background:#3A3733"></span>#3A3733</td><td>Option borders (decorative; the radio carries the control contrast), disabled button</td><td>—</td></tr>
+      <tr><td>paper</td><td><span class="sw" style="background:#FAF8F2"></span>#FAF8F2</td><td>Text; the main button's face</td><td>17.6 on stage · 15.9 on surface</td></tr>
+      <tr><td>dim</td><td><span class="sw" style="background:#B8B3AA"></span>#B8B3AA</td><td>Secondary text, meanings</td><td>9.0 on stage · 7.0 on raised</td></tr>
+      <tr><td>faint</td><td><span class="sw" style="background:#9A958E"></span>#9A958E</td><td>Captions, idle tab labels, chevrons</td><td>6.3 on stage · 4.9 on raised</td></tr>
+      <tr><td>field</td><td><span class="sw" style="background:#86817B"></span>#86817B</td><td>Input borders, empty radios, switch-off ring</td><td>4.8 on stage · 3.8 on raised (controls need 3)</td></tr>
+      <tr><td>script</td><td><span class="sw" style="background:#F3EFE4"></span>#F3EFE4</td><td>Paper pages: scripts, cards, readings, writing, legal</td><td>—</td></tr>
+      <tr><td>script-ink / script-grey</td><td><span class="sw" style="background:#1C1A18"></span>#1C1A18 · <span class="sw" style="background:#5F5B58"></span>#5F5B58</td><td>Text on paper</td><td>15.1 · 5.9 on script</td></tr>
+      <tr><td>lime</td><td><span class="sw" style="background:#D8FF4F"></span>#D8FF4F</td><td>You speaking only: record light, live voice line, "and you"</td><td>16.3 on stage</td></tr>
+      <tr><td>right</td><td><span class="sw" style="background:#6FCF8E"></span>#6FCF8E, wash 12%</td><td>Right answers, always with ✓</td><td>9.8 on stage</td></tr>
+      <tr><td>wrong</td><td><span class="sw" style="background:#FF8A93"></span>#FF8A93, wash 10%</td><td>Wrong answers, always with ✗</td><td>8.3 on stage</td></tr>
+      <tr><td>near</td><td><span class="sw" style="background:#86817B"></span>#86817B, wash paper 8% (#252423)</td><td>"Almost": a nearly right answer, writing still developing. On the result sheet: a field badge with a black ≈ mark (Phosphor approximate-equals) and the title "Almost" in paper. An item marked Almost in place (a typed answer, a writing note) gets a field border on the near wash. Neutral on purpose: amber would read as German yellow.</td><td>black on field 5.1 · paper on wash 14.6 · field on stage 4.8</td></tr>
+      <tr><td>end</td><td><span class="sw" style="background:#B42335"></span>#B42335</td><td>End call button only, paper icon</td><td>paper on it 6.1</td></tr>
+    </tbody>
+  </table></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Language grade</th><th>grade (on dark)</th><th>gradeDeep (on paper)</th><th>On stage</th><th>Black on grade</th><th>Deep on script</th></tr></thead>
+    <tbody>
+      <tr><td>Spanish · Mexico City</td><td><span class="sw" style="background:#9C8CF5"></span>#9C8CF5</td><td><span class="sw" style="background:#5B45D6"></span>#5B45D6</td><td>6.7</td><td>7.0</td><td>5.6</td></tr>
+      <tr><td>English · US and UK</td><td><span class="sw" style="background:#F08A5D"></span>#F08A5D</td><td><span class="sw" style="background:#B5471A"></span>#B5471A</td><td>7.6</td><td>8.0</td><td>4.7</td></tr>
+      <tr><td>German · Leipzig</td><td><span class="sw" style="background:#F2B705"></span>#F2B705</td><td><span class="sw" style="background:#8A6500"></span>#8A6500</td><td>10.3</td><td>10.9</td><td>4.6</td></tr>
+      <tr><td>Arabic (later) · Amman</td><td><span class="sw" style="background:#4FC1CF"></span>#4FC1CF</td><td><span class="sw" style="background:#0C6F7E"></span>#0C6F7E</td><td>8.8</td><td>9.3</td><td>5.1</td></tr>
+    </tbody>
+  </table></div>
+  <div class="list">
+    <div class="item"><h3>Where the grade appears</h3><p>Eyebrows (scene numbers, step names), the selected option's border and wash, progress fills, the language dot, level pills, quote marks in the credits, highlighted parts on paper (in gradeDeep). Never a button face, never body text.</p></div>
+    <div class="item"><h3>Selection</h3><p>A chosen option gets the grade border (1.5), a 12% grade wash and a radio drawn as a 6 px grade ring around an 8 px centre. Right and wrong replace it with their colour, wash and mark. Colour is never the only signal.</p></div>
+    <div class="item"><h3>A new language</h3><p>A colour from its city, at least 40° of hue from right and wrong; grade at 4.5 or more on stage and ink on grade at 4.5 or more; gradeDeep at 4.5 or more on script.</p></div>
+  </div>
+</section>
+
+<section id="type">
+  <span class="num">4 · Type</span>
+  <h2>Three faces, each with one job</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Role</th><th>Face</th><th>Size / line</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Title card</td><td>Bricolage Grotesque Condensed ExtraBold (wdth 75, wght 800, opsz 44; one file for both sizes), uppercase, tracking −0.01em (−0.44 at 44, −0.36 at 36). Padding 0.07em top and 0.01em bottom, multiplied by the phone's font scale, so accented capitals (É, Í, Ä, Ü) and Q's tail are never clipped on Android; the line heights stay</td><td>44 / 42 · credits 36 / 35</td><td>Today's scene title, credits title, Plus, assessment range, welcome. Never more than 6 words.</td></tr>
+      <tr><td>Screen title</td><td>Bricolage Grotesque ExtraBold (the installed static file, opsz 14), tracking −0.02em (−0.64)</td><td>32 / 38</td><td>Tab and page titles</td></tr>
+      <tr><td>Step heading</td><td>Bricolage Grotesque ExtraBold (opsz 14), tracking −0.01em (−0.24)</td><td>24 / 30</td><td>The question or instruction on a step; also the credits' cast names at 22 / 28</td></tr>
+      <tr><td>Line</td><td>Plus Jakarta Sans Bold</td><td>24 / 30 new line · 18 / 26 subtitle · 16 / 24 option</td><td>All text in the language being learned, outside scripts</td></tr>
+      <tr><td>Meaning</td><td>Plus Jakarta Sans Italic, dim</td><td>One step below its line</td><td>The English meaning, always under its line</td></tr>
+      <tr><td>Script</td><td>Courier Prime 400 and 700</td><td>16 / 24 · slugline 12 / 16 bold</td><td>Script pages, your lines in the credits, timecodes (11)</td></tr>
+      <tr><td>Body</td><td>Plus Jakarta Sans 400–700</td><td>18 / 24 heading · 16 / 24 body · 14 / 20 label · 12 / 18 caption</td><td>Everything else</td></tr>
+      <tr><td>Eyebrow</td><td>Plus Jakarta Sans Bold, uppercase, +0.14em</td><td>12 / 16</td><td>Scene number, step name, section labels</td></tr>
+    </tbody>
+  </table></div>
+  <div class="list">
+    <div class="item"><h3>Fonts in the build</h3><p>Plus Jakarta Sans and Bricolage are installed. Add <code>@expo-google-fonts/courier-prime</code>. The condensed Bricolage is not a Google static file: make it once from the variable font with <code>fonttools varLib.instancer</code> (wdth 75, wght 800, opsz 44) and load it with <code>useFonts</code>. Also load Plus Jakarta Sans Italic 400 for meanings. Fonts are assets, so this ships in an update.</p></div>
+    <div class="item"><h3>Rules kept</h3><p>Sentence case except title cards and eyebrows. Text scales with the phone setting and never shrinks to fit; title cards wrap. Tabular figures for numbers. Arabic gets IBM Plex Sans Arabic when it comes.</p></div>
+  </div>
+</section>
+
+<section id="parts">
+  <span class="num">5 · Components</span>
+  <h2>One part per job, with its sizes</h2>
+  <p class="note">All sizes in dp. Spacing is the existing 4-point <code>space()</code>; side margin 16. Radii: 6 paper, 8 chip and thumb-wide, 12 option, field and thumb, 16 row and group, 24 sheet, pill for buttons.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Part</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr><td>Primary button</td><td>Paper face, black text, Jakarta Bold 16, height 56 minimum, pill, padding 0 20, optional 20 icon with gap 8. Pressed: #E6E3DB. Disabled: edge face, faint text. Always full width at the bottom, one per screen.</td></tr>
+      <tr><td>Secondary button</td><td>Transparent, inset 1.5 border paper at 32%, paper text, same size. Used when two equal choices sit together.</td></tr>
+      <tr><td>Text button</td><td>Height 48, dim, Jakarta Bold 16.</td></tr>
+      <tr><td>Round button</td><td>48 (56 for the main play), raised face with paper icon 20–24; paper face with black icon for play.</td></tr>
+      <tr><td>Pressed</td><td>Every pressable part scales to 0.98, in 80 ms and out 140 ms, the primary button included, as today. Its face: the primary button and the chosen segment turn #E6E3DB; every other part (secondary, text and round buttons, rows, group rows, options, tiles, idle segments) gets paper 8% over its face. Reduce motion: the face change only, no scale. No Android ripple.</td></tr>
+      <tr><td>Disabled</td><td>Primary: edge face, faint text. Secondary: edge border, faint text. Text button: faint text. Round button: faint icon, face unchanged. Field: edge ring, faint text, not editable. Every disabled part tells the screen reader it is disabled.</td></tr>
+      <tr><td>Back and close</td><td>48 × 48 target, Phosphor arrow-left (pages) or x (flows) at 24 in paper, no face, at the start of a 56-high bar, 4 from the screen edge. One component for every page and flow.</td></tr>
+      <tr><td>Notice</td><td>Surface, radius 12, padding 12; Phosphor warning at 20 in paper; text 14 / 20 paper. For problems that are not answers (a voice that failed to play, offline inside a flow). Never wrong-red, which only means a wrong answer.</td></tr>
+      <tr><td>Status chip</td><td>24 high, radius 6, raised face, dim text 12 / 700, e.g. "Behind" on the goal card. The word carries the meaning; no feedback colour.</td></tr>
+      <tr><td>Tab bar</td><td>Height 64 plus the system inset, black, 1 hairline at paper 8%. Four equal cells, the whole cell is the target. Phosphor 24: fill and paper when active, regular and faint when idle; label 12 / 16, 700 active, 600 idle.</td></tr>
+      <tr><td>Top bar (tabs)</td><td>56 high over the content. Language chip left (40 high, pill, black 55% with a 1 inner line, grade dot 8, name 14 / 600), streak chip right (flame 16 and count 14 / 700). On Today they float over the frame.</td></tr>
+      <tr><td>Lesson bar</td><td>56 high. Close X (48 target) left, the scrubber, a counter right in Courier 12 faint ("4/12").</td></tr>
+      <tr><td>Scrubber</td><td>Track 4, paper 16%; grade fill; paper knob 10 at the fill's end. Lesson progress, level progress and audio position all use it.</td></tr>
+      <tr><td>Hero frame</td><td>Full-bleed 9:16 still under the status bar, 600 high on a 760 screen (79%). Shade gradient: black 60% at 0, 0 at 16% and 42%, 90% at 68%, solid at 100%. Grain overlay. Slow push: scale 1.02 to 1.10 and up 8 over 18 s, alternating; still with reduce motion.</td></tr>
+      <tr><td>Grain</td><td>A 128 px noise PNG tiled at 10% opacity (overlay blend where the platform supports it). Only over frames and the welcome, never over text blocks.</td></tr>
+      <tr><td>Letterbox frame</td><td>16:9, full width, black behind. Timecode top left (Courier 11, paper 80%). Subtitle at the bottom (below).</td></tr>
+      <tr><td>Subtitle</td><td>Speaker name 11 / 14 bold caps paper 80%; line Jakarta Bold 18 / 26 on black 72% boxes (padding 1 × 8, radius 4, box per line); meaning Jakarta Italic 14 / 20 paper 88%. Modes from the code: both, line only, off.</td></tr>
+      <tr><td>Close-up</td><td>280 high, the character's face at 28% from the top, fading into stage at the bottom.</td></tr>
+      <tr><td>Paper page</td><td>Script #F3EFE4, radius 6, padding 18, shadow 0 10 30 black 45%. Script format: slugline left, names and lines centred, your blank dashed 2 #8A857E.</td></tr>
+      <tr><td>Record light</td><td>76 circle, black, 3 ring raised; lime dot 26 with a 18 glow. Recording: the dot becomes a 22 rounded square and the live voice line runs above. Label 12 / 700 / +0.16em lime: "YOUR LINE", then "REC 0:03".</td></tr>
+      <tr><td>Row</td><td>Surface, radius 16, height 64 minimum, padding 8 12 8 8; leading 48 thumb (still, face circle or icon tile); title 16 / 22 600; meta 14 / 20 dim; trailing caret 20 faint. The whole row is the target.</td></tr>
+      <tr><td>Group</td><td>Surface, radius 16; rows 56 minimum, hairline paper 8% between. Settings and You.</td></tr>
+      <tr><td>Option</td><td>Height 56 minimum, radius 12, 1.5 edge border, text 16 / 600, radio 20 at the end (2 field ring; selected, a 6 px grade ring around an 8 px centre). Selected, right, wrong as in section 3. A wrong pick shakes once, 6 px, 200 ms.</td></tr>
+      <tr><td>Tile (build)</td><td>Chip 48 high, radius 8, raised, 16 / 600. A used tile leaves a 1.5 edge outline in its place.</td></tr>
+      <tr><td>Field</td><td>56 high, surface, inset 1.5 field ring, radius 12; focus 2 grade. On paper: the same 56 high, a white face with a field ring, focus 2 gradeDeep.</td></tr>
+      <tr><td>Segmented</td><td>Surface pill, padding 4; segments 40 high; the chosen one paper with black text.</td></tr>
+      <tr><td>Switch</td><td>52 × 32. On: paper track with black knob 24 on the right. Off: raised track, field ring, field knob 20 on the left. State shown by the knob, as today.</td></tr>
+      <tr><td>Sheet</td><td>Surface, radius 24 top, handle 36 × 4 edge, padding 20 16; scrim black 60%. Draggable sheets follow the finger on a spring; the result sheet slides (section 8).</td></tr>
+      <tr><td>Result sheet</td><td>Sheet without handle, fixed at the bottom over the action, always on surface. Badge 28 with a black mark: right with ✓, wrong with ✗, or field with ≈ for Almost. Verdict 18 / 700 in right or wrong, or paper for Almost; reason 16 / 24 paper; then the primary button.</td></tr>
+      <tr><td>Level pill</td><td>24 high, radius 6, grade at 18% with grade text 12 / 700.</td></tr>
+      <tr><td>Poster</td><td>Still with a bottom shade, radius 12; title 16 / 700, meta 12. Practice rows use 156 × 88; first run uses full width × 150.</td></tr>
+      <tr><td>Week strip</td><td>Seven 32 circles, one look per state the streak knows, each also spoken: practised, paper with a black filled flame; today and not yet practised, a 2 paper ring with a paper initial; a rest day (it keeps the streak), raised with a moon 16 in dim; missed, no face, a 1.5 edge outline and a faint initial; coming up, or before you started, raised with a faint initial.</td></tr>
+      <tr><td>Icons</td><td>Phosphor, regular and fill, 24 (20 in buttons, 16 in chips). Until react-native-svg arrives, the Phosphor font files through <code>createIconSet</code>, so icons ship in an update. The fonts are cut down to the icons in use, generated with the glyph map from one list of names by a script with a check mode. Every icon in the tab bar has a label.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="screens">
+  <span class="num">6 · Every screen</span>
+  <h2>The catalogue</h2>
+  <p class="note">44 screens at true size (1 px here = 1 dp, at the 360 dp width of the smallest supported phones; wider phones stretch horizontally). Spanish unless marked. The lines are real lines from the course. Tags: <span class="pill plan">Planned</span> marks a part that waits for a later phase. Everything else exists in the app today.</p>
+
+  <h3 style="margin-top:8px">Tabs</h3>
+  <div class="cat">
+
+  <figure><div class="ph grain">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish<svg class="ic s16"><use href="#i-regular-caret-right" transform="rotate(90 128 128)"/></svg></span><span class="streak"><svg class="ic s16"><use href="#i-regular-flame"/></svg>12</span></div>
+    <div class="hero"><div class="frame move" style="background-image:url(img/es-vert-paper.jpg)"></div><div class="shade"></div>
+      <div style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:2">
+        <span class="eb">Scene 3 · Part 2 of 4</span>
+        <div class="tc">Your age, your number</div>
+        <span class="b16" style="color:rgba(250,248,242,.85)">Ana gives her age and asks for a number.</span>
+      </div></div>
+    <div style="padding:0 20px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px"><div class="btn"><svg class="ic s20"><use href="#i-regular-play"/></svg>Play scene · 8 min</div></div>
+    <div class="tabs"><div class="on"><svg class="ic"><use href="#i-fill-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S1 · index</span><b>Today</b>The next part of the course as tonight's scene. Eyebrow from unit and session, title from the session, logline from the unit (new field). One button. 21 words.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish</span><span class="streak"><svg class="ic s16"><use href="#i-regular-flame"/></svg>12</span></div>
+    <div class="scroll" style="gap:10px">
+      <div class="btn" style="margin-bottom:8px"><svg class="ic s20"><use href="#i-regular-play"/></svg>Play scene · 8 min</div>
+      <span class="eb p">Also today</span>
+      <div class="row"><div class="thumb"><svg class="ic"><use href="#i-regular-cards"/></svg></div><div class="tx"><b>Review</b><span>8 phrases ready</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+      <div class="row"><div class="thumb"><svg viewBox="0 0 120 40" style="width:30px;height:12px"><use href="#voice"/></svg></div><div class="tx"><b>Talk</b><span>A short chat with the coach</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+      <span class="eb p" style="margin-top:8px">This week</span>
+      <div class="week"><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>M</div><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>T</div><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>W</div><div class="now"><i>T</i>T</div><div><i>F</i>F</div><div><i>S</i>S</div><div><i>S</i>S</div></div>
+      <div class="row" style="margin-top:6px"><div class="thumb"><svg class="ic"><use href="#i-regular-clock"/></svg></div><div class="tx"><b>When will you practise tomorrow?</b></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+    </div>
+    <div class="tabs"><div class="on"><svg class="ic"><use href="#i-fill-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S2 · index, scrolled</span><b>Today, below the frame</b>Today's other plan steps and the two shortcuts (Review, Talk, Listen, as the code picks them) as rows, the week strip, and the reminder and goal prompts when the code shows them. Scrolling up, the frame shrinks under the top bar and the button stays visible.</figcaption></figure>
+
+  <figure><div class="ph black grain">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish</span><span class="streak"><svg class="ic s16"><use href="#i-fill-flame"/></svg>13</span></div>
+    <div class="hero" style="height:560px"><div class="frame" style="background-image:url(img/es-vert-paper.jpg);filter:brightness(.45) saturate(.7)"></div><div class="shade"></div>
+      <div style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:2;text-align:center;align-items:center">
+        <span class="eb p">Today’s session is done</span>
+        <div class="tc">That's a wrap for today</div>
+        <span class="b16 dim">See you tomorrow. Next: Did you say fifteen or fifty?</span>
+      </div></div>
+    <div style="padding:0 16px 16px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:4px"><div class="btn sec">Extra practice</div></div>
+    <div class="tabs"><div class="on"><svg class="ic"><use href="#i-fill-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S3 · index, done</span><b>Today, all done</b>The frame dims to 45%, a closing title card, the next scene by name. The streak flame fills. The only button is secondary, because nothing more is expected.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish</span><span class="streak"><svg class="ic s16"><use href="#i-regular-flame"/></svg>12</span></div>
+    <div class="scroll" style="gap:10px;padding-top:0">
+      <div class="d32">Story</div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="lvl">A1</span><span class="h18" style="flex:1">Everyday basics</span><span class="l14 dim">2 of 6 scenes</span></div>
+      <div class="bar"><i style="width:34%"></i></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/es-scene.jpg)"></div><div class="tx"><b>Hola: your first conversation</b><span>Scene 1 · done</span></div><svg class="ic s20" style="color:var(--right)"><use href="#i-regular-check"/></svg></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/ana-market.jpg)"></div><div class="tx"><b>A little about you</b><span>Scene 2 · done</span></div><svg class="ic s20" style="color:var(--right)"><use href="#i-regular-check"/></svg></div>
+      <div class="row" style="box-shadow:inset 0 0 0 2px var(--g)"><div class="thumb wide" style="background-image:url(img/es-vert-paper.jpg);background-position:center 30%"></div><div class="tx"><span class="eb" style="font-size:11px">You are here</span><b>Numbers and your phone number</b><span>Part 2 of 4</span></div></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/es-scene.jpg);filter:grayscale(.6) brightness(.7)"></div><div class="tx"><b>Spell it and send it</b><span>Scene 4</span></div></div>
+      <div class="row" style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--field)"><div class="thumb"><svg class="ic"><use href="#i-regular-flag"/></svg></div><div class="tx"><b>Checkpoint 1</b><span>Checks what you can do so far</span></div></div>
+    </div>
+    <div class="tabs"><div><svg class="ic"><use href="#i-regular-house"/></svg>Today</div><div class="on"><svg class="ic"><use href="#i-fill-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S4 · sprint</span><b>Story</b>Every unit is a scene row with its 16:9 still; scenes ahead are desaturated, never locked. Level sections, "You are here", "Show all", starter-set notes and checkpoint rows keep today's rules exactly. Unit titles are the real ones.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish</span><span class="streak"><svg class="ic s16"><use href="#i-regular-flame"/></svg>12</span></div>
+    <div class="scroll" style="gap:10px;padding-top:0">
+      <div class="d32">Practice</div>
+      <div class="row"><div class="thumb"><svg class="ic"><use href="#i-regular-cards"/></svg></div><div class="tx"><b>Review</b><span>8 phrases ready</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+      <span class="eb p" style="margin-top:6px">Matched to your Spanish</span>
+      <div class="hrow">
+        <div class="poster" style="width:156px;height:88px;background-image:url(img/es-scene.jpg)"><div class="pshade"></div><div class="pt"><b class="l14" style="font-weight:700">A quick café order</b><span class="c12 dim">Listening · A1</span></div></div>
+        <div class="poster" style="width:156px;height:88px;background-image:url(img/ana-market.jpg)"><div class="pshade"></div><div class="pt"><b class="l14" style="font-weight:700">At the market stall</b><span class="c12 dim">Listening · A1</span></div></div>
+      </div>
+      <div class="row"><div class="thumb"><svg viewBox="0 0 120 40" style="width:30px;height:12px"><use href="#voice"/></svg></div><div class="tx"><b>A short Spanish conversation</b><span>Speaking · live coach</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+      <span class="eb p" style="margin-top:6px">Skills</span>
+      <div class="group"><div><svg class="ic"><use href="#i-regular-book-open-text"/></svg><div class="grow"><b class="b16" style="font-weight:600">Reading</b></div><svg class="ic s20 chev faint"><use href="#i-regular-caret-right"/></svg></div><div><svg class="ic"><use href="#i-regular-pencil-simple"/></svg><div class="grow"><b class="b16" style="font-weight:600">Writing</b></div><svg class="ic s20 faint"><use href="#i-regular-caret-right"/></svg></div></div>
+    </div>
+    <div class="tabs"><div><svg class="ic"><use href="#i-regular-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div class="on"><svg class="ic"><use href="#i-fill-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S5 · practice</span><b>Practice</b>The same sections in the same order as today: Review, Matched to your Spanish, Skills, More at your level, Exams and level checks. Listening scenarios become a sideways row of posters; the rest continue below the fold.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="scroll" style="gap:10px;padding-top:12px">
+      <div style="display:flex;align-items:center;gap:12px"><div class="thumb face" style="width:56px;height:56px;background:var(--raised);font-weight:700;font-size:18px">AA</div><div style="display:flex;flex-direction:column"><span class="t24">Asjad Ali</span><span class="l14 dim">Learning Spanish and German</span></div></div>
+      <div class="page" style="display:flex;flex-direction:column;gap:8px;background:var(--surface);color:var(--paper);box-shadow:none;border-radius:16px">
+        <div style="display:flex;align-items:center;gap:8px"><span class="lvl">A1</span><span class="h18" style="flex:1">Working towards A1</span></div>
+        <div class="bar"><i style="width:34%"></i></div>
+        <span class="eb p" style="margin-top:6px">You can now</span>
+        <span class="l14">Greet someone, introduce yourself and ask for help when you miss something.</span>
+      </div>
+      <div class="week"><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>M</div><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>T</div><div class="lit"><i><svg class="ic s16"><use href="#i-fill-flame"/></svg></i>W</div><div class="now"><i>T</i>T</div><div><i>F</i>F</div><div><i>S</i>S</div><div><i>S</i>S</div></div>
+      <div class="group">
+        <div><svg class="ic"><use href="#i-regular-chat-circle"/></svg><div class="grow"><b class="b16" style="font-weight:600">What Vokeno noticed</b><span>From your calls</span></div></div>
+        <div><svg class="ic"><use href="#i-regular-calendar-blank"/></svg><div class="grow"><b class="b16" style="font-weight:600">Goal date</b><span>A1 by 30 January</span></div></div>
+        <div><svg class="ic"><use href="#i-regular-microphone"/></svg><div class="grow"><b class="b16" style="font-weight:600">Speaking style &amp; goals</b></div></div>
+        <div><svg class="ic"><use href="#i-regular-brain"/></svg><div class="grow"><b class="b16" style="font-weight:600">Coach memory</b></div></div>
+        <div><svg class="ic"><use href="#i-regular-star"/></svg><div class="grow"><b class="b16" style="font-weight:600">Vokeno Plus</b></div></div>
+        <div><svg class="ic"><use href="#i-regular-gear"/></svg><div class="grow"><b class="b16" style="font-weight:600">Settings &amp; app version</b></div></div>
+      </div>
+    </div>
+    <div class="tabs"><div><svg class="ic"><use href="#i-regular-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div class="on"><svg class="ic"><use href="#i-fill-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S6 · progress + profile</span><b>You</b>Progress on top (level, "You can now" from each finished unit's real can-do line, streak, notes from calls, goal date), then Profile's rows. Support language, sign in or out and Delete account follow below the fold, Delete last and alone.</figcaption></figure>
+  </div>
+
+  <h3 style="margin-top:16px">A lesson, step by step</h3>
+  <div class="cat">
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:8%"></i></div><span class="count">1/12</span></div>
+    <div class="card16"><video src="img/scene.mp4" poster="img/scene-poster.jpg" autoplay muted loop playsinline></video><span class="tcode">SC 3 · 00:04</span><div class="subt"><span class="who">ANA</span><b>No, en cincuenta. Cinco, cero.</b><em>No, in fifty. Five, zero.</em></div></div>
+    <div class="scroll" style="padding-top:14px">
+      <span class="eb">The scene</span>
+      <div class="t24">One correction at the class desk</div>
+      <p class="b16 dim">The receptionist reads the end back wrong, so Ana corrects just that part.</p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px">
+        <span class="round"><svg class="ic s20"><use href="#i-regular-arrow-counter-clockwise"/></svg></span>
+        <span class="round p l"><svg class="ic"><use href="#i-fill-pause"/></svg></span>
+        <span class="round" style="font-weight:700;font-size:13px">0.75×</span>
+        <span class="round"><svg class="ic s20"><use href="#i-regular-subtitles"/></svg></span>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Continue</div></div>
+  </div><figcaption><span class="route">S7 · step "scene"</span><b>Watch the scene</b>The unit's frame (the clip once video ships, the still with a slow push before), lines played in order with subtitles. Replay line, play, slow, subtitle mode. The intro sits under the frame; the note goes behind "More". The clip here is the earlier test clip; Unit 3's own frame is made in phase 2.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:17%"></i></div><span class="count">2/12</span></div>
+    <div class="scroll">
+      <span class="eb">New lines</span>
+      <div class="page" style="padding:0;overflow:hidden"><div style="height:170px;background:url(img/es-vert-paper.jpg) center 30%/cover"></div>
+        <div style="padding:14px 16px 16px;display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="tl">Tengo veinte años.</div><div class="mean b16">I am twenty years old.</div></div><span class="round p" style="background:var(--script-ink);color:var(--paper)"><svg class="ic s20"><use href="#i-regular-speaker-high"/></svg></span></div></div>
+      <div class="row" style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--edge)"><div class="tx"><b>¿Cuántos años tienes?</b><span class="mean">How old are you? (tú)</span></div><span class="round"><svg class="ic s20"><use href="#i-regular-speaker-high"/></svg></span></div>
+      <div style="display:flex;gap:8px"><span class="chip" style="min-height:40px;font-size:14px">Slow</span></div>
+    </div>
+    <div class="foot"><div class="btn">Continue</div></div>
+  </div><figcaption><span class="route">S8 · step "teach"</span><b>New lines</b>The first line on a paper card with its picture (a prop, or the speaker's close-up when the line is about a person), the others as rows. Each line plays; Slow plays at three quarters speed, pitch kept, as now. Notes stay under their line, 14 dim.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:25%"></i></div><span class="count">3/12</span></div>
+    <div class="scroll">
+      <span class="eb">How it works</span>
+      <div class="t24">Age: tengo, tienes, tiene</div>
+      <div class="page" style="display:flex;flex-direction:column;gap:10px">
+        <p class="b16">For age, use the number followed by años. On a form, edad means age.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:16px;line-height:24px"><span class="mean">yo</span><b>ten<span style="color:var(--gd)">go</span></b><span class="mean">tú</span><b>tien<span style="color:var(--gd)">es</span></b><span class="mean">él / ella / usted</span><b>tien<span style="color:var(--gd)">e</span></b></div>
+        <div style="border-top:1px solid #DDD7C8;padding-top:10px;font-weight:700">Tiene veinte años.<br>¿Cuántos años tiene?</div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Continue</div></div>
+  </div><figcaption><span class="route">S9 · step "rule"</span><b>How it works</b>The rule is something you read, so it sits on paper: body, table and examples, with the changing part in gradeDeep. The body here is shortened to fit the 25-word budget; the content's full text goes behind "More".</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:33%"></i></div><span class="count">4/12</span></div>
+    <div class="close" style="height:220px"><div class="frame" style="background-image:url(img/ana.jpg)"></div><div class="fade"></div></div>
+    <div class="scroll" style="padding-top:0">
+      <span class="eb">Your choice</span>
+      <div class="t24">Say that you are twenty years old.</div>
+      <div class="opt sel"><span>Tengo veinte años.</span><i class="r"></i></div>
+      <div class="opt"><span>Soy veinte años.</span><i class="r"></i></div>
+      <div class="opt"><span>Vivo veinte años.</span><i class="r"></i></div>
+    </div>
+    <div class="foot"><div class="btn">Check</div></div>
+  </div><figcaption><span class="route">S10 · step "choose"</span><b>Choose</b>The speaker's close-up when the line is theirs; the letterbox frame with the subtitle hidden when the step has audio; a paper prop when it has a context (a form, a sign, a message).</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:33%"></i></div><span class="count">4/12</span></div>
+    <div class="close" style="height:220px"><div class="frame" style="background-image:url(img/ana.jpg)"></div><div class="fade"></div></div>
+    <div class="scroll" style="padding-top:0">
+      <span class="eb">Your choice</span>
+      <div class="t24">Say that you are twenty years old.</div>
+      <div class="opt ok"><span>Tengo veinte años.</span><svg class="ic s20 mk"><use href="#i-regular-check"/></svg></div>
+      <div class="opt"><span>Soy veinte años.</span><i class="r"></i></div>
+    </div>
+    <div class="sheet"><div class="verdict"><span class="badge ok"><svg class="ic s16"><use href="#i-regular-check"/></svg></span><span class="h18" style="color:var(--right)">Spot on</span></div><p class="b16">Tengo veinte años expresses age. Spanish uses tener, not ser, for this meaning.</p><div class="btn" style="margin-top:6px">Continue</div></div>
+  </div><figcaption><span class="route">S11 · result, right</span><b>Right</b>The pick turns right-green with ✓, the chime and haptic play, the sheet rises in 220 ms. Titles vary without "!" as today (Right, Nice, That's it, Exactly, Spot on).</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:33%"></i></div><span class="count">4/12</span></div>
+    <div class="close" style="height:220px"><div class="frame" style="background-image:url(img/ana.jpg)"></div><div class="fade"></div></div>
+    <div class="scroll" style="padding-top:0">
+      <span class="eb">Your choice</span>
+      <div class="t24">Say that you are twenty years old.</div>
+      <div class="opt"><span>Tengo veinte años.</span><i class="r"></i></div>
+      <div class="opt no"><span>Soy veinte años.</span><svg class="ic s20 mk"><use href="#i-regular-x"/></svg></div>
+      <div class="opt"><span>Vivo veinte años.</span><i class="r"></i></div>
+      <p class="l14" style="color:var(--wrong);display:flex;gap:6px;align-items:center"><svg class="ic s16"><use href="#i-regular-x"/></svg>Not quite. Pick another answer above.</p>
+    </div>
+    <div class="foot"><div class="btn off">Check</div></div>
+  </div><figcaption><span class="route">S12 · result, wrong</span><b>Wrong</b>As today: the pick shakes once, stays marked ✗ and closed, the reason sits under the options, the others stay open. No sheet and no "Try again".</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:42%"></i></div><span class="count">5/12</span></div>
+    <div class="card16"><img src="img/es-scene.jpg" alt="" style="filter:brightness(.55)"><div class="subt" style="bottom:14px"><b style="border-bottom:2px dashed rgba(250,248,242,.5);border-radius:0">Tengo veintiún ___</b></div></div>
+    <div class="scroll" style="padding-top:14px">
+      <span class="eb">Build the subtitle</span>
+      <div class="t24">Give the age 21 in a complete sentence.</div>
+      <div class="chips" style="margin-top:6px"><span class="chip used">Tengo</span><span class="chip used">veintiún</span><span class="chip">años.</span><span class="chip">veintiuno</span></div>
+    </div>
+    <div class="foot"><div class="btn">Check</div></div>
+  </div><figcaption><span class="route">S13 · step "build"</span><b>Build the subtitle</b>Tapped tiles fill the subtitle on the frame; tap a word there to send it back. Distractors as in the content (<code>extra</code>); other right orders (<code>also</code>) count.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:50%"></i></div><span class="count">6/12</span></div>
+    <div class="card16"><img src="img/es-scene.jpg" alt="" style="filter:brightness(.55)"><span class="tcode">SC 3 · LISTEN</span><div class="subt" style="bottom:14px"><b style="letter-spacing:4px">▮▮▮▮ ▮▮ ▮▮▮▮▮</b></div></div>
+    <div class="scroll" style="padding-top:14px">
+      <span class="eb">Write what you hear</span>
+      <div class="t24">Type the final two digits the speaker wants.</div>
+      <div style="display:flex;gap:8px"><span class="round p"><svg class="ic s20"><use href="#i-fill-play"/></svg></span><span class="chip" style="min-height:48px;font-size:14px">Slow</span></div>
+      <div class="field on">50</div>
+      <p class="l14 dim">The speaker repeats the correct pair as two separate digits.</p>
+    </div>
+    <div class="foot"><div class="btn">Check</div></div>
+  </div><figcaption><span class="route">S14 · step "type"</span><b>Write it</b>With audio, the subtitle is hidden as bars until answered. Without audio, the frame is left out and the prompt moves up. Every accepted answer counts; the hint is a note under the field.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:58%"></i></div><span class="count">7/12</span></div>
+    <div class="scroll">
+      <span class="eb">Fill in the form</span>
+      <div class="t24">Complete Vera’s registration.</div>
+      <div class="page" style="display:flex;flex-direction:column;gap:10px">
+        <span class="scr"><span class="slug">INSCRIPCIÓN</span></span>
+        <label class="l14" style="font-weight:700">Nombre</label><div class="field" style="background:#fff;color:var(--script-ink);min-height:56px;padding:14px">Vera</div>
+        <label class="l14" style="font-weight:700">Teléfono</label><div class="field" style="background:#fff;color:#6B6660;min-height:56px;padding:14px;box-shadow:inset 0 0 0 2px var(--gd)">55 …</div>
+      </div>
+      <div style="display:flex;gap:8px"><span class="round p"><svg class="ic s20"><use href="#i-fill-play"/></svg></span></div>
+    </div>
+    <div class="foot"><div class="btn">Check</div></div>
+  </div><figcaption><span class="route">S15 · step "form"</span><b>Form</b>A form is paper you fill in: white fields with field rings, focus in gradeDeep. Up to five fields with fictional details, as the content defines.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:66%"></i></div><span class="count">8/12</span></div>
+    <div class="scroll">
+      <span class="eb">Match</span>
+      <div class="t24">Connect a spoken-number word to its digit.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+        <div class="opt ok" style="opacity:.45;justify-content:center">cero</div><div class="opt ok" style="opacity:.45;justify-content:center">0</div>
+        <div class="opt sel" style="justify-content:center">tres</div><div class="opt" style="justify-content:center">4</div>
+        <div class="opt" style="justify-content:center">cuatro</div><div class="opt" style="justify-content:center">2</div>
+        <div class="opt" style="justify-content:center">dos</div><div class="opt" style="justify-content:center">3</div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn off">Continue</div></div>
+  </div><figcaption><span class="route">S16 · step "match"</span><b>Match</b>Two columns of options. A selected item takes the grade; a right pair turns green with the chime and fades to 45%; a wrong pair shakes. Continue wakes when all pairs are found.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:83%"></i></div><span class="count">10/12</span></div>
+    <div class="close" style="height:230px"><div class="frame" style="background-image:url(img/ana.jpg)"></div><div class="fade"></div></div>
+    <div class="page scr" style="margin:-24px 14px 0;position:relative">
+      <span class="slug">INT. CLASS DESK, COYOACÁN · DAY</span>
+      <span class="par">(You play an invented person, aged 20 to 30.)</span>
+      <span class="who">YOU</span><span class="line">Me llamo Ana.</span><span class="blank" style="color:var(--script-ink);font-weight:700">Tengo veintiún años.</span><span class="line" style="color:#8A857E">¿Cuál es tu número de teléfono?</span>
+    </div>
+    <div style="flex:1"></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px 22px"><span class="round"><svg class="ic s20"><use href="#i-regular-speaker-high"/></svg></span><span class="rec" role="img" aria-label="Record your line"></span><span class="reclabel">YOUR LINE</span></div>
+  </div><figcaption><span class="route">S17 · step "speak"</span><b>Your line</b>The task becomes a page of script: the situation as stage directions, your lines under YOU, the one to say now underlined. Hold or tap the record light, hear yours and the model, Continue. The checklist and "Change the situation" from the content sit behind "More". <span class="pill plan">Planned · phase 3</span> the words understood are marked on the page.</figcaption></figure>
+
+  <figure><div class="ph black">
+    <div class="sb">9:41</div>
+    <div class="credits">
+      <span class="role" style="margin-top:0">Vokeno presents</span>
+      <div class="tc s36" style="margin:10px 0 16px">Your age, your number</div>
+      <span class="role">Starring</span>
+      <span class="name">Ana</span><span class="name">Recepcionista</span>
+      <span class="name you">and you</span>
+      <span class="role">Your lines</span>
+      <div class="lines"><span>Tengo veinte años.</span><span>¿Cuántos años tienes?</span><span>¿Me das tu número?</span></div>
+      <span class="l14 dim" style="margin-top:14px">10 of 12 right first time</span>
+    </div>
+    <div class="foot" style="background:var(--black)"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px"><span style="display:flex;gap:4px"><i style="width:10px;height:10px;border-radius:50%;background:var(--g)"></i><i style="width:10px;height:10px;border-radius:50%;background:var(--raised)"></i><i style="width:10px;height:10px;border-radius:50%;background:var(--raised)"></i></span><span class="l14 dim">Today’s session: 1 of 3 done</span></div><div class="btn">Next: Review</div><div class="tbtn">Finish for now</div></div>
+  </div><figcaption><span class="route">S18 · finish (SessionFooter)</span><b>Credits</b>Title from the session, cast from the unit's speakers, your lines from the lesson's phrases, the score as today. The footer is today's SessionFooter: session dots, "Next: …" and "Finish for now", or "Done for today". At a unit's end the unit call invite comes first, as now (for Unit 3, the receptionist).</figcaption></figure>
+  </div>
+
+  <h3 style="margin-top:16px">Calls and practice</h3>
+  <div class="cat">
+
+  <figure><div class="ph black">
+    <div class="frame" style="background-image:url(img/ana.jpg);background-position:center 25%;filter:brightness(.85)"></div><div class="shade"></div>
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang" style="gap:6px">Call with Ana · 2:14</span><span class="streak">CC</span></div>
+    <div style="flex:1"></div>
+    <div style="position:relative;z-index:2;padding:0 16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
+      <div class="subt" style="position:static;padding:0"><span class="who">ANA</span><b>¡Hola! ¿Cómo te llamas?</b></div>
+      <svg class="voice" viewBox="0 0 320 40"><use href="#voicelive"/></svg>
+      <span class="l14 dim">Ana is speaking…</span>
+      <div class="chips" style="justify-content:center"><span class="chip" style="min-height:36px;font-size:14px;background:rgba(42,40,38,.8)">Me llamo…</span><span class="chip" style="min-height:36px;font-size:14px;background:rgba(42,40,38,.8)">¿Cómo te llamas?</span></div>
+    </div>
+    <div style="position:relative;z-index:2;display:flex;justify-content:center;padding:18px 0 26px"><span class="round l" style="width:64px;height:64px;background:var(--end)"><svg class="ic s28"><use href="#i-fill-phone-disconnect"/></svg></span></div>
+  </div><figcaption><span class="route">S19 · conversation (Unit 1 call)</span><b>Call</b>The unit call's character fills the screen; the live voice line stays the only moving thing, lime, from real levels. Captions (CC) appear as subtitles. Unit phrases as chips. The coach-only call shows the city still dimmed to 30% in place of a face. "Replies are generated by AI and can be wrong" stays under ⓘ.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <span class="eb">Call with Ana</span>
+      <div class="t24">What the coach noticed</div>
+      <div class="page scr" style="gap:2px">
+        <span class="slug">YOUR LINES, WITH NOTES</span>
+        <span>You said: <s style="color:#8A857E">Yo llamo Asjad.</s></span>
+        <span style="font-weight:700">Try: Me llamo Asjad.</span>
+        <span class="par" style="text-align:left;margin-bottom:8px">Llamarse needs me.</span>
+        <span>You said: ¿Cómo te llamas?</span>
+        <span style="font-weight:700;color:var(--gd)">✓ Natural and clear.</span>
+      </div>
+          </div>
+    <div class="foot"><div class="btn">Done</div></div>
+  </div><figcaption><span class="route">S20 · conversation, after</span><b>After the call</b>The existing review (call-review-card) on a paper page: what you said, what to try. The notes here are illustrations; the real ones come from the call.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">All conversations</div>
+      <p class="l14 dim">Short live talks with the coach, by level.</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px"><span class="lvl">A1</span><span class="h18">Everyday basics</span></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/es-scene.jpg)"></div><div class="tx"><b>Conversation title</b><span>Live coach</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/ana-market.jpg)"></div><div class="tx"><b>Conversation title</b><span>Live coach</span></div><svg class="ic s20 chev"><use href="#i-regular-caret-right"/></svg></div>
+    </div>
+  </div><figcaption><span class="route">S21 · conversations, exam-practice</span><b>Back-page list</b>Title, one line, level sections, rows with each conversation's still and its real title. Exam practice uses the same page with its task rows and the Academic or General Training segmented control.</figcaption></figure>
+
+  <figure><div class="ph de">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:37%"></i></div><span class="count">3/8</span></div>
+    <div class="scroll" style="justify-content:center">
+      <span class="eb" style="text-align:center">Do you remember?</span>
+      <div class="page" style="padding:0;overflow:hidden;text-align:center"><img src="img/obj-bread.jpg" alt="" style="width:100%;height:220px;object-fit:cover;display:block"><div style="padding:16px"><div class="tl">das Brötchen</div><div class="mean b16" style="margin-top:4px">Tap to see the meaning</div></div></div>
+    </div>
+    <div class="foot" style="flex-direction:row;gap:10px"><div class="btn sec" style="flex:1">Not yet</div><div class="btn" style="flex:1">I knew it</div></div>
+  </div><figcaption><span class="route">S22 · review (German)</span><b>Review</b>A paper card with the prop; tap flips it (rotateY, 300 ms; a fade with reduce motion). "Not yet" and "I knew it" side by side as secondary and primary, as today. Choice cards use S10.</figcaption></figure>
+
+  <figure><div class="ph en">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:40%"></i></div><span class="count">0:42</span></div>
+    <div class="card16"><img src="img/en-scene.jpg" alt=""><span class="tcode">COFFEE ON THE GO · 00:42</span><div class="subt"><span class="who">CUSTOMER</span><b>Could I get a flat white to take away?</b></div></div>
+    <div class="scroll" style="padding-top:14px">
+      <div class="seg"><span class="on">English</span><span>Meaning</span><span>Off</span></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px"><span class="round"><svg class="ic s20"><use href="#i-regular-arrow-counter-clockwise"/></svg></span><span class="round p l"><svg class="ic"><use href="#i-fill-pause"/></svg></span><span class="round" style="font-weight:700;font-size:13px">Slow</span></div>
+      <span class="eb" style="margin-top:8px">Then</span>
+      <div class="t24">Questions about the scene</div>
+    </div>
+    <div class="foot"><div class="btn sec">Show text</div></div>
+  </div><figcaption><span class="route">S23 · lesson/[id], listening (English)</span><b>Listening scene</b>The scenario as a film: letterbox, the subtitle modes the code has (target, meaning, off), "Slow", replay, slow, then its questions as S10. "Show text" opens the transcript as a script page.</figcaption></figure>
+
+  <figure><div class="ph en">
+    <div class="sb">9:41</div>
+    <div class="lessonbar"><span class="x"><svg class="ic"><use href="#i-regular-x"/></svg></span><div class="scrub"><i style="width:30%"></i></div><span class="count">1/3</span></div>
+    <div class="scroll">
+      <span class="eb">Reading</span>
+      <div class="page" style="display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:hidden">
+        <span class="scr"><span class="slug">READ A PRACTICAL NOTICE</span></span>
+        <p class="b16">The Riverside Library will close at 4 pm this Friday for electrical repairs. The online catalogue will remain available. Books due on Friday may be returned on Monday without a late fee.</p>
+      </div>
+      <div class="h18">What is the main purpose of the notice?</div>
+      <div class="opt sel"><span>To explain temporary service changes</span><i class="r"></i></div>
+      <div class="opt"><span>To announce a permanent closure</span><i class="r"></i></div>
+    </div>
+    <div class="foot"><div class="btn">Check</div></div>
+  </div><figcaption><span class="route">S24 · reading (English)</span><b>Reading</b>The text is a paper page, so long reading is dark text on light paper. Questions below as options. The closing "explain one answer aloud" uses S17.</figcaption></figure>
+
+  <figure><div class="ph en">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span><span class="h18">Writing</span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="seg"><span>Chart</span><span class="on">Letter</span><span>Opinion</span></div>
+      <div class="page" style="display:flex;flex-direction:column;gap:10px">
+        <span class="scr"><span class="slug">WRITE A USEFUL REQUEST · 40 WORDS OR MORE</span></span>
+        <p class="b16">You booked an English course, but your work schedule has changed. Write to the course organiser.</p>
+        <div style="background:#fff;border-radius:8px;box-shadow:inset 0 0 0 2px var(--gd);padding:12px;min-height:130px;font-size:16px;line-height:24px">Dear Ms Patel, I booked the Tuesday evening class, but my shifts have changed.|</div>
+        <span class="c12" style="color:var(--script-grey)">15 words</span>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Check my writing</div></div>
+  </div><figcaption><span class="route">S25 · activity/write (English)</span><b>Writing</b>You write on paper: the task (shortened here; the full prompt stays), the field and the word count. The sample answer is illustrative. The tasks and the feedback are the existing writing activity's; corrections show on the same page in gradeDeep and wrong.</figcaption></figure>
+
+  <figure><div class="ph de">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span><span class="h18">Vocabulary</span></div>
+    <div class="scroll" style="justify-content:center;align-items:center">
+      <div class="page" style="width:280px;padding:0;overflow:hidden;text-align:center;transform:rotate(-1.5deg)"><img src="img/obj-tea.jpg" alt="" style="width:100%;height:220px;object-fit:cover;display:block"><div style="padding:16px"><div class="tl">der Tee</div><div class="mean b16">tea</div></div></div>
+      <span class="round p" style="margin-top:8px"><svg class="ic s20"><use href="#i-regular-speaker-high"/></svg></span>
+      <span class="l14 faint">Swipe between cards · tap card to flip</span>
+    </div>
+    <div class="foot"><div class="btn sec">Practise it with the live coach</div></div>
+  </div><figcaption><span class="route">S26 · vocabulary (German)</span><b>Vocabulary</b>Swipe cards on paper with their prop. The swipe follows the finger on a spring (section 8). Der, die, das words show the article in gradeDeep.</figcaption></figure>
+
+  <figure><div class="ph en">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span><span class="h18">IELTS speaking mock</span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="page scr">
+        <span class="slug">PART 2 · TASK CARD</span>
+        <span style="font-weight:700;text-align:left">Describe a place in your town or city where you like to relax.</span>
+        <span class="par" style="text-align:left;margin-top:6px">You should say:</span>
+        <span>· where it is</span><span>· how often you go there</span><span>· what you do there</span><span>and explain why it helps you relax</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:6px"><span style="font-family:var(--mono);font-size:32px;font-weight:700">0:47</span><span class="l14 dim">preparation</span></div>
+      <div class="bar"><i style="width:22%"></i></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 16px 22px"><span class="rec"></span><span class="reclabel">START SPEAKING</span></div>
+  </div><figcaption><span class="route">S27 · speaking-mock (English)</span><b>Speaking mock</b>The cue card on paper, the preparation timer in Courier, then the record light. "Speaking practice only, not a full exam result" stays under ⓘ.</figcaption></figure>
+
+  <figure><div class="ph black">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span></div>
+    <div class="scroll" style="justify-content:center;gap:16px">
+      <span class="eb p" style="text-align:center">About 2 minutes</span>
+      <div class="page scr" style="text-align:center"><span class="slug" style="text-align:center">READ THIS ALOUD</span><span class="line">El autobús al centro sale a las nueve.</span></div>
+      <svg class="voice" viewBox="0 0 120 40" style="height:28px;opacity:.5"><use href="#voice"/></svg>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 16px 26px"><span class="rec"></span><span class="l14 dim">Tap to start your spoken check</span><span class="c12 faint">Microphone access is requested only after you tap.</span></div>
+  </div><figcaption><span class="route">S28 · level-check</span><b>Spoken level check</b>Black, one sentence on paper, the record light. The still voice mark rests until you speak, then the live line runs.</figcaption></figure>
+
+  <figure><div class="ph black">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-x"/></svg></span></div>
+    <div class="scroll" style="align-items:center;text-align:center;gap:6px">
+      <span class="role eb p">Your current spoken range</span>
+      <div class="tc" style="font-size:72px;line-height:68px;margin:6px 0">A2</div>
+      <span class="l14 dim">From your last call. Speaking only, not a full level.</span>
+      <div class="group" style="width:100%;text-align:left;margin-top:14px">
+        <div><svg class="ic" style="color:var(--right)"><use href="#i-regular-check"/></svg><div class="grow"><b class="b16" style="font-weight:600">Strengths</b><span>Clear numbers and dates; you repair politely.</span></div></div>
+        <div><svg class="ic" style="color:var(--g)"><use href="#i-regular-target"/></svg><div class="grow"><b class="b16" style="font-weight:600">Next priorities</b><span>Past tense for what happened yesterday.</span></div></div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Continue</div></div>
+  </div><figcaption><span class="route">S29 · assessment-result</span><b>Your spoken range</b>A title card for the range, then the existing strengths and priorities. The honest note stays one line.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">Where should I start?</div>
+      <p class="b16 dim">A short check of what you already know. About 5 minutes.</p>
+      <div class="group" style="margin-top:6px">
+        <div><span class="lvl">A1</span><div class="grow"><b class="b16" style="font-weight:600">Everyday basics</b></div></div>
+        <div><span class="lvl">A2</span><div class="grow"><b class="b16" style="font-weight:600">Getting by</b></div></div>
+        <div><span class="lvl">B1</span><div class="grow"><b class="b16" style="font-weight:600">Independent</b></div></div>
+      </div>
+    </div>
+    <div class="foot"><div class="btn">Start the check</div><div class="tbtn">What it covers</div></div>
+  </div><figcaption><span class="route">S30 · placement</span><b>Placement</b>The intro page; the check's items are S10 steps; the result is a title card like S29 with the recommendation as its button.</figcaption></figure>
+  </div>
+
+  <h3 style="margin-top:16px">First run, account and system</h3>
+  <div class="cat">
+
+  <figure><div class="ph black grain">
+    <div class="frame" style="background:linear-gradient(90deg,transparent 0,transparent 33.2%,#0B0A0A 33.2%,#0B0A0A 33.8%,transparent 33.8%,transparent 66.4%,#0B0A0A 66.4%,#0B0A0A 67%,transparent 67%),url(img/es-vert-paper.jpg) 0 0/33.4% 100% no-repeat,url(img/de-scene.jpg) 50% 0/33.4% 100% no-repeat,url(img/en-scene.jpg) 100% 0/33.4% 100% no-repeat;filter:brightness(.8)"></div><div class="shade"></div>
+    <div class="sb">9:41</div>
+    <div style="flex:1"></div>
+    <div style="position:relative;z-index:2;padding:0 20px 8px;display:flex;flex-direction:column;gap:10px">
+      <span class="eb p">Vokeno</span>
+      <div class="tc">The language people really speak</div>
+      <span class="b16 dim">Short scenes, about 5 minutes a day. Speak with the cast when you are ready.</span>
+    </div>
+    <div class="foot" style="position:relative;z-index:2"><div class="btn">Choose a language</div><div class="tbtn">I already have an account</div></div>
+  </div><figcaption><span class="route">S31 · onboarding</span><b>Welcome</b>Three cities side by side as one title sequence; the copy is today's, shortened. "No account needed. Explanations are in English." goes under the button on the next screen.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0;gap:10px">
+      <div class="d32">What do you want to learn?</div>
+      <div class="poster" style="height:118px;background-image:url(img/es-scene.jpg);box-shadow:inset 0 0 0 2px var(--es)"><div class="pshade"></div><div class="pt" style="flex-direction:row;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column"><b class="h18">Spanish</b><span class="c12 dim">Mexico City</span></div><i class="r" style="width:20px;height:20px;border-radius:50%;border:6px solid var(--es)"></i></div></div>
+      <div class="poster" style="height:118px;background-image:url(img/de-scene.jpg)"><div class="pshade"></div><div class="pt" style="flex-direction:row;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column"><b class="h18">German</b><span class="c12 dim">Leipzig</span></div><i style="width:20px;height:20px;border-radius:50%;border:2px solid var(--paper)"></i></div></div>
+      <div class="poster" style="height:118px;background-image:url(img/en-scene.jpg)"><div class="pshade"></div><div class="pt" style="flex-direction:row;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column"><b class="h18">English</b><span class="c12 dim">US and UK</span></div><i style="width:20px;height:20px;border-radius:50%;border:2px solid var(--paper)"></i></div></div>
+    </div>
+    <div class="foot"><div class="btn">Continue with Spanish</div><span class="c12 faint" style="text-align:center">No account needed. Explanations are in English.</span></div>
+  </div><figcaption><span class="route">S32 · onboarding, language</span><b>Choose a language</b>Each language as its city's poster. The chosen one gets its grade outline and filled radio; the button names it, as today.</figcaption></figure>
+
+  <figure><div class="ph en">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span><div class="scrub" style="margin-left:4px"><i style="width:50%"></i></div></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">How much English do you know?</div>
+      <div class="opt"><span>I am new to English</span><i class="r"></i></div>
+      <div class="opt sel"><span>I know some words and short phrases</span><i class="r"></i></div>
+      <div class="opt"><span>I can already have a simple conversation</span><i class="r"></i></div>
+    </div>
+    <div class="foot"><div class="btn">Continue</div><div class="tbtn">Not sure? Take the 5-minute check</div></div>
+  </div><figcaption><span class="route">S33 · learning-plan, accent</span><b>One question per page</b>The plan's questions (level, what it is for, speaking model) as radio options on dark. Speaking style and goals use the same page.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <span class="eb p">Your goal</span>
+      <div class="d32">Which level, and by when?</div>
+      <div class="seg"><span class="on">A1</span><span>A2</span><span>B1</span><span>B2</span></div>
+      <div class="field" style="color:var(--paper);display:flex;justify-content:space-between;align-items:center">30 January 2027<svg class="ic s20"><use href="#i-regular-calendar-blank"/></svg></div>
+          </div>
+    <div class="foot"><div class="btn">Save goal</div><div class="tbtn" style="color:var(--wrong)">Remove goal</div></div>
+  </div><figcaption><span class="route">S34 · test-date</span><b>Goal date</b>Segmented level, the native date picker behind the field, one button.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0;gap:12px">
+      <span class="eb p">Vokeno</span>
+      <div class="d32">Sign in</div>
+      <div class="btn" style="gap:10px"><span style="font-weight:800;color:#4285F4">G</span>Continue with Google</div>
+      <span class="l14 faint" style="text-align:center">or use email</span>
+      <div class="field">Email</div>
+      <div class="field">Password</div>
+      <span class="l14" style="font-weight:700;align-self:flex-end">Forgot password?</span>
+    </div>
+    <div class="foot"><div class="btn">Sign in</div><div class="tbtn">Create an account</div></div>
+  </div><figcaption><span class="route">S35 · auth</span><b>Sign in</b>Dark form, paper buttons. Create account adds the name field. The OAuth callback shows the loading state (S44).</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">Check your email</div>
+      <p class="b16 dim">We sent a verification link to <b style="color:var(--paper)">you@example.com</b></p>
+      <div class="group"><div><span class="lvl">1</span><div class="grow"><b class="b16" style="font-weight:600">Open the email</b></div></div><div><span class="lvl">2</span><div class="grow"><b class="b16" style="font-weight:600">Tap the link</b></div></div><div><span class="lvl">3</span><div class="grow"><b class="b16" style="font-weight:600">Come back and sign in</b></div></div></div>
+    </div>
+    <div class="foot"><div class="btn">Open Gmail</div><div class="tbtn">I've confirmed. Sign in</div></div>
+  </div><figcaption><span class="route">S36 · verify-email</span><b>Verify email</b>The three quick steps as a group; "Use a different email" below.</figcaption></figure>
+
+  <figure><div class="ph black grain">
+    <div class="hero" style="height:330px;margin-top:0"><div class="frame" style="background:url(img/ana.jpg) left center/50% 100% no-repeat,url(img/en-scene.jpg) right center/50% 100% no-repeat"></div><div class="shade"></div></div>
+    <div class="sb" style="position:absolute;top:0;left:0;right:0">9:41</div>
+    <div class="scroll" style="margin-top:-70px;position:relative;z-index:2;gap:10px">
+      <div class="tc">Vokeno Plus</div>
+      <span class="b16 dim">Make speaking a daily habit.</span>
+      <div class="l14" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"><span style="display:flex;gap:8px"><svg class="ic s20" style="color:var(--right)"><use href="#i-regular-check"/></svg>More live practice every day</span><span style="display:flex;gap:8px"><svg class="ic s20" style="color:var(--right)"><use href="#i-regular-check"/></svg>Repeat any unit call with your coach</span></div>
+      <div class="opt sel" style="--g:var(--paper)"><span>Yearly<br><span class="c12 dim">Billed once a year</span></span><i class="r"></i></div>
+      <div class="opt"><span>Monthly</span><i class="r"></i></div>
+    </div>
+    <div class="foot" style="position:relative;z-index:2"><div class="btn">Continue</div><div class="tbtn">Restore purchases</div></div>
+  </div><figcaption><span class="route">S37 · plus</span><b>Vokeno Plus</b>The cast as the poster, benefits with ✓, plans as options (selection in paper here, since Plus has no language), restore. Prices, trial text and states (active, coming soon, restored) come from the store as today.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">Settings</div>
+      <span class="eb p">Daily reminder</span>
+      <div class="group"><div><svg class="ic"><use href="#i-regular-clock"/></svg><div class="grow"><b class="b16" style="font-weight:600">Reminder</b><span>Every day at 19:00</span></div><span class="sw-on"></span></div></div>
+      <span class="eb p">Sounds</span>
+      <div class="group"><div><svg class="ic"><use href="#i-regular-speaker-high"/></svg><div class="grow"><b class="b16" style="font-weight:600">Answer sounds</b></div><span class="sw-off"></span></div></div>
+      <span class="eb p">Coaching</span>
+      <div class="group"><div><div class="grow"><b class="b16" style="font-weight:600">Supportive</b><span>Patient, specific feedback without teasing.</span></div><i style="width:20px;height:20px;border-radius:50%;border:6px solid var(--paper)"></i></div><div><div class="grow"><b class="b16" style="font-weight:600">Tough coach</b></div><i style="width:20px;height:20px;border-radius:50%;border:2px solid var(--field)"></i></div></div>
+    </div>
+  </div><figcaption><span class="route">S38 · settings</span><b>Settings</b>Grouped rows. Brand screens select in paper (no language). Below: password, replay welcome tour, privacy, terms, Vokeno version and Check for updates.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span><span class="h18">Privacy policy</span></div>
+    <div class="page" style="flex:1;margin:0 12px 16px;overflow:hidden;display:flex;flex-direction:column;gap:10px">
+      <span class="t24">What we keep</span>
+      <p class="b16" style="line-height:26px">Your learning progress stays with your account so you can continue on another phone. We count anonymous daily use to improve lessons. We never sell your data.</p>
+      <span class="h18">Calls</span>
+      <p class="b16" style="line-height:26px">Speech in a call is sent to our speech service to create replies…</p>
+    </div>
+  </div><figcaption><span class="route">S39 · legal/[document]</span><b>Legal pages</b>Long text on one paper page, 16 / 26. Wording here is a placeholder; the documents are the existing ones.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="back"><span><svg class="ic"><use href="#i-regular-arrow-left"/></svg></span></div>
+    <div class="scroll" style="padding-top:0">
+      <div class="d32">Coach memory</div>
+      <span class="eb p">Things you shared</span>
+      <div class="row"><div class="tx"><b>Works in a hospital</b><span>From a call on 2 November</span></div><span class="l14" style="font-weight:700">Clear</span></div>
+      <span class="eb p">Corrections that come up again</span>
+      <div class="row"><div class="tx"><b>Age uses tener</b><span>Seen 3 times</span></div><span class="l14" style="font-weight:700">Clear</span></div>
+    </div>
+    <div class="foot"><div class="tbtn" style="color:var(--wrong)">Clear everything</div></div>
+  </div><figcaption><span class="route">S40 · coach-memory</span><b>Coach memory</b>Rows with Keep or Clear as today; "Clear everything" in wrong, last and alone. The example rows are illustrations.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="scroll" style="justify-content:center;align-items:center;text-align:center;gap:12px">
+      <div class="poster" style="width:220px;height:124px;background-image:url(img/es-scene.jpg);filter:grayscale(1) brightness(.5)"></div>
+      <div class="t24">You're offline</div>
+      <p class="b16 dim">Lessons and review still work. Calls need the internet.</p>
+    </div>
+    <div class="foot"><div class="btn">Continue my lesson</div></div>
+    <div class="tabs"><div class="on"><svg class="ic"><use href="#i-fill-house"/></svg>Today</div><div><svg class="ic"><use href="#i-regular-film-strip"/></svg>Story</div><div><svg class="ic"><use href="#i-regular-target"/></svg>Practice</div><div><svg class="ic"><use href="#i-regular-user-circle"/></svg>You</div></div>
+  </div><figcaption><span class="route">S41 · empty, offline, error, +not-found</span><b>States</b>A dimmed still, one sentence of what is wrong, one way forward. Not found: "This page is missing" and "Back to Today". Empty Review: "Words from lessons land here".</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="topbar"><span class="lang"><i></i>Spanish</span></div>
+    <div class="scrim"></div>
+    <div class="sheet"><div class="handle"></div>
+      <span class="h18">Your languages</span>
+      <div class="row" style="box-shadow:inset 0 0 0 2px var(--es)"><div class="thumb wide" style="background-image:url(img/es-scene.jpg)"></div><div class="tx"><b>Spanish</b><span>A1</span></div><i style="width:20px;height:20px;border-radius:50%;border:6px solid var(--es)"></i></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/de-scene.jpg)"></div><div class="tx"><b>German</b><span>A1</span></div><i style="width:20px;height:20px;border-radius:50%;border:2px solid var(--field)"></i></div>
+      <div class="row"><div class="thumb wide" style="background-image:url(img/en-scene.jpg)"></div><div class="tx"><b>English</b><span>From your first words</span></div><i style="width:20px;height:20px;border-radius:50%;border:2px solid var(--field)"></i></div>
+    </div>
+  </div><figcaption><span class="route">S42 · language sheet</span><b>Sheets</b>The language picker: drag to close, follows the finger. Reminder picker and goal prompt use the same sheet.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div class="scrim"></div>
+    <div class="sheet"><div class="handle"></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="thumb"><svg class="ic"><use href="#i-regular-flag"/></svg></span><span class="h18">Checkpoint 1</span></div>
+      <p class="b16 dim">Checks what you can do so far. You can also go straight on.</p>
+      <div class="btn sec" style="margin-top:6px">Take Checkpoint 1</div>
+      <div class="btn sec">Start anyway</div>
+    </div>
+  </div><figcaption><span class="route">S43 · checkpoint sheet</span><b>Checkpoint sheet</b>Once per checkpoint, two equal secondary buttons, no lock, as today's rule. Its wording stays the code's.</figcaption></figure>
+
+  <figure><div class="ph">
+    <div class="sb">9:41</div>
+    <div style="margin:4px 12px 0;background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;position:relative;z-index:3"><svg class="ic"><use href="#i-regular-arrow-counter-clockwise"/></svg><div style="flex:1"><b class="l14" style="display:block">A new version is ready</b><span class="c12 dim">Restart to use it</span></div><span class="l14" style="font-weight:700">Restart</span></div>
+    <div class="scroll" style="gap:10px">
+      <div style="height:200px;border-radius:12px;background:linear-gradient(100deg,#1E1D1B 30%,#2A2826 50%,#1E1D1B 70%);background-size:300% 100%"></div>
+      <div style="height:24px;width:60%;border-radius:6px;background:var(--surface)"></div>
+      <div style="height:16px;width:85%;border-radius:6px;background:var(--surface)"></div>
+      <div style="height:64px;border-radius:16px;background:var(--surface)"></div>
+      <div style="height:64px;border-radius:16px;background:var(--surface)"></div>
+    </div>
+  </div><figcaption><span class="route">S44 · loading, update banner</span><b>Loading and update</b>Loading is the shape of the screen in surface, with one slow shimmer (none with reduce motion), never a spinner over a blank page. The optional-update banner is a surface card at the top.</figcaption></figure>
+  </div>
+</section>
+
+<section id="steps">
+  <span class="num">7 · Lesson steps</span>
+  <h2>The nine step types the content already uses</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Content kind</th><th>Film step</th><th>Screen</th><th>Frame</th><th>Words</th></tr></thead>
+    <tbody>
+      <tr><td><code>scene</code></td><td>The scene</td><td>S7</td><td>Letterbox: clip, or still with push</td><td>Title + intro, 25</td></tr>
+      <tr><td><code>teach</code></td><td>New lines</td><td>S8</td><td>Paper card with prop or close-up</td><td>12 per line</td></tr>
+      <tr><td><code>rule</code></td><td>How it works</td><td>S9</td><td>Paper page</td><td>25 + table</td></tr>
+      <tr><td><code>choose</code></td><td>Your choice</td><td>S10–S12</td><td>Close-up, letterbox (audio) or paper prop (context)</td><td>15</td></tr>
+      <tr><td><code>build</code></td><td>Build the subtitle</td><td>S13</td><td>Letterbox, darkened</td><td>10</td></tr>
+      <tr><td><code>type</code></td><td>Write it / Write what you hear</td><td>S14</td><td>Letterbox with hidden subtitle when it has audio</td><td>10</td></tr>
+      <tr><td><code>form</code></td><td>Fill in the form</td><td>S15</td><td>Paper form</td><td>10</td></tr>
+      <tr><td><code>match</code></td><td>Match</td><td>S16</td><td>None</td><td>10</td></tr>
+      <tr><td><code>speak</code></td><td>Your line</td><td>S17</td><td>Close-up + script page</td><td>15</td></tr>
+      <tr><td>Finish</td><td>Credits</td><td>S18</td><td>Black</td><td>15 + your lines</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Classic lessons (German A2 and B1, Spanish A2, the older English lessons) run their parts through the same screens: phrases as S8, checks as S10, the written phrase as S14, speaking as S17, then S18. Checkpoints use the same steps with "Checkpoint 1" as the eyebrow, and their result keeps today's wording and rules.</p>
+</section>
+
+<section id="motion">
+  <span class="num">8 · Motion, sound and haptics</span>
+  <h2>Film moves slowly; the finger moves fast</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Moment</th><th>Rule</th><th>Reduce motion</th></tr></thead>
+    <tbody>
+      <tr><td>Hero and frame push</td><td>Scale 1.02 → 1.10, up 8, 18 s, ease-in-out, alternating (Reanimated, UI thread)</td><td>Still</td></tr>
+      <tr><td>Scene step stills</td><td>One push of 1.00 → 1.05 per line, the length of its audio</td><td>Still</td></tr>
+      <tr><td>Subtitle change</td><td>Fade out 90 ms, in 120 ms; no slide</td><td>Same</td></tr>
+      <tr><td>Today's frame on scroll</td><td>Parallax at 0.5 of scroll speed, the title card fades by 60% of its height</td><td>No parallax</td></tr>
+      <tr><td>Tabs</td><td>Cross-fade 150 ms</td><td>Same</td></tr>
+      <tr><td>Flows (lesson, review, call)</td><td>Rise from the bottom, as today</td><td>Fade</td></tr>
+      <tr><td>Pages</td><td>Slide from the end side, as today</td><td>Fade</td></tr>
+      <tr><td>Result sheet</td><td>In 220 ms, ease-out, rising from just below its resting place (its own height plus 24, so it enters from below the screen) as it fades in; out 150 ms, ease-in, the same way down. Never a spring. As today.</td><td>Fade in place, 220 ms in, 150 ms out</td></tr>
+      <tr><td>Draggable sheets, cards, swipes</td><td>A sheet opens on today's spring (damping 26, stiffness 260, mass 0.9). It follows the finger; pulled past the top it moves 0.15 as far. Released, it closes past 25% of its height or on a flick, and otherwise springs back; either way the motion starts at the finger's speed and a new touch stops it. Closing with no flick takes 220 ms. Cards and swipes use the same spring rule.</td><td>220 ms moves, no spring; the drag still follows the finger</td></tr>
+      <tr><td>Wrong pick</td><td>One shake, 6 px, 200 ms</td><td>Mark only</td></tr>
+      <tr><td>Review card flip</td><td>rotateY 300 ms ease-in-out</td><td>Cross-fade</td></tr>
+      <tr><td>Credits</td><td>Roll up once from 40 below, 1.6 s ease-out, then still. "and you" arrives last with the soft finish tone.</td><td>Appear at once</td></tr>
+      <tr><td>Record light</td><td>Dot to rounded square, 160 ms; the glow breathes at 0.6 Hz while recording</td><td>No breathing</td></tr>
+      <tr><td>Voice line</td><td>Real levels only, as today</td><td>As today</td></tr>
+      <tr><td>Sound</td><td>Right chime as today; soft finish tone at credits; a projector-style click only when a scene starts. Answer sounds off silences all three.</td><td>—</td></tr>
+      <tr><td>Haptics</td><td>Select: light. Right: success. Wrong: warning. Credits: success.</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="art">
+  <span class="num">9 · Art and video</span>
+  <h2>Cut paper under stage light</h2>
+  <div class="cat" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))">
+    <figure><img src="img/es-vert-paper.jpg" alt="Ana at a café table at dusk, cut paper under a warm lamp and violet evening light" style="width:100%;border-radius:12px;display:block"><figcaption><b>The film style, tested today</b>Made from Ana's reference portrait with gpt-image-2.6-flare: the same face, layered paper, one warm lamp, violet light from the jacaranda, a quiet lower third for the title.</figcaption></figure>
+    <figure><img src="img/scene-poster.jpg" alt="Two characters at a café table in cut paper" style="width:100%;border-radius:12px;display:block"><figcaption><b>Clip from the still</b>Omni Flash turned a cut-paper still into a 6-second clip and kept the paper style and both faces.</figcaption></figure>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Asset</th><th>Size</th><th>Per</th><th>Count for live content</th><th>Cost (estimate)</th></tr></thead>
+    <tbody>
+      <tr><td>Poster still</td><td>9:16, 1080 × 1920 source, WebP 720 and 1080</td><td>Unit</td><td>30 (Spanish 6 + CP1, German 20, English 3)</td><td>≈ $6</td></tr>
+      <tr><td>Scene frame</td><td>16:9</td><td>Unit</td><td>30</td><td>≈ $6</td></tr>
+      <tr><td>Close-ups</td><td>4:5, three expressions</td><td>Cast member</td><td>About 12 people × 3</td><td>≈ $7</td></tr>
+      <tr><td>Props</td><td>1:1 on paper</td><td>Concrete phrase</td><td>About 150 for the live A1 units</td><td>≈ $8</td></tr>
+      <tr><td>Listening stills</td><td>16:9</td><td>Scenario</td><td>30</td><td>≈ $6</td></tr>
+      <tr><td>Level stills</td><td>9:16</td><td>Classic level</td><td>About 6</td><td>≈ $1</td></tr>
+      <tr><td>Clips</td><td>6 s, 9:16 for Today, 16:9 for the scene; muted, looping, about 0.6 MB</td><td>Unit</td><td>30 + 30, from phase 4</td><td>≈ $37</td></tr>
+    </tbody>
+  </table></div>
+  <div class="list">
+    <div class="item"><h3>Prompt rules</h3><ul><li>Cut paper, layered, visible fibres; one warm key light and the language's colour as the second light.</li><li>Few elements, large shapes; the lower third quiet for titles.</li><li>Cast always from their reference sheet; no text, letters or signs in pictures.</li></ul></div>
+    <div class="item"><h3>Checks</h3><p>A person checks every picture for faces, hands, culture and odd details before it is used. Each still has alt text. Image costs use third-party price figures and are rough.</p></div>
+    <div class="item"><h3>Delivery</h3><p>WebP through <code>expo-image</code> (installed), downloaded on demand, cached, with a blurred placeholder. The first unit of each language ships inside the app so first run works offline.</p></div>
+    <div class="item"><h3>Video rules</h3><p>Video needs <code>expo-video</code>, a native module, so it comes with the 1.12.0 store build. Until then every frame is the still with its push. Voices always stay the recorded clips: generated video sound is never used for language.</p></div>
+  </div>
+</section>
+
+<section id="words">
+  <span class="num">10 · Words</span>
+  <h2>Film words only where they are plain</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Today</th><th>Film</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Course</td><td>Story</td><td>Tab name</td></tr>
+      <tr><td>Unit 3</td><td>Scene 3</td><td>Shown to learners; ids and docs keep "unit"</td></tr>
+      <tr><td>Session (Words, Grammar, Real talk, Exam task)</td><td>Part 1–4, with its title</td><td>"Scene 3 · Part 2 of 4"</td></tr>
+      <tr><td>Progress, Profile</td><td>You</td><td>Tab name</td></tr>
+      <tr><td>Finish</td><td>Credits</td><td>Internal name; the screen says "Starring" and "Your lines"</td></tr>
+      <tr><td>Checkpoint, Review, Practice, Settings</td><td>Unchanged</td><td>Clarity beats theme</td></tr>
+    </tbody>
+  </table></div>
+  <div class="list">
+    <div class="item"><h3>Budgets</h3><p>Lesson step, result, credits: 15. Today above the fold: 30. Tab screens: 40. Settings and legal as needed, small print behind ⓘ or "More". Counted: the fixed text on screen, with a list row counting its title only. Not counted: tab and status bars, and material the learner is asked to read (passages, tasks, scripts, legal text).</p></div>
+    <div class="item"><h3>New content fields</h3><p>Per unit: <code>logline</code> (one sentence, 12 words or fewer), <code>place</code> (script slugline, e.g. "INT. CLASS DESK, COYOACÁN · DAY"), <code>art</code> ids for poster, frame and clip. Per cast member: name, close-up ids. Checked by native reviewers like all lines.</p></div>
+    <div class="item"><h3>Tone</h3><p>Plain English at about A2, warm and adult, no "!", no guilt. Name what happens: "Play scene · 8 min", "Call Ana · 3 min".</p></div>
+  </div>
+</section>
+
+<section id="access">
+  <span class="num">11 · Accessibility and platform</span>
+  <h2>Dark, readable and right to left ready</h2>
+  <div class="list">
+    <div class="item"><h3>The bar</h3><p>WCAG AA: 4.5 for text, 3 for controls; 48 dp targets; text to 200% with wrapping title cards; screen-reader labels on every frame (the still's alt text) and control; captions for all audio; never colour alone; reduce motion respected (Reanimated's system default, as today).</p></div>
+    <div class="item"><h3>Always dark</h3><p>The app ignores the phone's light setting: light status bar and navigation bar icons everywhere, black navigation bar from 1.12.0. Paper pages give long text a light surface.</p></div>
+    <div class="item"><h3>Right to left</h3><p>Version 1.1's four rules stay: start and end sides only, a font per script, marked mixed text, and the never-flip list. Add: the scrubber fills from the start side, subtitles stay centred, the play icon and frames never flip.</p></div>
+    <div class="item"><h3>Cheap phones</h3><p>Grain is a static image, the push runs on the UI thread, and clips are off when the phone reports low memory or data saver. Test on the vivo.</p></div>
+  </div>
+</section>
+
+<section id="build">
+  <span class="num">12 · Build plan</span>
+  <h2>Six phases, each checked before the next</h2>
+  <p class="note">Work happens on a branch with an installable test build. Nothing reaches the preview channel, which real users get, until phase 2's learner test passes and the owner says so.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Phase</th><th>What</th><th>Ships as</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Foundations</td><td><code>theme.ts</code> rewritten to section 3 (Palette, Grade per language, Paper, OnStage roles; the 1.1 tokens stay, marked deprecated, until M31 removes them); fonts (Courier Prime, condensed Bricolage); Phosphor icon font set; components of section 5 in <code>src/components/film/</code>, which each screen switches to in its own module; <code>docs/design-system.md</code> replaced. Status bar light everywhere.</td><td>Code on branch</td><td>Lint passes with no colour literals; type-check and tests green; a component page (dev only) renders every part; each part screenshot matches its mock (section 13).</td></tr>
+      <tr><td>2 · Frame and tabs</td><td>Tab bar and routes (Story, You merged), Today S1–S3, Story S4, Practice S5, You S6; all lesson steps S7–S18; result and wrong patterns; credits. Spanish Unit 3 art made first, then all live units' posters and frames.</td><td>Test build</td><td>Every screen in S1–S18 matches its mock on the vivo; e2e tests green; <b>five learners</b> finish one lesson each on the test build with observed notes; fixes made.</td></tr>
+      <tr><td>3 · Everything else</td><td>S19–S44: calls, review, listening, reading, writing, vocabulary, mocks, checks, first run, account, Plus, Settings, legal, sheets, states. Speaking check marks words understood (with a function deploy, owner's call).</td><td>Test build, then preview OTA on the owner's go</td><td>All 44 screens match; full checks; owner approves the OTA.</td></tr>
+      <tr><td>4 · Store build 1.12.0</td><td><code>expo-video</code> and clips; <code>react-native-svg</code> (voice line as one path, Phosphor as SVG); black navigation bar; ringer check for sounds; widget if chosen.</td><td>Store build</td><td>Clips play on the vivo without frame drops; still fallback with reduce motion and data saver.</td></tr>
+      <tr><td>5 · Content</td><td>Loglines and places for every live unit, cast close-ups, props for live A1 units, listening stills; native review.</td><td>OTA with each batch</td><td>Every live unit has its full art set and reviewed lines.</td></tr>
+      <tr><td>6 · Later</td><td>Learns you v1–3, interests, "For you", support language if counts justify it, Arabic.</td><td>As before</td><td>As v1.1.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="exact">
+  <span class="num">13 · Built exactly</span>
+  <h2>How "the app looks like the design" is checked</h2>
+  <div class="list">
+    <div class="item"><h3>One source of numbers</h3><p>Every value on this page is a token in <code>theme.ts</code>. The lint rule stays: no colour, size, radius or spacing literal anywhere else. A token that is not on this page does not exist.</p></div>
+    <div class="item"><h3>Screenshot match</h3><p>Each screen S1–S44 is captured on the vivo at 360 dp width with the same content and compared with its mock here at the same size: positions within 4 dp, sizes and colours exact. Differences are fixed or recorded with a reason in the decision log.</p></div>
+    <div class="item"><h3>Checklist per screen</h3><p>Word budget, one main action, tokens only, contrast, 48 dp targets, loading/empty/offline/error designed, labels, reduce motion, text at 200%, tried on the vivo.</p></div>
+    <div class="item"><h3>What a mock cannot prove</h3><p>Motion feel, touch, sound and video smoothness are checked only on the phone, by recording the screen.</p></div>
+  </div>
+</section>
+
+<section id="stable">
+  <span class="num">14 · Keeping it stable</span>
+  <h2>What is locked, what changed, what stays from 1.1</h2>
+  <div class="list">
+    <div class="item"><h3>Locked</h3><p>The film idea, the four tabs, tokens and the three surfaces (stage, paper, frame), the grade and lime rules, fonts, components, step mapping, cut paper under stage light, word budgets, motivation policy. Changes need evidence and a dated entry in the decision log.</p></div>
+    <div class="item"><h3>Open to change freely</h3><p>Copy, loglines, which picture, step order inside a lesson, row order on Practice, reminder wording.</p></div>
+    <div class="item"><h3>Kept from 1.1</h3><p>Principles, word budgets, the nine step templates, result sheet and wrong-answer rules, accessibility bar, RTL rules, Phosphor, pictures as meaning, video rules, Learns you, notifications, change control, the build-on-a-branch rule.</p></div>
+    <div class="item"><h3>Changed from 1.1</h3><ul><li>Light paper screens → the dark stage, with paper pages for reading.</li><li>Language-colour buttons → paper buttons; the language becomes the grade.</li><li>Course, Progress, Profile → Story and You.</li><li>Finish → credits; speak bar → your line in a script.</li><li>Dark mode as a later phase → the only mode.</li></ul></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Decision log</th></tr></thead>
+    <tbody>
+      <tr><td>3 Nov 2026</td><td>Cut-paper art approved by the owner.</td></tr>
+      <tr><td>6 Nov 2026</td><td>Owner chose the film direction over Paper after the side-by-side screens. Foundation 2.0 written; film art style is cut paper under stage light (tested the same day).</td></tr>
+      <tr><td>6 Nov 2026</td><td>2.0.1, from the M0 review: nearly right is the neutral "Almost" role (§3); back and close, notice and status chip added to §5.</td></tr>
+      <tr><td>6 Nov 2026</td><td>2.0.2, from the M1 plan review: contrast figures recalculated exactly (field on stage 4.8, paper on end 6.1, black on field 5.1, Arabic deep on script 5.1); the grade table measures black (#0B0A0A), the Film text colour, not ink; §12 keeps the 1.1 tokens deprecated until M31.</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.3, from the M2 plan review: the condensed title-card font is made at opsz 44, the size the owner approved in the mock (opsz 96 would be 12.6% narrower and change line breaks); the mock now pins each Bricolage style to the optical size of the file the app ships (44 condensed, 14 static); display tracking written into §4; credits cast names use the step-heading face, so no 700 weight is added; Plus Jakarta Sans Italic is loaded; Phosphor fonts are cut down to the icons in use.</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.4, from the M2 phone check: accented capitals clipped on Android at 44/42 and 36/35 (the vivo and the emulator), because their accents rise above the first line. Title cards get padding of 0.06em top and 0.01em bottom, scaled with the phone's font scale, instead of taller lines, so the approved line spacing stays. 0.05em still left É and Í touching the edge on the vivo; 0.06em cleared every case at font scale 1.0 and 2.0.</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.5, from the M2 review: the top padding becomes 0.07em. At 0.06em the acute accent (2.29 dp above the line at 44) cleared by only 0.35 dp, under one pixel, and on the emulator (420 dpi) its edge already sat in the first pixel row. 0.07em leaves about 0.8 dp, enough for pixel rounding on any phone; the title moves 0.44 dp more.</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.6, from the M3 plan review: pressed and disabled states written for every part (§5); the selected radio is the 6 px grade ring the mock draws (§3, §5); the Film parts live in <code>src/components/film/</code>, so today's screens keep their parts until their own module (§12).</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.7, from the M3 review: every pressable part scales on press, the primary button included, as today (§5 Pressed); fields are 56 high on paper too, and the S15 mock now draws them so; the week strip keeps every state today's strip shows, including the rest day (§5); the segment text has its 20 line height in the mock.</td></tr>
+      <tr><td>7 Nov 2026</td><td>2.0.8, from the M3 re-review: a practised day's flame is the filled one (at 16 the outline was a faint thin stroke on paper); a lit streak is a filled flame everywhere, as the streak chip already draws it.</td></tr>
+      <tr><td>8 Nov 2026</td><td>2.0.9, from the M4 plan review: the result sheet rises from below the screen as today (its height plus 24), not 24 dp; "Almost" is a result sheet on surface like right and wrong, with a field badge and paper verdict; the near wash and field border belong to items marked Almost in place; a draggable sheet opens on today's spring and closes in 220 ms unless flicked.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Checked: every contrast figure, calculated. Every feature, route and line shown was checked against the code on 6 November, except parts marked Planned and illustrative rows on S39 and S40. Not yet checked: how the screens render on the phone, motion and video on the vivo, and image costs, which come from third-party price figures.</p>
+</section>
+
+</main>
+</body>
+</html>
+
+</body></html>

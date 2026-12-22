@@ -42,27 +42,19 @@ test('sign-in clears private form state in navigation history without breaking a
       return route.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
     return route.abort();
   });
-  await page.goto('/activity/write');
+  await page.goto('/activity/write?track=EN');
   await page
     .getByLabel('Writing response')
     .fill('A private guest draft that must not appear in the signed-in account.');
-  await page.getByLabel('Answer by speaking instead').click();
-  await page.getByRole('tab', { name: 'Today', exact: true }).last().click();
-  await page.getByRole('button', { name: 'Profile and settings' }).click();
-  await page.getByRole('button', { name: 'Sign in or create account' }).click();
+  await page.getByLabel('Go back').click();
+  await page.getByRole('tab', { name: 'You', exact: true }).click();
+  await page.getByRole('button', { name: /^Sign in,/ }).click();
   await page.getByPlaceholder('you@example.com').fill(user.email);
   await page.getByPlaceholder('Your password').fill('synthetic test password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByRole('img', { name: 'Test Learner profile initials' })).toBeVisible();
-  // Sign-in replaces Auth with Profile; the earlier Profile entry is also in history.
-  await page.goBack();
-  await page.goBack();
-  await expect(page).toHaveURL(/\/\?track=EN$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/conversation\?track=EN$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/activity\/write$/);
+  await expect(page).toHaveURL(/\/progress$/);
+  await expect(page.getByRole('heading', { name: 'Test Learner' })).toBeVisible();
+  await page.goto('/activity/write?track=EN');
   await expect(page.getByLabel('Writing response')).toHaveValue('');
   expect(errors).toEqual([]);
 });

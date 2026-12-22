@@ -71,6 +71,45 @@ describe('review cards follow their phrases', () => {
   });
 });
 
+describe('a lesson that was split in two', () => {
+  const [first, second] = ['de-a1-u2-countries', 'de-a1-u2-languages'].map((id) =>
+    foundationLessons.find((item) => item.id === id)!,
+  );
+  const before = [...first.phrases, ...second.phrases].map((phrase) => phraseKey(phrase.target));
+  const saved = {
+    ...freshFoundationEntry(),
+    step: finalStep(first),
+    attempts: [{ at: '2026-10-01T10:00:00.000Z', correctFirstTry: 5, spoken: true }],
+    cards: before.map((_, index) => [2, 100 + index] as [number, number]),
+    cardKeys: before,
+    v: 'before',
+  };
+
+  it('moves the cards with their phrases and does not send the learner back', () => {
+    const parsed = parseFoundationProgress({ [first.id]: saved });
+    expect(parsed[first.id].cards).toHaveLength(first.phrases.length);
+    expect(parsed[second.id].cards?.[0]).toEqual([2, 100 + first.phrases.length]);
+    expect(parsed[second.id].cards).toHaveLength(second.phrases.length);
+    expect(parsed[second.id].attempts).toHaveLength(1);
+    // Loading again changes nothing.
+    expect(parseFoundationProgress(parsed)).toEqual(parsed);
+  });
+
+  it('keeps a card the learner already has in the new lesson', () => {
+    const own = { ...saved, cards: [[4, 400] as [number, number]], cardKeys: [before.at(-1)!] };
+    const parsed = parseFoundationProgress({ [first.id]: saved, [second.id]: own });
+    expect(parsed[second.id].cards?.at(-1)).toEqual([4, 400]);
+    expect(parsed[second.id].cards?.[0]).toEqual([2, 100 + first.phrases.length]);
+  });
+
+  it('gives a new learner nothing in advance', () => {
+    const parsed = parseFoundationProgress({
+      [first.id]: { ...saved, cards: saved.cards.slice(0, 2), cardKeys: before.slice(0, 2) },
+    });
+    expect(parsed[second.id]).toBeUndefined();
+  });
+});
+
 describe('lessons whose content changed', () => {
   const attempts = [{ at: '2026-10-01T10:00:00.000Z', correctFirstTry: 5, spoken: true }];
 

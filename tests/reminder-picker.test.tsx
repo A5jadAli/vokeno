@@ -19,7 +19,7 @@ describe('ReminderPicker', () => {
 
   it('turns on a reminder when permission is granted', async () => {
     mockRequestPermission.mockResolvedValue(true);
-    const screen = await render(<ReminderPicker variant="list" />);
+    const screen = await render(<ReminderPicker />);
     await fireEvent.press(screen.getByRole('radio', { name: 'Evening · 20:00' }));
     await waitFor(() => expect(useReminderStore.getState().choice).toBe('evening'));
     expect(useReminderStore.getState().asked).toBe(true);
@@ -28,7 +28,7 @@ describe('ReminderPicker', () => {
 
   it('explains how to fix blocked notifications and stays off', async () => {
     mockRequestPermission.mockResolvedValue(false);
-    const screen = await render(<ReminderPicker variant="chips" />);
+    const screen = await render(<ReminderPicker />);
     await fireEvent.press(screen.getByRole('radio', { name: 'Morning · 8:00' }));
     await waitFor(() => expect(screen.getByText(/Notifications are turned off/)).toBeTruthy());
     expect(useReminderStore.getState()).toMatchObject({ choice: 'off', asked: true });
@@ -37,23 +37,23 @@ describe('ReminderPicker', () => {
 
   it('treats a permission error like a refusal instead of crashing', async () => {
     mockRequestPermission.mockRejectedValue(new Error('native module missing'));
-    const screen = await render(<ReminderPicker variant="list" />);
+    const screen = await render(<ReminderPicker />);
     await fireEvent.press(screen.getByRole('radio', { name: 'Lunch break · 13:00' }));
     await waitFor(() => expect(screen.getByText(/Notifications are turned off/)).toBeTruthy());
     expect(useReminderStore.getState().choice).toBe('off');
   });
 
-  it('records “Not now” without asking for permission, so the prompt never repeats', async () => {
-    const screen = await render(<ReminderPicker variant="chips" />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Not now' }));
+  it('records “No reminder” without asking for permission, so the prompt never repeats', async () => {
+    const screen = await render(<ReminderPicker />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'No reminder' }));
     expect(mockRequestPermission).not.toHaveBeenCalled();
     expect(useReminderStore.getState()).toMatchObject({ choice: 'off', asked: true });
   });
 
   it('turns reminders off from Settings without a permission prompt', async () => {
     useReminderStore.setState({ choice: 'morning', asked: true });
-    const screen = await render(<ReminderPicker variant="list" />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'No reminders' }));
+    const screen = await render(<ReminderPicker />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'No reminder' }));
     expect(mockRequestPermission).not.toHaveBeenCalled();
     expect(useReminderStore.getState().choice).toBe('off');
   });

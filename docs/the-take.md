@@ -49,7 +49,7 @@ Try 2DUB and SceneLine before writing any marketing line that says "only".
 
 **Part 2: the check (needs a function deploy).**
 
-- A `speech-check` action on the existing function takes one clip of ten seconds or less and the language, and returns a transcript. The clip is not stored.
+- Built on 22 December 2026 as its own function, `supabase/functions/speech-check`, for the German story (deployed the same day; the app's switch is still off). The plan was: a `speech-check` action on the existing function takes one clip of ten seconds or less and the language, and returns a transcript. The clip is not stored.
 - The transcriber is **not** told the expected line. Told what to expect, it tends to hear it, and a check that always passes is worthless.
 - In the app, a pure function compares the line with what was heard, word by word, ignoring case, punctuation and accents (the transcriber's accents are not the learner's), with digits read as number words and each line's authored variants accepted.
 - Verdicts: every word heard is "Understood"; most is "Almost", with the missed words marked; fewer shows what was heard and the model. The cut-off for "most" starts at 60% and is tuned with the first five learners.

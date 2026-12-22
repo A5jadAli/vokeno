@@ -5,6 +5,11 @@ import { finalStep, gradedCount, MAX_LESSON_CHECKS, type FoundationLesson } from
 // Keep the per-lesson history short: cloud state for every lesson must stay under 256 KB
 // (about 1 KB per lesson in the worst case).
 export const MAX_FOUNDATION_ATTEMPTS = 4;
+/** Checkpoints keep one run more, because a passed one opens the units it covers. */
+export const attemptLimit = (lesson: FoundationLesson) =>
+  lesson.format === 'steps' && lesson.unit.checkpoint
+    ? MAX_FOUNDATION_ATTEMPTS
+    : MAX_FOUNDATION_ATTEMPTS - 1;
 export const MAX_DRAFT_LENGTH = 160;
 export const foundationDraftLimit = (lesson: FoundationLesson, step: number) =>
   lesson.format === 'steps' && lesson.steps[step]?.kind === 'form'
@@ -89,18 +94,63 @@ const validCard = (card: unknown): card is [number, number] =>
  * Lines stored cards up with the lesson's current phrases by key. Older progress without keys
  * was saved in phrase order, which is still the order of its phrases.
  */
-function alignCards(lesson: FoundationLesson, entry: FoundationEntry) {
-  if (!Array.isArray(entry.cards)) return undefined;
+/**
+ * Saves from before October 2026 hold cards without phrase keys, in the order German Unit 1 had
+ * then. Everything saved since carries its keys.
+ */
+const unkeyedOrder: Record<string, string[]> = {
+  'de-a1-u1-hallo': [
+    'Hallo!',
+    'Guten Morgen!',
+    'Guten Tag!',
+    'Guten Abend!',
+    'Tschüss!',
+    'Auf Wiedersehen!',
+    'Bis später!',
+    'Gute Nacht!',
+    'Schönen Tag noch!',
+    'Wie geht’s?',
+    'Gut, danke. Und dir?',
+    'Es geht.',
+    'Moin!',
+    'Servus!',
+    'Grüß Gott!',
+  ],
+  'de-a1-u1-du-sie': [
+    'Wie bitte?',
+    'Noch mal, bitte.',
+    'Langsamer, bitte.',
+    'Ich verstehe das nicht.',
+    'Entschuldigung!',
+    'Hä?',
+    'Ach so!',
+    'Genau.',
+    'Nee.',
+  ],
+  'de-a1-u1-exam': ['der Vorname', 'der Familienname', 'Herr / Frau', 'das Formular'],
+};
+
+function cardsByPhrase(lesson: FoundationLesson, entry: FoundationEntry) {
+  const byKey = new Map<string, [number, number]>();
+  if (!Array.isArray(entry.cards)) return byKey;
   const keys =
     Array.isArray(entry.cardKeys) &&
     entry.cardKeys.length === entry.cards.length &&
     entry.cardKeys.every((key) => typeof key === 'string' && key.length <= 12)
       ? entry.cardKeys
-      : lesson.phrases.slice(0, entry.cards.length).map((phrase) => phraseKey(phrase.target));
-  const byKey = new Map<string, [number, number]>();
+      : (
+          (entry.v !== contentVersion(lesson) && unkeyedOrder[lesson.id]) ||
+          lesson.phrases.map((phrase) => phrase.target)
+        )
+          .slice(0, entry.cards.length)
+          .map(phraseKey);
   entry.cards.forEach((card, index) => {
     if (validCard(card) && keys[index]) byKey.set(keys[index], [card[0], card[1]]);
   });
+  return byKey;
+}
+
+function alignCards(lesson: FoundationLesson, byKey: Map<string, [number, number]>) {
   const current = lesson.phrases.map((phrase) => phraseKey(phrase.target));
   const cards = current.map((key) => byKey.get(key) ?? null);
   const last = cards.reduce((end, card, index) => (card ? index + 1 : end), 0);
@@ -124,6 +174,7 @@ export function freshFoundationEntry(): FoundationEntry {
 export function parseFoundationProgress(value: unknown): FoundationProgress {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const result: FoundationProgress = {};
+  const moved: MovedCards = new Map();
   for (const lesson of foundationLessons) {
     const raw = (value as Record<string, unknown>)[lesson.id];
     if (!raw || typeof raw !== 'object') continue;
@@ -167,9 +218,14 @@ export function parseFoundationProgress(value: unknown): FoundationProgress {
             spoken: a.spoken,
             ...(a.retake === true ? { retake: true } : {}),
           }))
-          .slice(-MAX_FOUNDATION_ATTEMPTS)
+          .slice(-attemptLimit(lesson))
       : [];
-    const aligned = alignCards(lesson, entry);
+    const byKey = cardsByPhrase(lesson, entry);
+    const aligned = alignCards(lesson, byKey);
+    // Cards whose phrase has left this lesson may belong to another lesson now.
+    const phrases = new Set(lesson.phrases.map((phrase) => phraseKey(phrase.target)));
+    for (const [key, card] of byKey)
+      if (!phrases.has(key)) moved.set(`${lesson.track}:${key}`, { card, from: lesson.id });
     // Content changed under a half-finished lesson: start it again rather than resume at a
     // step that now means something else. Finished work, history and cards stay.
     const stale = changed && entry.step > 0 && (entry.step < last || entry.step > last);
@@ -192,7 +248,51 @@ export function parseFoundationProgress(value: unknown): FoundationProgress {
       attempts,
     };
   }
+  if (moved.size) followMovedPhrases(result, moved);
   return result;
+}
+
+type MovedCards = Map<string, { card: [number, number]; from: string }>;
+
+/**
+ * When a lesson is split, some of its phrases move to a new lesson. Their review cards move too,
+ * and a new lesson made mostly of phrases the learner already did counts as done, so nobody is
+ * sent back to an earlier unit by an update.
+ */
+function followMovedPhrases(progress: FoundationProgress, moved: MovedCards) {
+  for (const lesson of foundationLessons) {
+    if (lesson.retired) continue;
+    const entry = progress[lesson.id];
+    const byKey = new Map<string, [number, number]>();
+    const sources: FoundationEntry[] = [];
+    lesson.phrases.forEach((phrase, index) => {
+      const key = phraseKey(phrase.target);
+      const own = entry?.cards?.[index];
+      const found = own ? undefined : moved.get(`${lesson.track}:${key}`);
+      if (own) byKey.set(key, own);
+      if (!found) return;
+      byKey.set(key, found.card);
+      sources.push(progress[found.from]);
+    });
+    if (!sources.length) continue;
+    const source = sources[0];
+    const done = !entry && sources.length * 2 >= lesson.phrases.length && source.attempts.length;
+    progress[lesson.id] = {
+      ...(entry ?? { ...freshFoundationEntry(), updatedAt: source.updatedAt }),
+      ...alignCards(lesson, byKey),
+      v: contentVersion(lesson),
+      ...(done
+        ? {
+            step: finalStep(lesson),
+            attempts: source.attempts.slice(-1).map(({ at, correctFirstTry, spoken }) => ({
+              at,
+              correctFirstTry: Math.min(correctFirstTry, gradedCount(lesson)),
+              spoken,
+            })),
+          }
+        : {}),
+    };
+  }
 }
 
 export function mergeFoundationProgress(local: FoundationProgress, remote: FoundationProgress) {

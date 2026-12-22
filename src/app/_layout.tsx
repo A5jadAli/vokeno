@@ -1,6 +1,10 @@
 import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque';
+// Courier Prime by weight: the package index would also bundle its two unused italics.
+import { CourierPrime_400Regular } from '@expo-google-fonts/courier-prime/400Regular';
+import { CourierPrime_700Bold } from '@expo-google-fonts/courier-prime/700Bold';
 import {
   PlusJakartaSans_400Regular,
+  PlusJakartaSans_400Regular_Italic,
   PlusJakartaSans_500Medium,
   PlusJakartaSans_600SemiBold,
   PlusJakartaSans_700Bold,
@@ -13,20 +17,24 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { iconFonts } from '@/components/icon';
 import { OptionalUpdateBanner } from '@/components/optional-update-banner';
 import {
   CloudSyncProvider,
   LearningScopeScreen,
   useLearningScopeReady,
 } from '@/components/cloud-sync-provider';
+import { Palette, VokaFonts } from '@/constants/theme';
 import { useLanguageSelection } from '@/features/language/selection';
 import { useReminderSync } from '@/features/habits/use-reminder-sync';
+import { usePassSync } from '@/features/pass/use-pass-sync';
 import { startUsageTracking } from '@/features/usage/usage';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   useReminderSync();
+  usePassSync();
   useEffect(startUsageTracking, []);
   const [fontsLoaded, fontError] = useFonts({
     BricolageGrotesque_800ExtraBold,
@@ -34,6 +42,11 @@ export default function RootLayout() {
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
+    PlusJakartaSans_400Regular_Italic,
+    [VokaFonts.displayCondensed]: require('@/assets/fonts/bricolage-condensed/BricolageGrotesqueCondensed-ExtraBold.ttf'),
+    CourierPrime_400Regular,
+    CourierPrime_700Bold,
+    ...iconFonts,
   });
 
   // The native splash stays up until fonts, saved progress and language are ready (see
@@ -49,10 +62,14 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <CloudSyncProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <SplashGate />
           <Stack
-            screenOptions={{ animation: 'ios_from_right', headerShown: false }}
+            screenOptions={{
+              animation: 'ios_from_right',
+              contentStyle: { backgroundColor: Palette.stage },
+              headerShown: false,
+            }}
             screenLayout={({ children, route }) =>
               // Auth must finish sign-in/recovery across session changes. Learning screens reset.
               route.name === 'auth' ? (
@@ -72,6 +89,10 @@ export default function RootLayout() {
                 options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }}
               />
             ))}
+            {/* Development only: a production build sends this route to Today. */}
+            <Stack.Protected guard={__DEV__}>
+              <Stack.Screen name="design-gallery" />
+            </Stack.Protected>
           </Stack>
           <OptionalUpdateBanner />
         </CloudSyncProvider>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { allTrackLessons } from '@/features/foundations/catalog';
-import { wrongChoiceMessage } from '@/features/foundations/wrong-answer';
+import { heardMessage, wrongChoiceMessage } from '@/features/foundations/wrong-answer';
 
 const phrase = allTrackLessons('DE')
   .flatMap((lesson) => lesson.phrases)
@@ -29,6 +29,19 @@ describe('wrong choice messages', () => {
   it('keeps the plain retry for anything the course does not teach', () => {
     expect(wrongChoiceMessage('DE', 'Something else entirely', 'Pick another answer.')).toBe(
       'Pick another answer.',
+    );
+  });
+});
+
+describe('after a listening question', () => {
+  const audio = 'Warte bitte hier. Ich bin in einer Stunde zurück!';
+  it('shows the whole line, and an explanation only when it adds something', () => {
+    expect(heardMessage(audio, '“Ich bin in einer Stunde zurück.”')).toBe(`You heard “${audio}”`);
+    expect(heardMessage(audio, 'You heard “in einer Stunde”: in an hour.')).toBe(
+      `You heard “${audio}”\n“in einer Stunde”: in an hour.`,
+    );
+    expect(heardMessage('Raum neun', 'You heard “Raum neun”: room nine.')).toBe(
+      'You heard “Raum neun”: room nine.',
     );
   });
 });
