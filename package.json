@@ -117,6 +117,7 @@
         "expo-asset",
         "expo-constants",
         "expo-glass-effect",
+        "expo-linking",
         "expo-notifications",
         "expo-router",
         "expo-splash-screen",

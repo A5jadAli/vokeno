@@ -46,7 +46,7 @@ The app is restyled to Design Foundation 2.0, "Film" (`docs/design-system.md`, a
 In this order:
 
 1. **The 1.12.0 store build.**
-   - Upgrade the eight held Expo patch packages, so `expo-doctor` and CI pass again. `expo-updates` 57.0.27 fixes an Android start-up crash.
+   - Upgrade the nine held Expo patch packages, so `expo-doctor` and CI pass again. `expo-updates` 57.0.27 fixes an Android start-up crash.
    - Re-check the production audit (`scripts/audit-production.mjs`), whose exceptions expired on 8 November:
      - `node-forge` is fixed in 1.4.3;
      - `decode-uri-component` 0.5.0 (through the `query-string` override) has a new advisory;
