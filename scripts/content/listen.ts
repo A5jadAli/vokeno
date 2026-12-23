@@ -9,6 +9,7 @@
 //
 // Needs EXPO_PUBLIC_SUPABASE_URL (from .env.local) and the OpenAI and Gemini keys
 // (scripts/content/providers.ts). Writes LISTEN.md and listen.json in artifacts/content/<id>/.
+import { languageDetails } from '../../src/features/language/config';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
@@ -49,8 +50,8 @@ const live = (() => {
 })();
 
 const { track } = sessions[0];
-const code = { DE: 'de', ES: 'es', EN: 'en' }[track];
-const language = { DE: 'German', ES: 'Spanish', EN: 'English' }[track];
+const code = { DE: 'de', ES: 'es', EN: 'en', JA: 'ja' }[track];
+const language = languageDetails[track].name;
 const GEMINI = process.env.CONTENT_MODEL_LISTEN_GEMINI ?? 'gemini-3.5-flash';
 const LISTENERS = ['gpt-4o-transcribe', 'whisper-1', GEMINI];
 

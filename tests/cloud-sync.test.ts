@@ -82,6 +82,7 @@ describe('cloud sync ownership and failures', () => {
           DE: { goal: 'everyday', reference: 'de-DE' },
           EN: { goal: 'interviews', reference: 'en-GB' },
           ES: { goal: 'everyday', reference: 'es-MX' },
+          JA: { goal: 'everyday', reference: 'ja-JP' },
         },
         signals: [],
         speakingPracticeDates: [],

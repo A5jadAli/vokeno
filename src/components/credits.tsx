@@ -20,6 +20,7 @@ import {
   space,
   VokaFonts,
 } from '@/constants/theme';
+import { written } from '@/features/japanese/text';
 import type { LanguageTrack } from '@/features/language/config';
 
 /** The end of a scene (S18). It rolls up once and then holds still. */
@@ -77,7 +78,7 @@ export function Credits({
           {lines.map((line) => (
             <Text key={line} style={styles.line}>
               <Text style={{ color: Grade[track].grade }}>“</Text>
-              {line}
+              {written(line)}
               <Text style={{ color: Grade[track].grade }}>”</Text>
             </Text>
           ))}

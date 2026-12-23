@@ -18,6 +18,7 @@ export type HeardResult = {
 export const ALMOST_SHARE = 0.6;
 
 const ONES: Record<LanguageTrack, string[]> = {
+  JA: [],
   EN: 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(
     ' ',
   ),
@@ -29,6 +30,7 @@ const ONES: Record<LanguageTrack, string[]> = {
   ),
 };
 const TENS: Record<LanguageTrack, string[]> = {
+  JA: [],
   EN: 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' '),
   ES: 'veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' '),
   DE: 'zwanzig dreissig vierzig funfzig sechzig siebzig achtzig neunzig'.split(' '),
@@ -46,11 +48,30 @@ const HUNDREDS_ES = [
   'novecientos',
 ];
 
+/** 300 as 三 百: transcribers write the digits, the course writes the characters. */
+function kanjiNumber(value: number): string {
+  const out: string[] = [];
+  let rest = value;
+  for (const [unit, sign] of [
+    [10_000, '万'],
+    [1000, '千'],
+    [100, '百'],
+    [10, '十'],
+  ] as const) {
+    const count = Math.floor(rest / unit);
+    if (count) out.push(...(count === 1 && unit < 10_000 ? [] : [kanjiNumber(count)]), sign);
+    rest %= unit;
+  }
+  if (rest) out.push('一二三四五六七八九'[rest - 1]);
+  return out.join(' ') || '零';
+}
+
 /**
  * A whole number as the words a speaker says, already without accents, up to 999 999; larger
  * numbers stay digits. Transcribers write prices, years and house numbers as digits.
  */
 function numberWords(value: number, track: LanguageTrack): string {
+  if (track === 'JA') return kanjiNumber(value);
   if (value < ONES[track].length) return ONES[track][value];
   if (value < 100) {
     const tens = TENS[track][Math.floor(value / 10) - 2];

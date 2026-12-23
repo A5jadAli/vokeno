@@ -1,3 +1,4 @@
+import { isLanguageTrack } from '@/features/language/config';
 import type { LanguageTrack } from '@/features/listening/scenarios';
 import { normalizeUiText } from '@/utils/ui-text';
 
@@ -41,7 +42,7 @@ export function parseSpokenAssessment(value: unknown): SpokenAssessment | null {
     candidate.evidenceTurnCount < 1 ||
     typeof candidate.summary !== 'string' ||
     !candidate.summary.trim() ||
-    (candidate.track !== 'EN' && candidate.track !== 'DE' && candidate.track !== 'ES') ||
+    !isLanguageTrack(candidate.track) ||
     !strengths?.length ||
     !priorities?.length
   ) {

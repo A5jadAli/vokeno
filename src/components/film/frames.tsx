@@ -2,6 +2,8 @@ import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
 import { Image as TiledImage, StyleSheet, Text, View } from 'react-native';
+
+import { Line } from '@/components/line';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -155,9 +157,9 @@ export function Subtitle({ who, line, lineLabel, meaning }: SubtitleLine) {
     <View style={styles.subtitle}>
       {who ? <Text style={styles.who}>{who}</Text> : null}
       <View style={styles.lineBox}>
-        <Text accessibilityLabel={lineLabel} style={styles.line}>
+        <Line accessibilityLabel={lineLabel} style={styles.line}>
           {line}
-        </Text>
+        </Line>
       </View>
       {meaning ? <Text style={styles.meaning}>{meaning}</Text> : null}
     </View>

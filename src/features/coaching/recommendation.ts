@@ -31,6 +31,12 @@ export function learningRecommendation(
           href: '/foundation/es-weekend',
         };
   }
+  if (track === 'JA')
+    return {
+      title: 'Scene 1: Hajimemashite',
+      why: 'No alphabet first: you say your name at a Tokyo front door in five minutes, and learn to read on the way.',
+      href: '/foundation/ja-a1-u1-door',
+    };
   if (track === 'DE') {
     if (ability === 'new')
       return {

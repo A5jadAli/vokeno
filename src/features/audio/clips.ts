@@ -2,6 +2,7 @@
 // voice, its direction and the exact words, so recasting a character or editing a line makes a
 // new clip instead of playing a stale one.
 
+import { written } from '@/features/japanese/text';
 import type { LanguageTrack } from '@/features/language/config';
 
 import manifest from './clips.json';
@@ -17,8 +18,12 @@ function fnv(text: string, seed: number) {
   return hash.toString(36).padStart(7, '0');
 }
 
-/** The words exactly as they will be spoken: one form for the same sentence. */
-export const spokenForm = (text: string) => text.normalize('NFC').trim().replace(/\s+/g, ' ');
+/**
+ * The words exactly as they will be spoken: one form for the same sentence. The 〜 of 「〜さん」 is
+ * a gap on the page; a voice would read it out.
+ */
+export const spokenForm = (text: string) =>
+  written(text.normalize('NFC').replace(/〜/g, '').trim().replace(/\s+/g, ' '));
 
 export function clipKey(track: LanguageTrack, text: string, casting: Casting) {
   // Legacy British/German/Spanish keys stay valid. New regional casts include the full

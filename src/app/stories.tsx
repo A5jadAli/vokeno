@@ -8,9 +8,22 @@ import { Page } from '@/components/page';
 import { SceneThumb } from '@/components/scene-thumb';
 import { Grade, IconSize, Palette, Radius, space, Stroke } from '@/constants/theme';
 import { useCoachingStore } from '@/features/coaching/store';
+import type { LanguageTrack } from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { storiesFor } from '@/features/story/catalog';
 import { endingsFound, readyStory } from '@/features/story/engine';
+
+/** What each story is about, over its list of episodes. */
+const about: Partial<Record<LanguageTrack, { title: string; lead: string }>> = {
+  DE: {
+    title: 'Der blaue Brief',
+    lead: 'A letter, fifty years late. You find it, and what you say decides what happens.',
+  },
+  JA: {
+    title: 'The Thursday pudding',
+    lead: 'Every Thursday a pudding stands on the ramen counter. Nobody knows who from. Find out.',
+  },
+};
 
 /** Every episode of the story. Any can be opened; the one that fits the course now is marked. */
 export default function StoriesScreen() {
@@ -20,12 +33,10 @@ export default function StoriesScreen() {
   const finished = useCoachingStore((state) => state.completedUnitIds);
   const stories = storiesFor(track);
   const ready = readyStory(stories, progress, finished);
-  if (!stories.length) return <Redirect href="/practice" />;
+  const intro = about[track];
+  if (!intro) return <Redirect href="/practice" />;
   return (
-    <Page
-      lead="A letter, fifty years late. You find it, and what you say decides what happens."
-      title="Der blaue Brief"
-    >
+    <Page lead={intro.lead} title={intro.title}>
       <View style={styles.list}>
         {stories.map((story) => {
           const played = finished.includes(story.id);

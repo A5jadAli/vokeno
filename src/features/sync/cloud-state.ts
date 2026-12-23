@@ -10,6 +10,7 @@ import type {
 } from '@/features/coaching/store';
 import type { CoachingSignal } from '@/features/coaching/store-types';
 import { supabase } from '@/features/auth/supabase';
+import { isLanguageTrack } from '@/features/language/config';
 import { parseFoundationProgress } from '@/features/foundations/progress';
 import type { LessonLevel } from '@/features/foundations/types';
 import { parseWritingProgress } from '@/features/writing/progress';
@@ -55,6 +56,7 @@ export function parsePreferences(value: unknown): SpeakingPreferences | null {
   const en = candidate.EN as Record<string, unknown> | undefined;
   const de = candidate.DE as Record<string, unknown> | undefined;
   const es = candidate.ES as Record<string, unknown> | undefined;
+  const ja = candidate.JA as Record<string, unknown> | undefined;
   if (
     !en ||
     !de ||
@@ -74,6 +76,11 @@ export function parsePreferences(value: unknown): SpeakingPreferences | null {
       goal: es && goals.includes(es.goal as SpeakingGoal) ? (es.goal as SpeakingGoal) : 'everyday',
       reference: 'es-MX',
       ...(es ? parseLearningChoices(es) : {}),
+    },
+    JA: {
+      goal: ja && goals.includes(ja.goal as SpeakingGoal) ? (ja.goal as SpeakingGoal) : 'everyday',
+      reference: 'ja-JP',
+      ...(ja ? parseLearningChoices(ja) : {}),
     },
   };
 }
@@ -117,7 +124,7 @@ function parseSignals(value: unknown): CoachingSignal[] {
     )
     .flatMap((entry) => {
       if (
-        (entry.track !== 'EN' && entry.track !== 'DE' && entry.track !== 'ES') ||
+        !isLanguageTrack(entry.track) ||
         typeof entry.count !== 'number' ||
         typeof entry.focus !== 'string' ||
         typeof entry.label !== 'string' ||
@@ -178,6 +185,7 @@ export async function loadLearningCloudState(userId: string) {
         DE: { goal: 'everyday', reference: 'de-DE' },
         EN: { goal: 'everyday', reference: 'en-GB' },
         ES: { goal: 'everyday', reference: 'es-MX' },
+        JA: { goal: 'everyday', reference: 'ja-JP' },
       } satisfies SpeakingPreferences),
     signals: parseSignals(row.signals),
     speakingPracticeDates: stringArray(row.speaking_practice_dates, 30),

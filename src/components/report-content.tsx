@@ -6,6 +6,7 @@ import { Icon } from '@/components/icon';
 import { lessonText, PrimaryButton } from '@/components/lesson-ui';
 import { RadioRow } from '@/components/radio-row';
 import { IconSize, OnStage, Palette, Radius, space } from '@/constants/theme';
+import type { LanguageTrack } from '@/features/language/config';
 import {
   REPORT_REASONS,
   reportAiContent,
@@ -21,7 +22,7 @@ export function ReportContent({
 }: {
   surface: ReportSurface;
   excerpt?: string;
-  track?: 'EN' | 'DE' | 'ES';
+  track?: LanguageTrack;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);

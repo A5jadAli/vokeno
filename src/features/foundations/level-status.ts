@@ -15,11 +15,13 @@ export const levelStatus: Record<
   DE: { A1: 'units', A2: 'starter', B1: 'starter' },
   EN: { A1: 'starter', A2: 'starter', B1: 'starter', B2: 'starter' },
   ES: { A1: 'starter', A2: 'starter' },
+  JA: { A1: 'starter' },
 };
 
 export const exams: Partial<Record<LanguageTrack, Partial<Record<LessonLevel, string>>>> = {
   DE: { A1: 'Goethe-Zertifikat A1', A2: 'Goethe-Zertifikat A2', B1: 'Goethe-Zertifikat B1' },
   ES: { A1: 'DELE A1', A2: 'DELE A2' },
+  JA: { A1: 'JLPT N5' },
   EN: { B1: 'IELTS or Cambridge', B2: 'IELTS or Cambridge' },
 };
 
@@ -31,6 +33,7 @@ export const exams: Partial<Record<LanguageTrack, Partial<Record<LessonLevel, st
 export const levelRange: Record<LanguageTrack, LessonLevel[]> = {
   DE: ['A1', 'A2', 'B1', 'B2'],
   ES: ['A1', 'A2', 'B1', 'B2'],
+  JA: ['A1'],
   EN: ['A2', 'B1', 'B2', 'C1'],
 };
 

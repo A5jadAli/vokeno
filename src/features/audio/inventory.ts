@@ -6,7 +6,7 @@ import {
   type FoundationLesson,
   type LessonStep,
 } from '@/features/foundations/catalog';
-import type { LanguageTrack } from '@/features/language/config';
+import { languageTracks, type LanguageTrack } from '@/features/language/config';
 import { listeningScenarios, type ListeningScenario } from '@/features/listening/scenarios';
 import { placementItems } from '@/features/placement/items';
 import { allStories, learnerVoice } from '@/features/story/catalog';
@@ -39,6 +39,7 @@ export function stepLines(track: LanguageTrack, step: LessonStep): SpokenLine[] 
       add(track, line.real, line.speaker);
     });
   if (step.kind === 'teach') step.items.forEach((item) => add(track, item.target));
+  if (step.kind === 'kana') step.items.forEach((item) => add(track, item.word));
   if (step.kind === 'choose' || step.kind === 'type' || step.kind === 'form')
     add(track, step.audio);
   if (step.kind === 'speak') step.lines.forEach((line) => add(track, line));
@@ -89,7 +90,7 @@ export function spokenLines(): SpokenLine[] {
   for (const lesson of foundationLessons) lines.push(...lessonLines(lesson));
   for (const scenario of listeningScenarios) lines.push(...scenarioLines(scenario));
   for (const story of allStories) lines.push(...storyLines(story));
-  for (const track of ['EN', 'DE', 'ES'] as const) {
+  for (const track of languageTracks) {
     placementItems[track].forEach((item) => add(track, item.audio));
     add(track, levelCheckSentences[track].sentence);
   }

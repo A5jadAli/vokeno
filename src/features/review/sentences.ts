@@ -1,4 +1,4 @@
-// Grammar comes back too: after the due cards, a German review ends with a few sentences to write
+// Grammar comes back too: after the due cards, a German or Japanese review ends with a few sentences to write
 // or build again, from lessons finished on an earlier day. Missed ones come first.
 import { getTrackLessons, type LessonTrack, type StepLesson } from '@/features/foundations/catalog';
 import { isGradedStep, type LessonStep } from '@/features/foundations/types';
@@ -23,7 +23,7 @@ export function reviewSentences(
   track: LessonTrack,
   today = dayNumber(),
 ): ReviewSentence[] {
-  if (track !== 'DE') return [];
+  if (track !== 'DE' && track !== 'JA') return [];
   const pool = getTrackLessons(track).flatMap((lesson) => {
     const entry = progress[lesson.id];
     const last = entry?.attempts.at(-1);

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Line } from '@/components/line';
 import Animated from 'react-native-reanimated';
 
 import { Icon } from '@/components/icon';
@@ -15,6 +17,7 @@ import {
   Stroke,
   VokaFonts,
 } from '@/constants/theme';
+import { written } from '@/features/japanese/text';
 import type { LanguageTrack } from '@/features/language/config';
 
 import { PressableFace } from './press';
@@ -51,6 +54,7 @@ export function Option({
   testID?: string;
 }) {
   const mark = track ? Grade[track].grade : Palette.paper;
+  const spoken = written(label);
   const look = {
     idle: { border: Palette.edge, face: 'transparent' },
     selected: { border: mark, face: track ? Grade[track].wash : OnStage.pressed },
@@ -68,12 +72,12 @@ export function Option({
       <PressableFace
         accessibilityLabel={
           state === 'right'
-            ? `${label}, correct answer`
+            ? `${spoken}, correct answer`
             : state === 'wrong'
-              ? `${label}, not quite`
+              ? `${spoken}, not quite`
               : meta
-                ? `${label}. ${meta}`
-                : label
+                ? `${spoken}. ${meta}`
+                : spoken
         }
         accessibilityRole="radio"
         accessibilityState={{ checked: state !== 'idle' }}
@@ -84,7 +88,7 @@ export function Option({
         testID={testID}
       >
         <View style={styles.optionCopy}>
-          <Text style={styles.optionText}>{label}</Text>
+          <Line style={styles.optionText}>{label}</Line>
           {meta ? <Text style={styles.optionMeta}>{meta}</Text> : null}
         </View>
         {state === 'right' ? (
@@ -132,18 +136,20 @@ export function Tile({
         style={[styles.tile, styles.tileUsed]}
         testID={testID}
       >
-        <Text style={[styles.tileText, styles.hiddenText]}>{label}</Text>
+        <View style={styles.hidden}>
+          <Line style={styles.tileText}>{label}</Line>
+        </View>
       </View>
     );
   return (
     <PressableFace
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={written(accessibilityLabel)}
       onPress={onPress}
       radius={Radius.sm}
       style={[styles.tile, { backgroundColor: Palette.raised }]}
       testID={testID}
     >
-      <Text style={styles.tileText}>{label}</Text>
+      <Line style={styles.tileText}>{label}</Line>
     </PressableFace>
   );
 }
@@ -291,7 +297,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.body,
     lineHeight: LineHeight.body,
   },
-  hiddenText: { opacity: 0 },
+  hidden: { opacity: 0 },
   segmented: {
     backgroundColor: Palette.surface,
     borderRadius: Radius.pill,

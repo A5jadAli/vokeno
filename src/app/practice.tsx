@@ -8,7 +8,7 @@ import { TextButton } from '@/components/lesson-ui';
 import { TabHeader } from '@/components/tab-header';
 import { AppScreen } from '@/components/voka-ui';
 import { space } from '@/constants/theme';
-import { faceFor, frameFor, moodsFor, posterFor } from '@/features/art/pictures';
+import { coachFace, frameFor, moodsFor, posterFor } from '@/features/art/pictures';
 import { testDateFor, useCoachingStore } from '@/features/coaching/store';
 import { examMockUnitIds, getCurriculumUnits } from '@/features/curriculum/catalog';
 import { getTrackLessons } from '@/features/foundations/catalog';
@@ -52,7 +52,7 @@ export default function PracticeScreen() {
     stories.find((item) => !practisedUnits.includes(item.id));
   const rude = useCoachingStore((state) => state.coachTone === 'tough');
   const coach =
-    track === 'DE' && rude ? moodsFor(undefined)?.waiting : faceFor(track, 'Frau Schulz');
+    (track === 'DE' || track === 'JA') && rude ? moodsFor(track)?.waiting : coachFace(track);
   const [more, setMore] = useState(false);
   // A checkpoint has only a poster, and a finished course keeps its last picture.
   const scene = position.next?.lesson ?? getTrackLessons(track).at(-1);
@@ -115,11 +115,13 @@ export default function PracticeScreen() {
                 title="All story episodes"
               />
             ) : null}
-            <GroupRow
-              icon="headphones"
-              onPress={() => go(`/listening?track=${track}`)}
-              title="Listening"
-            />
+            {track === 'JA' ? null : (
+              <GroupRow
+                icon="headphones"
+                onPress={() => go(`/listening?track=${track}`)}
+                title="Listening"
+              />
+            )}
             {conversations.length ? (
               <GroupRow
                 icon="chat-circle"
@@ -130,11 +132,13 @@ export default function PracticeScreen() {
             {track === 'EN' ? (
               <GroupRow icon="book-open" onPress={() => go('/reading')} title="Reading" />
             ) : null}
-            <GroupRow
-              icon="pencil-simple"
-              onPress={() => go(`/activity/write?track=${track}`)}
-              title="Writing"
-            />
+            {track === 'JA' ? null : (
+              <GroupRow
+                icon="pencil-simple"
+                onPress={() => go(`/activity/write?track=${track}`)}
+                title="Writing"
+              />
+            )}
             {track === 'DE' ? (
               <GroupRow
                 icon="cards"
@@ -150,7 +154,7 @@ export default function PracticeScreen() {
                 title="Goethe A1 speaking"
               />
             ) : null}
-            {showsUnfinished && track !== 'ES' ? (
+            {showsUnfinished && (track === 'EN' || track === 'DE') ? (
               <GroupRow
                 icon="identification-card"
                 onPress={() => go(`/speaking-mock?track=${track}`)}
@@ -171,12 +175,14 @@ export default function PracticeScreen() {
                 title="IELTS guide"
               />
             ) : null}
-            <GroupRow
-              icon="compass"
-              meta="About 5 minutes"
-              onPress={() => go(`/placement?track=${track}`)}
-              title="Where should I start?"
-            />
+            {track === 'JA' ? null : (
+              <GroupRow
+                icon="compass"
+                meta="About 5 minutes"
+                onPress={() => go(`/placement?track=${track}`)}
+                title="Where should I start?"
+              />
+            )}
             <GroupRow
               icon="calendar-blank"
               meta={testDate ? formatTestDate(testDate) : 'For an exam, a visa or a move'}

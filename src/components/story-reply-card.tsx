@@ -3,8 +3,11 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { AudioIconButton } from '@/components/lesson-audio-button';
 import { lessonText, TextButton } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import { OnStage, Palette, Radius, space, VokaFonts } from '@/constants/theme';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
+import { useReader } from '@/features/japanese/reader';
+import { inline } from '@/features/japanese/text';
 import { learnerVoice } from '@/features/story/catalog';
 import type { StoryReply } from '@/features/story/types';
 
@@ -26,6 +29,7 @@ export function StoryReplyCard({
 }) {
   const [opened, setOpened] = useState(0);
   const step = startOpen ? help.length : opened;
+  const reader = useReader();
   return (
     <View style={styles.card}>
       <View style={styles.top}>
@@ -34,17 +38,19 @@ export function StoryReplyCard({
           <TextButton onPress={() => setOpened(step + 1)} title={help[step]} />
         ) : null}
       </View>
-      {step === 1 || step === 2 ? <Text style={lessonText.line}>{reply.frame}</Text> : null}
+      {step === 1 || step === 2 ? <Line style={lessonText.line}>{reply.frame}</Line> : null}
       {step === 2
         ? reply.words.map(([target, meaning]) => (
             <Text key={target} style={lessonText.lead}>
-              <Text style={styles.word}>{target}</Text> {meaning}
+              <Text style={styles.word}>{inline(target, reader)}</Text> {meaning}
             </Text>
           ))
         : null}
       {step >= 3 ? (
         <View style={styles.top}>
-          <Text style={[lessonText.line, styles.grow]}>{reply.say}</Text>
+          <View style={styles.grow}>
+            <Line style={lessonText.line}>{reply.say}</Line>
+          </View>
           <AudioIconButton
             label={`Hear: ${reply.say}`}
             speaker={learnerVoice}

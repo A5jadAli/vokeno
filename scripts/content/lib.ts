@@ -34,21 +34,21 @@ const unitsOf = (track: StepLesson['track']) =>
 
 /** A unit's sessions in path order; empty when the id is unknown. */
 export function unitSessions(unitId: string): StepLesson[] {
-  return (['DE', 'ES', 'EN'] as const)
+  return (['DE', 'ES', 'EN', 'JA'] as const)
     .flatMap(unitsOf)
     .filter((lesson) => lesson.unit.id === unitId);
 }
 
 /** Every unit id on the paths, in order. */
 export function unitIds(): string[] {
-  return [...new Set((['DE', 'ES', 'EN'] as const).flatMap(unitsOf).map((s) => s.unit.id))];
+  return [...new Set((['DE', 'ES', 'EN', 'JA'] as const).flatMap(unitsOf).map((s) => s.unit.id))];
 }
 
 /** Words only: lower case, no punctuation, single spaces, padded so whole words can be matched. */
 const plain = (value: string) =>
   ` ${value
     .toLocaleLowerCase()
-    .replace(/[.,!?¿¡;:„“”"«»()…/]/g, ' ')
+    .replace(/[.,!?¿¡;:„“”"«»()…/。、！？〜「」]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()} `;
 
@@ -123,7 +123,12 @@ export function sessionMetrics(session: StepLesson): SessionMetrics {
     taughtBefore(session)
       // "Montag, Dienstag" and "heute / morgen" are lists, not one item to meet again.
       .filter((target) => !/[,/]/.test(target))
-      .map((target) => plain(target.toLocaleLowerCase().replace(ARTICLE, ''))),
+      .map((target) =>
+        // 〜さん is written on to the word before it.
+        target.startsWith('〜')
+          ? plain(target).trimStart()
+          : plain(target.toLocaleLowerCase().replace(ARTICLE, '')),
+      ),
   );
   return {
     id: session.id,
@@ -293,6 +298,14 @@ function renderStep(step: LessonStep): string[] {
         `Teach: ${step.title}`,
         ...step.items.map(
           (item) => `  ${item.target} = ${item.meaning}${item.note ? ` (${item.note})` : ''}`,
+        ),
+      ];
+    case 'kana':
+      return [
+        `Characters: ${step.title}`,
+        ...step.items.map(
+          (item) =>
+            `  ${item.kana} = ${item.sound}. ${item.hook} In: ${item.word} = ${item.meaning}`,
         ),
       ];
     case 'rule':

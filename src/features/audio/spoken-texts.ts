@@ -14,6 +14,10 @@ export const levelCheckSentences = {
     language: 'es-MX',
     sentence: 'El autobús al centro sale a las nueve.',
   },
+  JA: {
+    language: 'ja-JP',
+    sentence: '{駅|えき} まで バス で {十分|じゅっぷん} です。',
+  },
 } as const;
 
 export const listeningWarmUpSample = 'Let’s meet outside the station at half past three.';

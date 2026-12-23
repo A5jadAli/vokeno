@@ -61,6 +61,7 @@ const closeHint = {
   DE: 'Check endings, umlauts and spelling.',
   EN: 'Check the spelling and word endings.',
   ES: 'Check the spelling, ñ and word endings.',
+  JA: 'Check the sounds and the particles.',
 } as const;
 
 export default function FoundationScreen() {

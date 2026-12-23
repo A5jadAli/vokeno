@@ -14,6 +14,7 @@ import {
 import { Field, PaperPage, paperText, Segmented, Slug } from '@/components/film';
 import { AppScreen } from '@/components/voka-ui';
 import { FontSize, LineHeight, OnStage, Palette, Paper, space, VokaFonts } from '@/constants/theme';
+import type { LanguageTrack } from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { formatClock, useMockNotes } from '@/features/speaking-mock/store';
 import {
@@ -25,7 +26,7 @@ import {
 type Exam = { name: string; parts: SpeakingCardPart[]; unit?: string };
 
 /** The exam a mock practises: German has A1 (goal-date practice) and B1; Spanish has A1. */
-function examFor(track: 'DE' | 'EN' | 'ES', level?: string): Exam {
+function examFor(track: LanguageTrack, level?: string): Exam {
   if (track === 'EN')
     return { name: 'IELTS Speaking Part 2 and 3', parts: ['ielts-2'], unit: 'en-ielts-speaking' };
   if (track === 'ES')
@@ -112,7 +113,7 @@ function pick(cards: SpeakingCard[], avoid?: string) {
   return pool[Math.floor(Math.random() * pool.length)] ?? cards[0];
 }
 
-function SpeakingMock({ track, exam }: { track: 'DE' | 'EN' | 'ES'; exam: Exam }) {
+function SpeakingMock({ track, exam }: { track: LanguageTrack; exam: Exam }) {
   const router = useRouter();
   const parts = exam.parts;
   const [part, setPart] = useState<SpeakingCardPart>(parts[0]);

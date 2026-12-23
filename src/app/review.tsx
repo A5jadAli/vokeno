@@ -14,12 +14,15 @@ import {
   praise,
   StepName,
 } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import { ReviewSentenceStep } from '@/components/review-sentence';
 import { SessionFooter } from '@/components/session-footer';
 import { AppScreen } from '@/components/voka-ui';
 import { FontSize, LineHeight, Paper, space, Stroke, VokaFonts } from '@/constants/theme';
 import { useCoachingStore } from '@/features/coaching/store';
 import { freshFoundationEntry } from '@/features/foundations/progress';
+import { useReader } from '@/features/japanese/reader';
+import { explain, inline } from '@/features/japanese/text';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { languageDetails } from '@/features/language/config';
 import type { LanguageTrack } from '@/features/language/config';
@@ -48,6 +51,7 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
   const save = useCoachingStore((state) => state.saveFoundation);
   const speech = useLessonAudio(track);
   const language = languageDetails[track].name;
+  const reader = useReader();
   // Build once so grading does not reshuffle the running session.
   const [queue, setQueue] = useState<ReviewItem[]>(() => buildReviewSession(progress, track));
   const [total] = useState(queue.length);
@@ -161,12 +165,12 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
             ? {
                 tone: 'correct',
                 title: praise(position),
-                message: `${item.target} means “${item.meaning}”`,
+                message: `${inline(item.target, reader)} means “${item.meaning}”`,
               }
             : {
                 tone: 'wrong',
                 title: 'Not quite',
-                message: `${item.target} means “${item.meaning}”`,
+                message: `${inline(item.target, reader)} means “${item.meaning}”`,
               }
           : undefined
       }
@@ -258,9 +262,11 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
             <Card meaning={item.meaning} use={item.use}>
               {revealed ? (
                 <View style={styles.answer}>
-                  <Text selectable style={[paperText.strong, styles.grow]}>
-                    {item.target}
-                  </Text>
+                  <View style={styles.grow}>
+                    <Line selectable style={paperText.strong}>
+                      {item.target}
+                    </Line>
+                  </View>
                   <AudioIconButton
                     label="Hear the answer"
                     onPaper
@@ -289,12 +295,13 @@ function ReviewSession({ track }: { track: LanguageTrack }) {
 
 /** What to say, on a card: the meaning, when it is used and, once shown, the line. */
 function Card({ meaning, use, children }: { meaning: string; use: string; children?: ReactNode }) {
+  const reader = useReader();
   return (
     <PaperPage style={styles.card}>
       <Text accessibilityRole="header" style={styles.meaning}>
         {meaning}
       </Text>
-      {use ? <Text style={[paperText.small, styles.centered]}>{use}</Text> : null}
+      {use ? <Text style={[paperText.small, styles.centered]}>{explain(use, reader)}</Text> : null}
       {children}
     </PaperPage>
   );

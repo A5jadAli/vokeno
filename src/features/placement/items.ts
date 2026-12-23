@@ -1,3 +1,4 @@
+import { languageDetails } from '@/features/language/config';
 import { isLevelOpen } from '@/features/launch/open';
 import { getTrackLessons, type LessonTrack } from '@/features/foundations/catalog';
 import { isWarmUp, levelRange } from '@/features/foundations/level-status';
@@ -36,6 +37,8 @@ const item = (
 // Original items. Each stage mixes grammar, vocabulary, listening and real-world pragmatics
 // so a learner cannot pass on textbook grammar alone.
 export const placementItems: Record<PlacementTrack, PlacementItem[]> = {
+  // Japanese starts from nothing, so there is nobody to place yet.
+  JA: [],
   DE: [
     item(
       'de-a1-verb',
@@ -611,7 +614,7 @@ export function stagePassed(stage: PlacementItem[], answers: Record<string, numb
 
 function recommend(track: PlacementTrack, failedLevel: PlacementLevel | null) {
   const lessons = getTrackLessons(track);
-  const language = { DE: 'German', EN: 'English', ES: 'Spanish' }[track];
+  const language = languageDetails[track].name;
   const start = failedLevel ? lessons.find((lesson) => lesson.level === failedLevel) : undefined;
   // The English check begins at A2, the course's first level: below it there is the warm-up.
   if (track === 'EN' && failedLevel === 'A2')

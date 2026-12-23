@@ -15,14 +15,14 @@ import { dayNumberOf, localDay } from '@/features/habits/practice-log';
 export const REVIEW_INTERVALS = [1, 3, 7, 16, 35, 90] as const;
 export const REVIEW_SESSION_SIZE = 8;
 /**
- * German A1 teaches about seven words a lesson, and eight cards a day left hundreds waiting by the
+ * German A1 (Japanese A1 too) teaches about seven words a lesson, and eight cards a day left hundreds waiting by the
  * middle of the course (docs/german-a1-review.md). A longer session only comes when it is due.
  */
-const GERMAN_SESSION_SIZE = 20;
+const FULL_COURSE_SESSION_SIZE = 20;
 
 /** How many of the due cards one session takes. */
 export const reviewSize = (track: LessonTrack, due: number) =>
-  Math.min(due, track === 'DE' ? GERMAN_SESSION_SIZE : REVIEW_SESSION_SIZE);
+  Math.min(due, track === 'DE' || track === 'JA' ? FULL_COURSE_SESSION_SIZE : REVIEW_SESSION_SIZE);
 
 /** About how long that many cards take. */
 export const reviewMinutes = (count: number) => Math.max(3, Math.round(count * 0.3));

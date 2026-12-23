@@ -1,4 +1,5 @@
 import { getOrCreateSession, supabase } from '@/features/auth/supabase';
+import type { LanguageTrack } from '@/features/language/config';
 
 export type ReportSurface = 'conversation' | 'writing-feedback' | 'assessment';
 export type ReportReason = 'offensive' | 'harmful' | 'incorrect' | 'other';
@@ -16,7 +17,7 @@ export async function reportAiContent(report: {
   reason: ReportReason;
   details?: string;
   excerpt?: string;
-  track?: 'EN' | 'DE' | 'ES';
+  track?: LanguageTrack;
 }) {
   if (!supabase) throw new Error('Reporting is not available in this build.');
   await getOrCreateSession();

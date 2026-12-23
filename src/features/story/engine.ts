@@ -3,6 +3,8 @@ import type { FoundationProgress } from '@/features/foundations/progress';
 import type { LanguageTrack } from '@/features/language/config';
 import { markHeard, type HeardWord } from '@/features/take/heard';
 
+import { normaliseSpeech } from '../../../supabase/functions/_shared/unit-calls';
+
 import type { Story, StoryEnding, StoryReply, StoryTurn } from './types';
 
 export type Judgement =
@@ -26,7 +28,9 @@ function compare(line: string, heard: string, track: LanguageTrack) {
   if (!fixed) return { words: [], share: 0, whole: wordCount(heard) > 0 };
   const result = markHeard(fixed, heard, track);
   const whole = result.verdict === 'understood';
-  if (open && whole && wordCount(heard) <= wordCount(fixed))
+  // Japanese is heard without spaces, so there it is the characters that are counted.
+  const size = (text: string) => wordCount(track === 'JA' ? normaliseSpeech(text) : text);
+  if (open && whole && size(heard) <= size(fixed))
     return { words: result.words, share: 0.9, whole: false };
   return { words: result.words, share: share(result.words), whole };
 }

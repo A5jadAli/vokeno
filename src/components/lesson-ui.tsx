@@ -14,6 +14,7 @@ import {
   SecondaryButton,
   type ResultTone,
 } from '@/components/film';
+import { Line } from '@/components/line';
 import { Icon, type IconName } from '@/components/icon';
 import { AudioIconButton } from '@/components/lesson-audio-button';
 import { lessonTextStyles as lessonText } from '@/components/lesson-text';
@@ -27,6 +28,8 @@ import {
   space,
   VokaFonts,
 } from '@/constants/theme';
+import { useReader } from '@/features/japanese/reader';
+import { explain } from '@/features/japanese/text';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
 
 // What the learning flows share, made of the Film parts (docs/design-system.md).
@@ -124,9 +127,14 @@ export function ActionBar({
 }: PropsWithChildren<{
   feedback?: { tone: 'correct' | 'wrong' | 'close'; title: string; message?: string };
 }>) {
+  const reader = useReader();
   if (!feedback) return <View style={styles.actionBar}>{children}</View>;
   return (
-    <ResultSheet message={feedback.message} title={feedback.title} tone={tones[feedback.tone]}>
+    <ResultSheet
+      message={feedback.message && explain(feedback.message, reader)}
+      title={feedback.title}
+      tone={tones[feedback.tone]}
+    >
       {children}
     </ResultSheet>
   );
@@ -206,7 +214,7 @@ export function PhraseCard({
     <View style={styles.info}>
       <View style={styles.phraseRow}>
         <View style={styles.phraseCopy}>
-          <Text style={lessonText.line}>{phrase.target}</Text>
+          <Line style={lessonText.line}>{phrase.target}</Line>
           <Text style={lessonText.meaning}>{phrase.meaning}</Text>
         </View>
         <AudioIconButton label={`Hear: ${phrase.target}`} speech={speech} text={phrase.target} />

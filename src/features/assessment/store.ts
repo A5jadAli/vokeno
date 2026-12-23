@@ -44,6 +44,7 @@ export const useAssessmentStore = create<AssessmentState>()(
             DE: newest(state.assessments.DE, incoming.DE),
             EN: newest(state.assessments.EN, incoming.EN),
             ES: newest(state.assessments.ES, incoming.ES),
+            JA: newest(state.assessments.JA, incoming.JA),
           },
         })),
       resetAssessment: () => set({ assessments: {} }),

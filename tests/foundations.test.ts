@@ -165,7 +165,7 @@ describe('lesson progress', () => {
     expect(parseFoundationProgress(null)).toEqual({});
   });
 
-  it('keeps worst-case progress within the 256 KB cloud limit and 1 KB per lesson', () => {
+  it('keeps worst-case progress within the 512 KB cloud limit and 1 KB per lesson', () => {
     const at = '2026-09-23T10:00:00.000Z';
     const full = Object.fromEntries(
       foundationLessons.map((lesson) => [
@@ -191,7 +191,7 @@ describe('lesson progress', () => {
     // Postgres measures jsonb::text, which adds a space after every comma and colon.
     const postgresText = JSON.stringify(parsed).replace(/,/g, ', ').replace(/:/g, ': ');
     const bytes = new TextEncoder().encode(postgresText).length;
-    expect(bytes).toBeLessThan(262144);
+    expect(bytes).toBeLessThan(524288);
     // A per-lesson budget keeps room for future courses without nearing the limit.
     expect(bytes / foundationLessons.length).toBeLessThan(1024);
   });

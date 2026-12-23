@@ -266,9 +266,10 @@ export function buildTodayPlan(input: TodayPlanInput): TodayPlan {
 
   // With one or two steps a day, a new episode takes the lesson's place for that day, so speaking
   // is never what gets left out; the lesson stays one tap away as the extra. Someone with several
-  // episodes waiting gets them every other day. In German, a day also goes without new words when
+  // episodes waiting gets them every other day. In German and Japanese, a day also goes without new words when
   // more are due than three sessions can hold. A goal date keeps its lesson either way.
-  const paced = track === 'DE' && !input.lessonsToday && !firstSteps && !returning;
+  const paced =
+    (track === 'DE' || track === 'JA') && !input.lessonsToday && !firstSteps && !returning;
   const storyDay =
     paced && storyKey && stage !== 'momentum' && (stories.length === 1 || day % 2 === 0);
   const catchUp = paced && reviewSummary(progress, track, day).due > CATCH_UP_DUE;

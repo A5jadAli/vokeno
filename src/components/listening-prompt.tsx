@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PaperPage, paperText } from '@/components/film';
 import { ListenControls } from '@/components/lesson-audio-button';
 import { TextButton } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
 import { space } from '@/constants/theme';
 
@@ -38,7 +39,7 @@ export function ListeningPrompt({
       </View>
       {complete || revealed ? (
         <PaperPage>
-          <Text style={paperText.body}>{text}</Text>
+          <Line style={paperText.body}>{text}</Line>
         </PaperPage>
       ) : null}
     </View>

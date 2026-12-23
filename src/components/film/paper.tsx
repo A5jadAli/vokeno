@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Line } from '@/components/line';
+
 import {
   FontSize,
   LineHeight,
@@ -44,10 +46,10 @@ export function ScriptName({ children }: { children: string }) {
 export function ScriptLine({ children, now = false }: { children: string; now?: boolean }) {
   return now ? (
     <View style={styles.blank}>
-      <Text style={[styles.line, styles.bold]}>{children}</Text>
+      <Line style={[styles.line, styles.bold]}>{children}</Line>
     </View>
   ) : (
-    <Text style={styles.line}>{children}</Text>
+    <Line style={styles.line}>{children}</Line>
   );
 }
 

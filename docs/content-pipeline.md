@@ -36,6 +36,10 @@ It does not make a level true. The owner decided on 15 November that units are n
 
 Releases (`eas update`, `supabase db push`, function deploys) stay the owner's call. The harness merges into the local main branch and never pushes, publishes or deploys.
 
+## The one exception: Japanese A1
+
+On 22 December 2026 the owner asked for Japanese A1 to be written from scratch directly. It was written by hand in one session, and each unit was put through the same gates (`docs/japanese-a1-curriculum-plan.md`, “How it was reviewed”). No gate was weakened. The reviewers' brief now says what the Japanese answer checker accepts, so they judge the keys as they work in the app. Repairs to these units come through the harness like any other.
+
 ## Who does what
 
 | Job                       | Who                                                                                                                                                                                                      |

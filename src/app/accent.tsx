@@ -66,7 +66,9 @@ export default function AccentScreen() {
             <Text style={lessonText.lead}>
               {track === 'DE'
                 ? 'Standard German from Germany, with the short forms people use every day.'
-                : 'Clear everyday speech from Mexico, with notes about other common varieties.'}
+                : track === 'JA'
+                  ? 'Standard Japanese from Tokyo: polite to speak, and casual to understand.'
+                  : 'Clear everyday speech from Mexico, with notes about other common varieties.'}
             </Text>
           )}
         </PageSection>

@@ -27,6 +27,7 @@ export const americanDirection =
 /** How everyone in a language speaks, before the character's own direction. */
 export const nativeDirection: Record<LanguageTrack, string> = {
   DE: 'Speak as a native speaker from Germany, in natural, modern standard German (Hochdeutsch) at a relaxed conversational pace. Use native German pronunciation for every word and name, including ü, ö, ä, ch and the r. Sound like a real person, not an announcer or a textbook recording.',
+  JA: 'Speak as a native speaker from Tokyo, in natural, modern standard Japanese at a relaxed conversational pace, with correct Tokyo pitch accent, long vowels and double consonants. Say foreign names and loanwords the Japanese way. Sound like a real person, not an announcer or a textbook recording.',
   ES: 'Speak as a native speaker from Mexico City, in natural, modern Mexican Spanish at a relaxed conversational pace. Use native Mexican pronunciation and intonation for every word and name. Sound like a real person, not an announcer or a textbook recording.',
   EN: 'Speak as a native speaker from southern England, in natural, modern British English at a relaxed conversational pace. Use natural British pronunciation, rhythm and weak forms. Sound like a real person, not an announcer or a textbook recording.',
 };
@@ -35,12 +36,67 @@ export const nativeDirection: Record<LanguageTrack, string> = {
 export const narrator: Record<LanguageTrack, Casting> = {
   DE: { voice: 'marin', direction: 'A friendly teacher saying a word or sentence clearly, once.' },
   ES: { voice: 'marin', direction: 'A friendly teacher saying a word or sentence clearly, once.' },
+  JA: { voice: 'marin', direction: 'A friendly teacher saying a word or sentence clearly, once.' },
   EN: { voice: 'marin', direction: 'A friendly teacher saying a word or sentence clearly, once.' },
 };
 
 const cast = (voice: Voice, direction: string): Casting => ({ voice, direction });
 
 export const characters: Record<LanguageTrack, Record<string, Casting>> = {
+  JA: {
+    Haru: cast(
+      'coral',
+      'Haru, a lively woman in her mid-twenties who plays guitar in a band. Warm, playful and quick to laugh.',
+    ),
+    Ken: cast(
+      'ash',
+      'Ken, a man in his twenties who works nights in a convenience store. Sleepy, dry and kind.',
+    ),
+    'Tanaka-san': cast(
+      'sage',
+      'Mrs Tanaka, the landlady, in her seventies. Gentle, polite and a little nosy. Slightly slower.',
+    ),
+    Taisho: cast(
+      'onyx',
+      'The owner and cook of a tiny ramen counter, in his fifties. Gruff, loud, impatient, and secretly soft-hearted. Rough Tokyo working-class manner.',
+    ),
+    Mia: cast(
+      'shimmer',
+      'Mia, a young Brazilian woman who has lived in Tokyo for two years and speaks good Japanese with a light accent.',
+    ),
+    Sam: cast('alloy', 'Sam, a calm adult who is new in Japan. Polite and clear.'),
+    Du: cast(
+      'alloy',
+      'An adult learner of Japanese at an everyday moment: friendly, natural and very clear.',
+    ),
+    Clerk: cast(
+      'marin',
+      'A convenience store clerk going through the same questions for the hundredth time today. Polite, bright and fast.',
+    ),
+    Staff: cast(
+      'nova',
+      'A friendly member of staff in a shop, café or station. Polite service voice.',
+    ),
+    Announcement: cast(
+      'marin',
+      'A Tokyo train announcement. Calm, clear, polite and evenly paced, as in a carriage.',
+    ),
+    Officer: cast(
+      'cedar',
+      'A neighbourhood police officer at a small police box. Friendly and slow.',
+    ),
+    Doctor: cast('verse', 'A calm doctor in his forties at a small clinic. Clear and reassuring.'),
+    Passerby: cast('echo', 'A helpful man in his thirties stopped on the street.'),
+    Kenji: cast(
+      'cedar',
+      'Kenji, the cook’s older brother, a cheerful regular in his sixties. Relaxed, curious and a little slow.',
+    ),
+    Ravi: cast(
+      'echo',
+      'Ravi, a shy young man from India on his first day in Japan. Careful beginner’s Japanese.',
+    ),
+    Yuki: cast('nova', 'Yuki, a colleague in her thirties. Friendly, tidy and polite.'),
+  },
   DE: {
     Lena: cast(
       'coral',

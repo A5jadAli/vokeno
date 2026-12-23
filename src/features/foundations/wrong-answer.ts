@@ -4,6 +4,8 @@
 
 import type { LanguageTrack } from '@/features/language/config';
 
+import { quote } from '@/features/japanese/text';
+
 import { allTrackLessons } from './catalog';
 
 type Phrase = { target: string; meaning: string; use: string };
@@ -12,7 +14,7 @@ const clean = (text: string) =>
   text
     .toLowerCase()
     .normalize('NFC')
-    .replace(/[¿¡?!.,;:“”"‘’'()…]/g, '')
+    .replace(/[¿¡?!.,;:“”"‘’'()…。、！？]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -37,7 +39,7 @@ function phrases(track: LanguageTrack) {
 }
 
 /** A quote that already ends a sentence ("Goodbye.") takes no second full stop after it. */
-const quoted = (text: string) => `“${text}”${/[.!?…]$/.test(text) ? '' : '.'}`;
+const quoted = (text: string) => `${quote(text)}${/[.!?…。！？]$/.test(text) ? '' : '.'}`;
 
 /** A short "use" line reads as a reason; a long one would bury the retry. */
 const shortUse = (use: string) => (use && use.length <= 80 ? ` ${use.replace(/\.?$/, '.')}` : '');
@@ -51,9 +53,9 @@ export function wrongChoiceMessage(track: LanguageTrack, option: string, retry: 
   const asTarget = target.get(clean(option));
   const asMeaning = asTarget ? undefined : meaning.get(clean(option));
   const why = asTarget
-    ? `“${asTarget.target}” means ${quoted(asTarget.meaning)}${shortUse(asTarget.use)}`
+    ? `${quote(asTarget.target)} means ${quoted(asTarget.meaning)}${shortUse(asTarget.use)}`
     : asMeaning && clean(asMeaning.target) !== clean(option)
-      ? `“${asMeaning.meaning}” would be ${quoted(asMeaning.target)}`
+      ? `${quote(asMeaning.meaning)} would be ${quoted(asMeaning.target)}`
       : '';
   return [why, retry].filter(Boolean).join(' ');
 }
@@ -61,6 +63,8 @@ export function wrongChoiceMessage(track: LanguageTrack, option: string, retry: 
 /** After a listening question: the whole line first, then only what the explanation adds to it. */
 export function heardMessage(audio: string, explanation: string) {
   if (explanation.toLowerCase().includes(audio.toLowerCase())) return explanation;
-  const adds = explanation.replace(/^You heard (?=“)/, '');
-  return /^“[^”]*”\.?$/.test(adds) ? `You heard “${audio}”` : `You heard “${audio}”\n${adds}`;
+  const adds = explanation.replace(/^You heard (?=[“「])/, '');
+  return /^[“「][^”」]*[”」]\.?$/.test(adds)
+    ? `You heard ${quote(audio)}`
+    : `You heard ${quote(audio)}\n${adds}`;
 }

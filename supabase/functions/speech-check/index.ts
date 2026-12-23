@@ -22,6 +22,10 @@ const languages = {
     code: 'es',
     prompt: 'Alguien que aprende español dice una frase corta. Palabra por palabra, con errores.',
   },
+  JA: {
+    code: 'ja',
+    prompt: '日本語を勉強している人が短い文を言います。間違いもそのまま書いてください。',
+  },
 } as const;
 type Language = (typeof languages)[keyof typeof languages];
 

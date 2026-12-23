@@ -7,6 +7,8 @@ import { spanishA1Lessons } from './spanish-a1';
 import { spanishA2Lessons } from './spanish-a2';
 import { spanishA1Units } from './spanish-a1-units';
 import { germanA1Units } from './german-a1-units';
+import { japaneseA1Units } from './japanese-a1-units';
+import { gradeJapanese, japaneseVariant, soundsOf } from '@/features/japanese/text';
 import type { ClassicLesson, FoundationLesson, LessonLevel, LessonTrack } from './types';
 
 export type {
@@ -36,6 +38,7 @@ export const foundationLessons: FoundationLesson[] = [
   ...spanishA1Units,
   ...spanishA1Lessons,
   ...spanishA2Lessons,
+  ...japaneseA1Units,
 ];
 
 export const levelOrder: LessonLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
@@ -88,7 +91,7 @@ export function normaliseFoundationAnswer(value: string, { ignoreAccents = false
     .replace(/ö/g, 'oe')
     .replace(/ü/g, 'ue')
     .replace(/['’‘`]/g, '')
-    .replace(/[.,!?¿¡;:„“”"«»–—-]/g, ' ')
+    .replace(/[.,!?¿¡;:„“”"«»–—。、！？-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -97,10 +100,23 @@ export type WritingGrade =
   | { status: 'correct' }
   /** Right words, missing or wrong accents. Accepted, with the accented form to notice. */
   | { status: 'accents'; expected: string }
+  /** Right Japanese words with a long vowel typed short. Accepted, and shown. */
+  | { status: 'long-vowels'; expected: string }
   | { status: 'close' }
   | { status: 'wrong' };
 
 export function gradeFoundationWriting(lesson: WritingTarget, value: string): WritingGrade {
+  if (lesson.track === 'JA') {
+    const graded = lesson.writing.accepted.map((item) => ({
+      item,
+      grade: gradeJapanese(item, value),
+    }));
+    if (graded.some(({ grade }) => grade === 'correct')) return { status: 'correct' };
+    const long = graded.find(({ grade }) => grade === 'long-vowels');
+    if (long) return { status: 'long-vowels', expected: long.item };
+    if (japaneseVariant(lesson.writing.accepted, value)) return { status: 'correct' };
+    return isNearMiss(lesson, value) ? { status: 'close' } : { status: 'wrong' };
+  }
   const answer = normaliseFoundationAnswer(value);
   if (!answer) return { status: 'wrong' };
   if (lesson.writing.accepted.some((item) => normaliseFoundationAnswer(item) === answer))
@@ -118,11 +134,18 @@ export function gradeFoundationWriting(lesson: WritingTarget, value: string): Wr
 
 export function checkFoundationWriting(lesson: WritingTarget, value: string) {
   const grade = gradeFoundationWriting(lesson, value).status;
-  return grade === 'correct' || grade === 'accents';
+  return grade === 'correct' || grade === 'accents' || grade === 'long-vowels';
 }
 
 /** True when an answer is not accepted but is within two letters of an accepted one. */
 export function isNearMiss(lesson: WritingTarget, value: string) {
+  if (lesson.track === 'JA') {
+    const said = soundsOf(value);
+    return (
+      said.length >= 5 &&
+      lesson.writing.accepted.some((item) => editDistance(soundsOf(item), said, 2) <= 2)
+    );
+  }
   // Spanish accents are graded separately, so they should not count as typos here.
   const options = { ignoreAccents: lesson.track === 'ES' };
   const answer = normaliseFoundationAnswer(value, options);

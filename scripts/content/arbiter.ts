@@ -4,6 +4,7 @@
 // an earlier version; the author has answered them since. Each of the three models now judges,
 // on its own, whether each finding is still a real defect in the unit as it stands. Two votes
 // uphold a finding. The command fails while any finding is upheld.
+import { languageDetails } from '../../src/features/language/config';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { contentVersion } from '../../src/features/foundations/progress';
 import { knownBefore, renderUnit, upheldBy, unitSessions, type Vote } from './lib';
@@ -35,7 +36,7 @@ const findings = panel.results
   .flatMap(({ role, findings: list }) => list.map((finding) => ({ role, ...finding })))
   .filter((finding) => finding.severity !== 'minor' && finding.confidence !== 'low');
 
-const language = { DE: 'German', ES: 'Spanish', EN: 'English' }[sessions[0].track];
+const language = languageDetails[sessions[0].track].name;
 const system = `You are one of three independent judges of one unit of a mobile ${language} course for adults, explained in English.
 
 Reviewers raised the numbered findings below about an EARLIER version of the unit. The author has revised the unit since. The unit shown is the CURRENT version. For each finding, decide whether it is still a real defect in the current unit.

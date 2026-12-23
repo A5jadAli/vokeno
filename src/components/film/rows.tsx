@@ -3,6 +3,7 @@ import { Children, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
+import { Line } from '@/components/line';
 import {
   FontSize,
   IconSize,
@@ -14,6 +15,8 @@ import {
   Stroke,
   VokaFonts,
 } from '@/constants/theme';
+
+import { written } from '@/features/japanese/text';
 
 import { SwitchTrack } from './choices';
 import { PressableFace } from './press';
@@ -120,7 +123,7 @@ export function GroupRow({
       <RowText meta={meta} title={title} titleStyle={styles.groupTitle} />
     </>
   );
-  const label = meta ? `${title}, ${meta}` : title;
+  const label = written(meta ? `${title}, ${meta}` : title);
   if (onSwitch)
     return (
       <PressableFace
@@ -167,7 +170,7 @@ function RowText({
 }) {
   return (
     <View style={styles.text}>
-      <Text style={titleStyle}>{title}</Text>
+      <Line style={titleStyle}>{title}</Line>
       {meta ? <Text style={styles.meta}>{meta}</Text> : null}
     </View>
   );

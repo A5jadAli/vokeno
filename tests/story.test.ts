@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { characters } from '@/features/audio/voices';
 import { getTrackLessons } from '@/features/foundations/catalog';
 import { freshFoundationEntry } from '@/features/foundations/progress';
+import type { LanguageTrack } from '@/features/language/config';
 import { learnerVoice, storiesFor } from '@/features/story/catalog';
 import {
   endingKey,
@@ -15,10 +16,12 @@ import {
 import type { StoryReply, StoryTurn } from '@/features/story/types';
 
 const stories = storiesFor('DE');
+const every = [...stories, ...storiesFor('JA')];
 const turnOf = (number: number, id: string) =>
   stories[number - 1].turns.find((turn) => turn.id === id)!;
 /** What a learner might really say: open patterns get a word of their own. */
-const aloud = (line: string) => line.replace(/\*/g, 'Banane');
+const aloud = (line: string, track: LanguageTrack) =>
+  line.replace(/\*/g, track === 'JA' ? 'ファティマ' : 'Banane');
 
 describe('the spoken story', () => {
   it('has one episode for each German A1 unit, in course order', () => {
@@ -33,7 +36,15 @@ describe('the spoken story', () => {
     expect(after).toEqual(units.filter((unit) => unit !== 'de-a1-u27'));
   });
 
-  for (const story of stories)
+  it('has eight Japanese episodes, each after a session of the course, in course order', () => {
+    const path = getTrackLessons('JA').map((lesson) => lesson.id);
+    const places = storiesFor('JA').map((story) => path.indexOf(story.after));
+    expect(places).toHaveLength(8);
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+  });
+
+  for (const story of every)
     it(`${story.id} can be played to every ending`, () => {
       const reached = new Set<string>();
       const seen = new Set<string>();
@@ -61,11 +72,11 @@ describe('the spoken story', () => {
 
   it('understands every accepted way of saying each reply', () => {
     const missed: string[] = [];
-    for (const story of stories)
+    for (const story of every)
       for (const turn of story.turns)
         for (const reply of turn.replies)
           for (const line of [reply.say, ...reply.also]) {
-            const judged = judgeReply(turn, aloud(line), 'DE');
+            const judged = judgeReply(turn, aloud(line, story.track), story.track);
             if (judged.kind !== 'clear' || judged.reply !== reply)
               missed.push(`${story.id} ${turn.id}: “${line}” was ${judged.kind}`);
           }
@@ -74,11 +85,11 @@ describe('the spoken story', () => {
 
   it('catches each planned slip once, with its reason', () => {
     const missed: string[] = [];
-    for (const story of stories)
+    for (const story of every)
       for (const turn of story.turns)
         for (const reply of turn.replies) {
           if (!reply.slip) continue;
-          const judged = judgeReply(turn, reply.slip.said, 'DE');
+          const judged = judgeReply(turn, reply.slip.said, story.track);
           if (judged.kind !== 'fix' || judged.reply !== reply)
             missed.push(`${story.id} ${turn.id}: “${reply.slip.said}” was ${judged.kind}`);
         }
@@ -86,7 +97,7 @@ describe('the spoken story', () => {
   });
 
   it('gives every turn a real choice, a hint and lines a beginner can hold in the head', () => {
-    for (const story of stories)
+    for (const story of every)
       for (const turn of story.turns) {
         const where = `${story.id} ${turn.id}`;
         expect([where, turn.replies.length >= 1]).toEqual([where, true]);
@@ -105,14 +116,14 @@ describe('the spoken story', () => {
         }
       }
     // Real choices are the point: a story of single replies is a dialogue to read out.
-    const turns = stories.flatMap((story) => story.turns);
+    const turns = every.flatMap((story) => story.turns);
     expect(turns.filter((turn) => turn.replies.length > 1).length / turns.length).toBeGreaterThan(
       0.9,
     );
   });
 
   it('gives everyone who speaks a voice of their own', () => {
-    for (const story of stories) {
+    for (const story of every) {
       const cast = [
         ...new Set(
           story.turns.flatMap((turn) =>
@@ -121,14 +132,14 @@ describe('the spoken story', () => {
         ),
         learnerVoice,
       ];
-      for (const who of cast) expect([who, who in characters.DE]).toEqual([who, true]);
+      for (const who of cast) expect([who, who in characters[story.track]]).toEqual([who, true]);
       for (const turn of story.turns)
         for (const reply of turn.replies) {
           const together = [
             ...new Set([...turn.lines, ...reply.then].map((line) => line.who)),
             learnerVoice,
           ];
-          const voices = together.map((who) => characters.DE[who].voice);
+          const voices = together.map((who) => characters[story.track][who].voice);
           expect([story.id, turn.id, together, new Set(voices).size]).toEqual([
             story.id,
             turn.id,
@@ -148,6 +159,16 @@ describe('listening to the learner', () => {
     expect(judgeReply(turn, 'Ich heiße Fatima', 'DE').kind).toBe('clear');
     // The name is missing, so they are not finished.
     expect(judgeReply(turn, 'Ich heiße', 'DE').kind).toBe('almost');
+  });
+
+  it('hears Japanese as it is transcribed: no spaces, and numbers as digits', () => {
+    const [first, , third] = storiesFor('JA');
+    expect(judgeReply(first.turns[0], 'はじめまして。ファティマです。', 'JA').kind).toBe('clear');
+    expect(judgeReply(first.turns[0], 'です。', 'JA').kind).toBe('almost');
+    expect(judgeReply(third.turns[0], '今何時ですか', 'JA').kind).toBe('clear');
+    expect(judgeReply(storiesFor('JA')[6].turns[1], '1日3回飲んでください。', 'JA').kind).toBe(
+      'clear',
+    );
   });
 
   it('shows what was missing when most of it was there, and asks again when nothing fits', () => {

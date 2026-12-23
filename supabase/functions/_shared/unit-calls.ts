@@ -4,7 +4,7 @@
 // accepts call ids defined here; the app never sends instructions of its own.
 
 export type UnitCallPhrase = {
-  /** The phrase as taught. */
+  /** The phrase as taught; Japanese carries its readings: {駅|えき}. */
   say: string;
   /** Normalised fragments (lower case, no accents or punctuation); any one counts as used. */
   match: string[];
@@ -12,7 +12,7 @@ export type UnitCallPhrase = {
 
 export type UnitCall = {
   id: string;
-  track: 'ES' | 'DE' | 'EN';
+  track: 'ES' | 'DE' | 'EN' | 'JA';
   /** The unit this call follows, as its step lessons name it (es-a1-u6). */
   unitId: string;
   unitNumber: number;
@@ -310,19 +310,208 @@ export const unitCalls: UnitCall[] = [
       phrase('¿Tiene cambio?', 'tiene cambio'),
     ],
   },
+  {
+    id: 'ja-a1-u1',
+    track: 'JA',
+    unitId: 'ja-a1-u1',
+    unitNumber: 1,
+    level: 'A1',
+    title: 'Meet Haru',
+    character: 'Haru',
+    persona:
+      'Haru, a lively flatmate in her twenties who plays guitar in a band. Warm, playful, polite enough for a first meeting.',
+    scene:
+      'It is the learner’s first evening in the shared house in Koenji, Tokyo. Meet at the front door, exchange names, say the lines that belong to a first meeting, then go in.',
+    learnerGoal: 'Greet Haru, say their name, say it is nice to meet her, and say goodnight.',
+    twist:
+      'Get the learner’s name slightly wrong once and check it as a question (「…さんですか」), so they have to say no or yes. Do not ask where they are from; that comes in the next unit.',
+    phrases: [
+      phrase('こんばんは。', 'こんばんは', '今晩は'),
+      phrase('はじめまして。', 'はじめまして', '初めまして'),
+      phrase('サム です。', 'です'),
+      phrase('よろしく お{願|ねが}いします。', 'よろしくお願いします', 'よろしくおねがいします'),
+      phrase('はい、 そう です。', 'そうです'),
+      phrase('いいえ、 {違|ちが}います。', '違います', 'ちがいます'),
+      phrase('おやすみなさい。', 'おやすみなさい', 'お休みなさい'),
+    ],
+  },
+  {
+    id: 'ja-a1-u4',
+    track: 'JA',
+    unitId: 'ja-a1-u4',
+    unitNumber: 4,
+    level: 'A1',
+    title: 'Order from Taisho',
+    character: 'Taisho',
+    persona:
+      'Taisho, the gruff owner and cook of a tiny ramen counter in Koenji. Loud and impatient, but he cares whether it tastes good.',
+    scene:
+      'The learner sits down at your counter. Ask how many people, take the order, serve the ramen, ask how it is, and take the money at the end.',
+    learnerGoal:
+      'Say they are alone, order a ramen, ask for one more thing, say it was delicious and ask for the bill.',
+    twist:
+      'The first ramen they order has just run out: say ありません and let them order another. You have 味噌, 塩 and 醤油 ramen, 餃子, ビール and お水. One thing costs 900 yen.',
+    phrases: [
+      phrase('{一人|ひとり} です。', '一人です', 'ひとりです', '1人です'),
+      phrase('{味噌|みそ}ラーメン お{願|ねが}いします。', 'ラーメン'),
+      phrase('{大盛|おおも}り で お{願|ねが}いします。', '大盛り', 'おおもり', '大盛'),
+      phrase('お{水|みず} お{願|ねが}いします。', 'お水', 'おみず', '水お願い'),
+      phrase('いただきます。', 'いただきます', '頂きます'),
+      phrase('おいしい です。', 'おいしい', '美味しい'),
+      phrase('お{会計|かいけい} お{願|ねが}いします。', 'お会計', 'おかいけい'),
+      phrase('ごちそうさまでした。', 'ごちそうさま', 'ご馳走様'),
+    ],
+  },
+  {
+    id: 'ja-a1-u8',
+    track: 'JA',
+    unitId: 'ja-a1-u8',
+    unitNumber: 8,
+    level: 'A1',
+    title: 'Ask the police box',
+    character: 'Officer',
+    addressedAs: 'the officer',
+    persona:
+      'a friendly neighbourhood police officer at the small police box near Koenji station. Slow and helpful.',
+    scene:
+      'The learner is lost and comes to your police box. Find out where they want to go and explain the way in two or three short steps.',
+    learnerGoal:
+      'Get attention politely, ask where a place is, repeat the way back, ask if it is far, and say thank you.',
+    twist:
+      'When they repeat the way, get one direction wrong yourself on the second explanation (left instead of right), so they have to check it with ですね or ask again. Then put it right.',
+    phrases: [
+      phrase('すみません。', 'すみません', '済みません'),
+      phrase('{駅|えき} は どこ です か。', 'どこですか', 'どこにありますか'),
+      phrase('まっすぐ です ね。', 'まっすぐ', '真っ直ぐ'),
+      phrase('{右|みぎ} です か。', '右', 'みぎ'),
+      phrase('{左|ひだり} です か。', '左', 'ひだり'),
+      phrase('{近|ちか}い です か。', '近い', 'ちかい', '遠い', 'とおい'),
+      phrase('もう {一度|いちど} お{願|ねが}いします。', 'もう一度', 'もういちど'),
+      phrase('ありがとう ございます。', 'ありがとう'),
+    ],
+  },
+  {
+    id: 'ja-a1-u15',
+    track: 'JA',
+    unitId: 'ja-a1-u15',
+    unitNumber: 15,
+    level: 'A1',
+    title: 'Make a plan with Yuki',
+    character: 'Yuki',
+    persona:
+      'Yuki, a friendly colleague in her thirties, tidy and polite, who loves films and cafés.',
+    scene:
+      'Yuki phones at the weekend. The learner invites her to something, and together you settle the day, the time and the place.',
+    learnerGoal:
+      'Invite Yuki, understand that one day does not suit her, agree on a day, a time and a place.',
+    twist:
+      'Refuse the first day only with 「…はちょっと…」 and wait, so the learner has to understand the no and suggest another day. Never say いいえ.',
+    phrases: [
+      phrase('もしもし。', 'もしもし'),
+      phrase('{一緒|いっしょ} に {行|い}きません か。', 'ませんか'),
+      phrase('{日曜日|にちようび} は どう です か。', 'はどうですか'),
+      phrase('{残念|ざんねん} です。', '残念', 'ざんねん'),
+      phrase('{何時|なんじ} が いい です か。', '何時', 'なんじ'),
+      phrase('どこ で {会|あ}いましょう か。', '会いましょう', 'あいましょう'),
+      phrase('{楽|たの}しみ です。', '楽しみ', 'たのしみ'),
+      phrase('じゃあ、 また。', 'じゃあまた', 'じゃまた'),
+    ],
+  },
+  {
+    id: 'ja-a1-u20',
+    track: 'JA',
+    unitId: 'ja-a1-u20',
+    unitNumber: 20,
+    level: 'A1',
+    title: 'See the doctor',
+    character: 'Doctor',
+    addressedAs: 'the doctor',
+    persona: 'a calm doctor in his forties at a small clinic. Clear and reassuring.',
+    scene:
+      'This is a role-play for a language lesson. The learner plays a patient with a light cold. Ask what is the matter and since when, allow and forbid one small thing, and say when to take the medicine. Give no real medical advice; if the learner says they are really ill, say in English that this is only practice and that they should see a real doctor.',
+    learnerGoal:
+      'Say what hurts, since when, ask if something is allowed, and check when to take the medicine.',
+    twist:
+      'Say how often to take the medicine quickly the first time, so the learner has to ask you to say it once more or slowly.',
+    phrases: [
+      phrase('{頭|あたま} が {痛|いた}い です。', '痛い', 'いたい'),
+      phrase('{熱|ねつ} が あります。', '熱があります', 'ねつがあります', '熱あります'),
+      phrase('{昨日|きのう} から です。', 'からです'),
+      phrase(
+        'お{風呂|ふろ} に {入|はい}って も いい です か。',
+        'てもいいですか',
+        'でもいいですか',
+      ),
+      phrase('もう {一度|いちど} お{願|ねが}いします。', 'もう一度', 'もういちど', 'ゆっくり'),
+      phrase(
+        'ご{飯|はん} の {後|あと} です か。',
+        '後ですか',
+        'あとですか',
+        '前ですか',
+        'まえですか',
+      ),
+      phrase('ありがとう ございます。', 'ありがとう'),
+    ],
+  },
+  {
+    id: 'ja-a1-u24',
+    track: 'JA',
+    unitId: 'ja-a1-u24',
+    unitNumber: 24,
+    level: 'A1',
+    title: 'The guest beside you',
+    character: 'Kenji',
+    persona:
+      'Kenji, a cheerful man in his sixties who has eaten at this ramen counter for thirty years and likes talking to people.',
+    scene:
+      'The learner sits down next to you at a small ramen counter. Have a real first conversation: where they are from, why they came to Japan or learn Japanese, what they like, what they did lately, and what they want to do.',
+    learnerGoal:
+      'Hold the conversation: open it, answer in short sentences, ask questions back, react, give an opinion and say goodbye.',
+    twist:
+      'Stop asking after your third question and only react (「へえ、そうですか。」), so that the learner has to ask you something. Answer honestly and shortly, then go on.',
+    phrases: [
+      phrase(
+        'ここ、 {空|あ}いて います か。',
+        '空いていますか',
+        'あいていますか',
+        '空いてますか',
+        'あいてますか',
+      ),
+      phrase('カナダ から {来|き}ました。', 'から来ました', 'からきました'),
+      phrase('よく ここ に {来|き}ます か。', 'よくここに', 'よく来ますか', 'よくきますか'),
+      phrase('{趣味|しゅみ} は {何|なん} です か。', '趣味', 'しゅみ'),
+      phrase('おいしい と {思|おも}います。', 'と思います', 'とおもいます'),
+      phrase('へえ、 すごい です ね。', 'すごいですね', '凄いですね', 'そうですか', 'いいですね'),
+      phrase('また {会|あ}いましょう。', '会いましょう', 'あいましょう'),
+    ],
+  },
 ];
 
 export const getUnitCall = (id: unknown) =>
   typeof id === 'string' ? unitCalls.find((call) => call.id === id) : undefined;
 
-/** Lower case, no accents or punctuation, single spaces: how phrases are matched. */
+/** Japanese as people write it, without the readings and spaces the lessons add. */
+export const plainly = (text: string) =>
+  text
+    .replace(/\{([^|{}]*)\|[^{}]*\}/g, '$1')
+    .replace(/(?<=[\u3000-\u30ff\u3400-\u9fff？！]) (?=[\u3000-\u30ff\u3400-\u9fff…])/g, '');
+
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff々]/g;
+
+/**
+ * Lower case, no accents or punctuation, single spaces: how phrases are matched. Japanese has no
+ * spaces between words, so there every character stands alone and a phrase is found inside a line.
+ */
 export function normaliseSpeech(text: string) {
-  return ` ${text
+  return ` ${plainly(text)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .normalize('NFC')
+    .replace(/・/g, ' ')
+    .replace(JAPANESE, ' $& ')
     .toLowerCase()
     .replace(/['’]/g, '')
-    .replace(/[¿?¡!.,;:"“”()]/g, ' ')
+    .replace(/[¿?¡!.,;:"“”()。、！？「」…〜]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()} `;
 }
@@ -332,9 +521,12 @@ export const REVIEW_MIN_WORDS = 6;
 
 const heard = (text: string) => normaliseSpeech(text).replace(/,/g, ' ').replace(/\s+/g, ' ');
 
-/** How many words the learner said across their turns. */
-export const learnerWords = (learnerTurns: string[]) =>
-  heard(learnerTurns.join(' ')).trim().split(' ').filter(Boolean).length;
+/** How many words the learner said across their turns. Japanese: about five characters to two words. */
+export const learnerWords = (learnerTurns: string[]) => {
+  const parts = heard(learnerTurns.join(' ')).trim().split(' ').filter(Boolean);
+  const characters = parts.filter((part) => part.search(JAPANESE) === 0).length;
+  return parts.length - characters + Math.floor(characters * 0.4);
+};
 
 type RawReview = {
   corrections: { said: string; better: string; why: string }[];
@@ -371,7 +563,7 @@ export function unitCallOpening(call: UnitCall, reference: 'en-GB' | 'en-US' = '
     return `Speak only ${language}, slowly and simply for an A1 beginner. Play ${call.persona} Scene: ${call.scene} ${firstTurn}`;
   }
   const language =
-    call.track === 'ES' ? 'Mexican Spanish' : call.track === 'DE' ? 'German' : 'English';
+    call.track === 'ES' ? 'Mexican Spanish' : call.track === 'DE' ? 'German' : 'Japanese';
   return `Speak only ${language}, slowly and simply for an ${call.level} beginner. Start the scene now as ${call.character}: ${call.scene} Greet the learner in character in one short sentence and ask your first question.`;
 }
 
@@ -419,7 +611,7 @@ export function unitCallBrief(call: UnitCall, memory: CoachMemory) {
     : '';
   return [
     `This is a three-minute practice call right after the learner finished Unit ${call.unitNumber} of their A1 course. Play ${call.persona} Scene: ${call.scene} The learner’s goal: ${call.learnerGoal}`,
-    `Steer the conversation so the learner gets a natural reason to say each of these, in any order: ${call.phrases.map((p) => p.say).join(' | ')}. Never ask them to repeat a list or read phrases aloud; create situations instead. Stay within the language of the course so far; a little extra is fine if you make the meaning clear.`,
+    `Steer the conversation so the learner gets a natural reason to say each of these, in any order: ${call.phrases.map((p) => plainly(p.say)).join(' | ')}. Never ask them to repeat a list or read phrases aloud; create situations instead. Stay within the language of the course so far; a little extra is fine if you make the meaning clear.`,
     `Twist: ${call.twist}`,
     call.track === 'EN'
       ? 'This is supported practice, not an assessment. Reply to the meaning first. If an error blocks meaning, give one brief model in simple English and invite a retry. Accept clear short replies, contractions and valid American/British alternatives. Do not correct accent alone or demand every target phrase. Teach no new essential language during the twist. Once the goal and one changed detail have been handled, close naturally; do not fill three minutes with new questions. Do not introduce questions about likes, hobbies, reasons or routines in these first three units unless the learner introduces them. Use only the stated scene and supplied language for questions the learner must answer.'
@@ -430,8 +622,11 @@ export function unitCallBrief(call: UnitCall, memory: CoachMemory) {
     call.track === 'EN'
       ? 'Final turn rules for this English pilot: ask at most ONE question per turn, then STOP. Do not answer your own question or give the model answer before the learner tries. Offer a model only when the learner asks for help or has failed to convey the same detail twice. The deliberate wrong confirmation must be a single question, followed by silence for the learner to correct it. After their correction, acknowledge it; do not immediately add another task. Answer a question the learner asks before requesting anything else. Keep each turn short, usually under 15 words. Once the task is handled, say a simple goodbye using taught language. Do not add a new topic, a long explanation, a recap, or idioms to fill time.'
       : '',
-    call.track === 'DE'
-      ? 'Final turn rules for this German call: one or two short sentences per turn, usually under 15 words, with at most ONE question, then STOP and wait. Never answer your own question, never say the learner’s line for them, and never explain what will be practised. Offer a model answer only when the learner asks for help or has failed to say the same thing twice. When they ask what a word means or how to say it, answer that first, in a few words. When they ask you to slow down, say your last sentence again, slower and simpler. When they say goodbye, say goodbye in one sentence and stop.'
+    call.track === 'DE' || call.track === 'JA'
+      ? 'Final turn rules for this call: one or two short sentences per turn, usually under 15 words, with at most ONE question, then STOP and wait. Never answer your own question, never say the learner’s line for them, and never explain what will be practised. Offer a model answer only when the learner asks for help or has failed to say the same thing twice. When they ask what a word means or how to say it, answer that first, in a few words. When they ask you to slow down, say your last sentence again, slower and simpler. When they say goodbye, say goodbye in one sentence and stop.'
+      : '',
+    call.track === 'JA'
+      ? 'Speak polite Japanese (です, ます) as this person really would, with the words of a first course and no keigo beyond what the phrases show. The learner cannot read what you say, so numbers, times and places must be clear by ear. Never use more than one new word per turn. A dropped は, が or を is normal in speech: do not correct it.'
       : '',
     call.id === 'en-a1-u2'
       ? 'Unit 2 sequence: ask a name, origin and current home only if not already given, one question per turn. Check the home once with the wrong city. Wait for the correction without providing it. Answer a question asked back, then close. Accept work or study information if volunteered; do not add another question about work, reasons or preferences.'

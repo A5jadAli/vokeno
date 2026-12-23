@@ -15,6 +15,9 @@ import { type CoachTone, useCoachingStore } from '@/features/coaching/store';
 import { useSoundSettings } from '@/features/feedback/sounds';
 import { remindersSupported } from '@/features/habits/reminder-scheduler';
 import { downloadAvailableUpdate, restartWithDownloadedUpdate } from '@/features/updates/ota';
+import { useReadingHelp } from '@/features/japanese/reader';
+import type { ReadingHelp } from '@/features/japanese/text';
+import { useSelectedLanguage } from '@/features/language/selection';
 import appConfig from '../../app.json';
 
 const toneOptions: { description: string; label: string; value: CoachTone }[] = [
@@ -31,6 +34,16 @@ const toneOptions: { description: string; label: string; value: CoachTone }[] = 
   },
 ];
 
+const readingOptions: { description: string; label: string; value: ReadingHelp }[] = [
+  {
+    description: 'Until you have learned a word’s characters. Recommended',
+    label: 'Only when I need it',
+    value: 'fade',
+  },
+  { description: 'Under every word', label: 'Always', value: 'always' },
+  { description: 'Japanese characters only', label: 'Never', value: 'never' },
+];
+
 /** Settings (S38): the reminder, sounds, the coach's tone, the account and the app. */
 export default function SettingsScreen() {
   const router = useRouter();
@@ -39,6 +52,9 @@ export default function SettingsScreen() {
   const setCoachTone = useCoachingStore((state) => state.setCoachTone);
   const answerSounds = useSoundSettings((state) => state.answerSounds);
   const setAnswerSounds = useSoundSettings((state) => state.setAnswerSounds);
+  const [track] = useSelectedLanguage();
+  const readingHelp = useReadingHelp((state) => state.help);
+  const setReadingHelp = useReadingHelp((state) => state.setHelp);
   const [checking, setChecking] = useState(false);
   const [accountPending, setAccountPending] = useState(false);
   const version = Application.nativeApplicationVersion ?? appConfig.expo.version;
@@ -144,6 +160,20 @@ export default function SettingsScreen() {
           />
         ))}
       </PageSection>
+
+      {track === 'JA' ? (
+        <PageSection title="Japanese in our letters">
+          {readingOptions.map((option) => (
+            <RadioRow
+              description={option.description}
+              key={option.value}
+              label={option.label}
+              onPress={() => setReadingHelp(option.value)}
+              selected={readingHelp === option.value}
+            />
+          ))}
+        </PageSection>
+      ) : null}
 
       <PageSection title="Account">
         <Group>

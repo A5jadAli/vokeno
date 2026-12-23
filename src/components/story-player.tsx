@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -26,6 +26,7 @@ import {
   StepName,
   TextButton,
 } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import { ScenePlayer } from '@/components/scene-player';
 import { SessionFooter } from '@/components/session-footer';
 import { TakeBar } from '@/components/speaking-practice';
@@ -37,6 +38,8 @@ import { storyLines } from '@/features/audio/inventory';
 import { useLessonAudio, type LessonAudio } from '@/features/audio/use-lesson-audio';
 import { useCoachingStore } from '@/features/coaching/store';
 import { haptic } from '@/features/feedback/haptics';
+import { useReader } from '@/features/japanese/reader';
+import { explainAll } from '@/features/japanese/text';
 import type { LanguageTrack } from '@/features/language/config';
 import { learnerVoice, storiesFor } from '@/features/story/catalog';
 import {
@@ -70,7 +73,12 @@ const LISTEN_FIRST_FROM = 4;
  * One episode, one exchange at a time: someone speaks, the learner answers aloud, and what they
  * say decides what happens. Never scored and never blocked: at most one small fix, then on.
  */
-export function StoryPlayer({ story }: { story: Story }) {
+export function StoryPlayer({ story: source }: { story: Story }) {
+  const reader = useReader();
+  const story = useMemo(
+    () => (source.track === 'JA' ? explainAll(source, reader) : source),
+    [reader, source],
+  );
   const speech = useLessonAudio(story.track);
   const { prefetch, stop } = speech;
   const [moment, setMoment] = useState<Moment>({ at: 'opening' });
@@ -323,7 +331,9 @@ function Missed({ result }: { result: Extract<Judgement, { kind: 'almost' | 'los
 function Model({ text, speech }: { text: string; speech: LessonAudio }) {
   return (
     <View style={styles.model}>
-      <Text style={[paperText.strong, styles.grow]}>{text}</Text>
+      <View style={styles.grow}>
+        <Line style={paperText.strong}>{text}</Line>
+      </View>
       <AudioIconButton
         label={`Hear: ${text}`}
         onPaper

@@ -49,6 +49,7 @@ const ratingColor = {
 
 const keyboardTip = {
   DE: 'Tip: add German to your phone’s keyboard languages. You get ä, ö, ü and ß, and English autocorrect stops changing German words (for example im → I’m).',
+  JA: 'Tip: add Japanese to your phone’s keyboard languages.',
   ES: 'Tip: add Spanish to your phone’s keyboard languages. You get á, é, ñ, ¿ and ¡, and English autocorrect stops changing Spanish words (for example que → queue).',
 } as const;
 

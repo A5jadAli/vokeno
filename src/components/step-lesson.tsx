@@ -1,5 +1,5 @@
 import { type Href, useFocusEffect, useRouter } from 'expo-router';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -38,6 +38,7 @@ import {
   StepName,
   TextButton,
 } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import { ListeningPrompt } from '@/components/listening-prompt';
 import { SessionFooter } from '@/components/session-footer';
 import { SpeakingPractice, TakeBar } from '@/components/speaking-practice';
@@ -81,6 +82,18 @@ import {
   type FoundationEntry,
 } from '@/features/foundations/progress';
 import { isGradedStep, type Skill, unitName, usesRetake } from '@/features/foundations/types';
+import { toKana } from '@/features/japanese/kana';
+import { StepsDone, useReader } from '@/features/japanese/reader';
+import {
+  explain,
+  explainStep,
+  inline,
+  isJapanese,
+  quote,
+  romaji,
+  written,
+  sameJapaneseWords,
+} from '@/features/japanese/text';
 import { heardMessage, wrongChoiceMessage } from '@/features/foundations/wrong-answer';
 import { useHabits } from '@/features/habits/use-habits';
 import { CHECKPOINT_PASS_MARK } from '@/features/journey/checkpoints';
@@ -96,6 +109,7 @@ const keyboardNote = {
   DE: 'Capitals and punctuation don’t count. No ß or umlauts? Type ss, ae, oe or ue.',
   EN: 'Punctuation and capital letters are not marked.',
   ES: 'Capitals and punctuation don’t count. Missing accents are fine; ñ counts.',
+  JA: 'Type the sounds in English letters. No Japanese keyboard needed. Answer politely, with です and ます.',
 } as const;
 
 /** How each exercise works is said in the first three lessons only; after that it is known. */
@@ -287,70 +301,75 @@ export function StepLessonPlayer({ lesson }: { lesson: StepLesson }) {
     .filter((name) => name !== 'Alex' && faceFor(lesson.track, name))
     .at(-1);
   const face = named ?? (step?.kind === 'speak' ? lastSpeaker : undefined);
+  const stepsDone = useMemo(() => steps.slice(0, index), [index, steps]);
 
   return (
     <ScreenTrack track={lesson.track}>
-      <AppScreen
-        backgroundColor={step ? undefined : Palette.black}
-        footer={footer}
-        keyboardAware
-        scrollKey={index}
-        showNav={false}
-      >
-        {step ? <LessonTopBar label={`${index + 1}/${steps.length}`} progress={progress} /> : null}
-        <View style={styles.body}>
-          <FlowNotice>{speech.error}</FlowNotice>
-          {index === 0 && step && step.kind !== 'scene' ? (
-            <View style={styles.intro}>
-              <StepName>{`${unitName(lesson.unit)} · ${lesson.session}`}</StepName>
-              <Text accessibilityRole="header" style={lessonText.title}>
-                {lesson.title}
-              </Text>
-              <Text style={lessonText.lead}>{lesson.outcome}</Text>
-            </View>
-          ) : null}
+      <StepsDone value={stepsDone}>
+        <AppScreen
+          backgroundColor={step ? undefined : Palette.black}
+          footer={footer}
+          keyboardAware
+          scrollKey={index}
+          showNav={false}
+        >
           {step ? (
-            <Animated.View entering={FadeIn.duration(180)} key={`${index}-${attemptKey}`}>
-              <StepView
-                draft={entry.draft}
-                face={face}
-                languageName={languageName}
-                lesson={lesson}
-                mistakes={mistakes}
-                onDraft={(draft) => {
-                  setResult(null);
-                  update({ draft: draft.slice(0, foundationDraftLimit(lesson, index)) });
-                }}
-                onHelp={() => markFirstTry(false)}
-                opening={index === 0}
-                report={report}
-                result={result}
-                setReady={setReady}
-                setResult={setResult}
-                speech={speech}
-                step={step}
-              />
-            </Animated.View>
-          ) : lastAttempt ? (
-            <Complete
-              correct={lastAttempt.correctFirstTry}
-              graded={graded}
-              lesson={lesson}
-              onRetry={retry}
-              results={
-                lesson.unit.checkpoint ? (
-                  <CheckpointResults
-                    firstTry={entry.firstTry}
-                    spoken={lastAttempt.spoken}
-                    steps={steps}
-                  />
-                ) : null
-              }
-              spoken={lastAttempt.spoken && steps.some((item) => item.kind === 'speak')}
-            />
+            <LessonTopBar label={`${index + 1}/${steps.length}`} progress={progress} />
           ) : null}
-        </View>
-      </AppScreen>
+          <View style={styles.body}>
+            <FlowNotice>{speech.error}</FlowNotice>
+            {index === 0 && step && step.kind !== 'scene' ? (
+              <View style={styles.intro}>
+                <StepName>{`${unitName(lesson.unit)} · ${lesson.session}`}</StepName>
+                <Text accessibilityRole="header" style={lessonText.title}>
+                  {lesson.title}
+                </Text>
+                <Text style={lessonText.lead}>{lesson.outcome}</Text>
+              </View>
+            ) : null}
+            {step ? (
+              <Animated.View entering={FadeIn.duration(180)} key={`${index}-${attemptKey}`}>
+                <StepView
+                  draft={entry.draft}
+                  face={face}
+                  languageName={languageName}
+                  lesson={lesson}
+                  mistakes={mistakes}
+                  onDraft={(draft) => {
+                    setResult(null);
+                    update({ draft: draft.slice(0, foundationDraftLimit(lesson, index)) });
+                  }}
+                  onHelp={() => markFirstTry(false)}
+                  opening={index === 0}
+                  report={report}
+                  result={result}
+                  setReady={setReady}
+                  setResult={setResult}
+                  speech={speech}
+                  step={step}
+                />
+              </Animated.View>
+            ) : lastAttempt ? (
+              <Complete
+                correct={lastAttempt.correctFirstTry}
+                graded={graded}
+                lesson={lesson}
+                onRetry={retry}
+                results={
+                  lesson.unit.checkpoint ? (
+                    <CheckpointResults
+                      firstTry={entry.firstTry}
+                      spoken={lastAttempt.spoken}
+                      steps={steps}
+                    />
+                  ) : null
+                }
+                spoken={lastAttempt.spoken && steps.some((item) => item.kind === 'speak')}
+              />
+            ) : null}
+          </View>
+        </AppScreen>
+      </StepsDone>
     </ScreenTrack>
   );
 }
@@ -375,13 +394,21 @@ type StepProps = {
 };
 
 /** One step of a lesson; the review shows single steps with it too. */
-export function StepView(props: StepProps) {
-  const { step } = props;
+export function StepView({ step: source, ...rest }: StepProps) {
+  const reader = useReader();
+  // Japanese inside the English gets its reading here, once for every kind of step.
+  const step = useMemo(
+    () => (rest.lesson.track === 'JA' ? explainStep(source, reader) : source),
+    [reader, rest.lesson.track, source],
+  );
+  const props = { ...rest, step };
   switch (step.kind) {
     case 'scene':
       return <SceneStep {...props} step={step} />;
     case 'teach':
       return <TeachStep {...props} step={step} />;
+    case 'kana':
+      return <KanaStep {...props} step={step} />;
     case 'rule':
       return <RuleStep {...props} step={step} />;
     case 'choose':
@@ -502,7 +529,7 @@ function TeachStep({ step, speech }: StepProps & { step: Of<'teach'> }) {
             style={[styles.newLine, index < step.items.length - 1 && styles.paperRule]}
           >
             <View style={styles.flex}>
-              <Text style={styles.target}>{item.target}</Text>
+              <Line style={styles.target}>{item.target}</Line>
               <Text style={styles.paperMeaning}>{item.meaning}</Text>
               {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
             </View>
@@ -525,6 +552,46 @@ function TeachStep({ step, speech }: StepProps & { step: Of<'teach'> }) {
   );
 }
 
+/**
+ * Characters to read (Japanese): the shape large, a picture for the memory, and a word the
+ * learner has already said aloud. The romaji under other lines goes once a character is taught.
+ */
+function KanaStep({ step, speech }: StepProps & { step: Of<'kana'> }) {
+  return (
+    <View style={styles.stack}>
+      <StepName>Read it</StepName>
+      <Text accessibilityRole="header" style={lessonText.prompt}>
+        {step.title}
+      </Text>
+      <PaperPage style={styles.lines}>
+        {step.items.map((item, index) => (
+          <View
+            key={item.kana}
+            style={[styles.newLine, index < step.items.length - 1 && styles.paperRule]}
+          >
+            <View style={styles.kanaCell}>
+              <Text style={styles.kana}>{item.kana}</Text>
+              <Text style={styles.kanaSound}>{item.sound}</Text>
+            </View>
+            <View style={styles.flex}>
+              <Text style={paperText.body}>{item.hook}</Text>
+              <Text style={styles.note}>
+                {`${written(item.word)} (${romaji(item.word)}): ${item.meaning}`}
+              </Text>
+            </View>
+            <AudioIconButton
+              label={`Hear: ${item.word}`}
+              onPaper
+              speech={speech}
+              text={item.word}
+            />
+          </View>
+        ))}
+      </PaperPage>
+    </View>
+  );
+}
+
 /** How it works (S9): the rule, its table and its examples on script paper. */
 function RuleStep({ step, speech }: StepProps & { step: Of<'rule'> }) {
   return (
@@ -539,8 +606,12 @@ function RuleStep({ step, speech }: StepProps & { step: Of<'rule'> }) {
           <View style={styles.table}>
             {step.table.map(([left, right]) => (
               <View key={left} style={styles.tableRow}>
-                <Text style={[paperText.meaning, styles.flex]}>{left}</Text>
-                <Text style={[paperText.strong, styles.flex]}>{right}</Text>
+                <View style={styles.flex}>
+                  <Line style={paperText.meaning}>{left}</Line>
+                </View>
+                <View style={styles.flex}>
+                  <Line style={paperText.strong}>{right}</Line>
+                </View>
               </View>
             ))}
           </View>
@@ -549,7 +620,9 @@ function RuleStep({ step, speech }: StepProps & { step: Of<'rule'> }) {
           <View style={styles.examples}>
             {step.examples.map((example) => (
               <View key={example} style={styles.example}>
-                <Text style={[paperText.strong, styles.flex]}>{example}</Text>
+                <View style={styles.flex}>
+                  <Line style={paperText.strong}>{example}</Line>
+                </View>
                 <AudioIconButton
                   label={`Hear: ${example}`}
                   onPaper
@@ -608,6 +681,7 @@ function ChooseStep({
       },
     });
   };
+  const reader = useReader();
   // A face only where there is room for it: nothing to read or play first, and few answers.
   const portrait =
     !step.context && !step.audio && step.options.length <= 3
@@ -646,7 +720,9 @@ function ChooseStep({
       </View>
       {result?.tone === 'wrong' ? (
         <View accessibilityLiveRegion="polite">
-          <WrongNote>{`${result.title}. ${result.message ?? 'Pick another answer.'}`}</WrongNote>
+          <WrongNote>
+            {explain(`${result.title}. ${result.message ?? 'Pick another answer.'}`, reader)}
+          </WrongNote>
         </View>
       ) : null}
     </View>
@@ -657,9 +733,9 @@ function ChooseStep({
 function Reading({ children }: { children: string }) {
   return (
     <PaperPage>
-      <Text selectable style={paperText.body}>
+      <Line selectable style={paperText.body}>
         {children}
-      </Text>
+      </Line>
     </PaperPage>
   );
 }
@@ -689,7 +765,9 @@ function BuildStep({
             check: () => {
               const answer = sentence(words);
               const correct = [solution, ...(step.also ?? [])].some(
-                (option) => normaliseFoundationAnswer(option) === answer,
+                (option) =>
+                  normaliseFoundationAnswer(option) === answer ||
+                  (lesson.track === 'JA' && sameJapaneseWords(option, words.join(' '))),
               );
               report(
                 correct,
@@ -697,7 +775,7 @@ function BuildStep({
                 correct
                   ? step.explanation
                   : mistakes >= 1
-                    ? `One right answer: ${solution}`
+                    ? `One right answer: ${isJapanese(solution) ? quote(solution) : solution}`
                     : 'Check the word order: where does the verb go?',
               );
               if (correct) void speech.play(words.join(' '), 0.85);
@@ -714,7 +792,7 @@ function BuildStep({
           <View
             accessibilityLabel={
               picked.length
-                ? `Your sentence: ${picked.map((tile) => tiles[tile]).join(' ')}`
+                ? `Your sentence: ${written(picked.map((tile) => tiles[tile]).join(' '))}`
                 : 'Your sentence is empty'
             }
             style={[
@@ -726,7 +804,7 @@ function BuildStep({
             {picked.length ? (
               picked.map((tile) => (
                 <Pressable
-                  accessibilityLabel={`Remove ${tiles[tile]}`}
+                  accessibilityLabel={`Remove ${written(tiles[tile])}`}
                   accessibilityRole="button"
                   disabled={locked}
                   hitSlop={{ top: space(2), bottom: space(2) }}
@@ -734,7 +812,7 @@ function BuildStep({
                   onPress={() => set(picked.filter((item) => item !== tile))}
                   style={styles.pickedWord}
                 >
-                  <Text style={styles.pickedText}>{tiles[tile]}</Text>
+                  <Line style={styles.pickedText}>{tiles[tile]}</Line>
                 </Pressable>
               ))
             ) : (
@@ -779,6 +857,9 @@ function TypeStep({
   onHelp,
 }: StepProps & { step: Of<'type'> }) {
   const newHere = useNewHere();
+  const reader = useReader();
+  // Japanese is typed in English letters; the kana it makes is shown as they go.
+  const preview = lesson.track === 'JA' && !step.answerKind ? toKana(draft) : '';
   const correctNow = result?.tone === 'correct';
   const [showAnswer, setShowAnswer] = useState(false);
   const check = (value: string) => {
@@ -803,6 +884,12 @@ function TypeStep({
         grade.status === 'accents'
           ? `Watch the accents: ${grade.expected}. ${step.explanation}`
           : step.explanation,
+      );
+    if (grade.status === 'long-vowels')
+      return report(
+        true,
+        'Correct',
+        `Hold the long sound: ${quote(grade.expected)}. ${step.explanation}`,
       );
     if (grade.status === 'close') {
       haptic.wrong();
@@ -849,11 +936,18 @@ function TypeStep({
         onFocus={() => {
           if (result && !correctNow) setResult(null);
         }}
-        placeholder={`Type in ${languageName}`}
+        placeholder={
+          lesson.track === 'JA' ? 'Type it, like “konnichiwa”' : `Type in ${languageName}`
+        }
         track={lesson.track}
         value={draft}
         verdict={correctNow ? 'right' : result?.tone === 'wrong' ? 'wrong' : undefined}
       />
+      {isJapanese(preview) && preview !== draft ? (
+        <Text accessibilityLabel={`In kana: ${preview}`} style={lessonText.line}>
+          {preview}
+        </Text>
+      ) : null}
       {mistakes > 0 && !result && !correctNow ? (
         <Text style={lessonText.lead}>{step.hint}</Text>
       ) : null}
@@ -863,7 +957,7 @@ function TypeStep({
       {mistakes >= 2 && !correctNow ? (
         showAnswer ? (
           <InfoCard icon="lightbulb" title="One possible answer">
-            {`${step.accepted[0]} Type it yourself to continue.`}
+            {`${inline(step.accepted[0], reader)} Type it yourself to continue.`}
           </InfoCard>
         ) : (
           <TextButton onPress={() => setShowAnswer(true)} title="Show one possible answer" />
@@ -915,7 +1009,7 @@ function MatchStep({ step, lesson, report }: StepProps & { step: Of<'match'> }) 
     const label = step.pairs[pair][side === 'left' ? 0 : 1];
     return (
       <PressableFace
-        accessibilityLabel={isMatched ? `${label}, matched` : label}
+        accessibilityLabel={written(isMatched ? `${label}, matched` : label)}
         accessibilityState={{ selected: isActive }}
         disabled={isMatched}
         key={`${side}-${pair}`}
@@ -931,7 +1025,7 @@ function MatchStep({ step, lesson, report }: StepProps & { step: Of<'match'> }) 
           isMatched && styles.matchDone,
         ]}
       >
-        <Text style={[styles.matchText, isMatched && styles.matchDoneText]}>{label}</Text>
+        <Line style={[styles.matchText, isMatched && styles.matchDoneText]}>{label}</Line>
       </PressableFace>
     );
   };
@@ -985,7 +1079,12 @@ function Complete({
       ),
     ),
   ].slice(0, 3);
-  const lines = lesson.phrases.slice(0, 3).map((phrase) => phrase.target);
+  // Single characters are cards too, but not lines; a session of numbers has only what it said.
+  const taught = lesson.steps.flatMap((step) =>
+    step.kind === 'teach' ? step.items.map((item) => item.target) : [],
+  );
+  const said = lesson.steps.flatMap((step) => (step.kind === 'speak' ? step.lines : []));
+  const lines = (taught.length ? taught : said).slice(0, 3);
   return (
     <>
       <Credits
@@ -1175,6 +1274,14 @@ const styles = StyleSheet.create({
     lineHeight: LineHeight.label,
   },
   note: { ...StyleSheet.flatten(paperText.small), marginTop: space(1) },
+  kanaCell: { alignItems: 'center', minWidth: space(14) },
+  kana: {
+    color: Paper.text,
+    fontFamily: VokaFonts.bodyBold,
+    fontSize: FontSize.display,
+    lineHeight: LineHeight.display,
+  },
+  kanaSound: { ...StyleSheet.flatten(paperText.small), fontFamily: VokaFonts.bodyBold },
   table: { gap: space(1), paddingVertical: space(1) },
   tableRow: { flexDirection: 'row', gap: space(3) },
   examples: {

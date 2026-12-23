@@ -6,7 +6,7 @@ export type ConversationMode = {
   description: string;
   id: ConversationModeId;
   language: string;
-  languageCode: 'de' | 'en' | 'es';
+  languageCode: 'de' | 'en' | 'es' | 'ja';
   level: string;
   starter: string;
   title: string;
@@ -46,6 +46,17 @@ export const conversationModes: ConversationMode[] = [
     starter: 'Start a short first-meeting conversation in clear Mexican Spanish.',
     title: 'Everyday Spanish',
     track: 'ES',
+  },
+  {
+    description:
+      'A short everyday exchange in Japanese, in simple polite sentences. Your partner speaks first.',
+    id: 'real-life',
+    language: 'Japanese',
+    languageCode: 'ja',
+    level: 'A1',
+    starter: 'Start a short first-meeting conversation in clear, simple, polite Japanese.',
+    title: 'Everyday Japanese',
+    track: 'JA',
   },
 ];
 

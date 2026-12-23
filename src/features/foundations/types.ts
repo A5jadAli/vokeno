@@ -66,7 +66,7 @@ export type Skill = 'reading' | 'listening' | 'writing' | 'speaking';
 type Evidence = { skill?: Skill; revisit?: string };
 
 /**
- * One screen of a unit session. Teaching steps (scene, teach, rule, speak) are not marked;
+ * One screen of a unit session. Teaching steps (scene, teach, kana, rule, speak) are not marked;
  * the others are, and count towards "right first time".
  */
 export type LessonStep =
@@ -75,6 +75,12 @@ export type LessonStep =
       kind: 'teach';
       title: string;
       items: { target: string; meaning: string; note?: string }[];
+    }
+  | {
+      /** Characters to read, each tied to a picture in the mind and a word already said aloud. */
+      kind: 'kana';
+      title: string;
+      items: { kana: string; sound: string; hook: string; word: string; meaning: string }[];
     }
   | { kind: 'rule'; title: string; body: string; table?: [string, string][]; examples?: string[] }
   | (Evidence & {
@@ -235,7 +241,9 @@ export function defineUnit(
             meaning: item.meaning,
             use: item.note ?? '',
           }))
-        : [],
+        : step.kind === 'kana'
+          ? step.items.map((item) => ({ target: item.kana, meaning: item.sound, use: item.hook }))
+          : [],
     ),
   }));
 }

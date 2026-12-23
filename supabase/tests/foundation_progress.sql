@@ -26,7 +26,7 @@ do $$ begin
   exception when check_violation then null;
   end;
   begin
-    update public.user_learning_state set foundations = jsonb_build_object('draft', repeat('a', 65536));
+    update public.user_learning_state set foundations = jsonb_build_object('draft', repeat('a', 524288));
     raise exception 'Expected a size constraint violation';
   exception when check_violation then null;
   end;

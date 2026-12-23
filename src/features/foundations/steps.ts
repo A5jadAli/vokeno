@@ -28,6 +28,21 @@ export const teach = (
   items: items.map(([target, meaning, note]) => ({ target, meaning, ...(note ? { note } : {}) })),
 });
 
+export const kana = (
+  title: string,
+  ...items: [kana: string, sound: string, hook: string, word: string, meaning: string][]
+): Of<'kana'> => ({
+  kind: 'kana',
+  title,
+  items: items.map(([char, sound, hook, word, meaning]) => ({
+    kana: char,
+    sound,
+    hook,
+    word,
+    meaning,
+  })),
+});
+
 export const rule = (
   title: string,
   body: string,

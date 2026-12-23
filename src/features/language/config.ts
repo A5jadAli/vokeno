@@ -1,4 +1,4 @@
-export const languageTracks = ['EN', 'DE', 'ES'] as const;
+export const languageTracks = ['EN', 'DE', 'ES', 'JA'] as const;
 export type LanguageTrack = (typeof languageTracks)[number];
 
 export const languageDetails: Record<
@@ -8,6 +8,7 @@ export const languageDetails: Record<
   EN: { name: 'English', nativeName: 'English', speechLocale: 'en-GB' },
   DE: { name: 'German', nativeName: 'Deutsch', speechLocale: 'de-DE' },
   ES: { name: 'Spanish', nativeName: 'Español', speechLocale: 'es-MX' },
+  JA: { name: 'Japanese', nativeName: '日本語', speechLocale: 'ja-JP' },
 };
 
 export function isLanguageTrack(value: unknown): value is LanguageTrack {

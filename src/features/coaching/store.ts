@@ -71,12 +71,14 @@ export type SpeakingPreferences = {
   DE: { goal: SpeakingGoal; reference: 'de-DE' } & LearningChoices;
   EN: { goal: SpeakingGoal; reference: EnglishReference } & LearningChoices;
   ES: { goal: SpeakingGoal; reference: 'es-MX' } & LearningChoices;
+  JA: { goal: SpeakingGoal; reference: 'ja-JP' } & LearningChoices;
 };
 
 const defaultPreferences: SpeakingPreferences = {
   DE: { goal: 'everyday', reference: 'de-DE' },
   EN: { goal: 'everyday', reference: 'en-GB' },
   ES: { goal: 'everyday', reference: 'es-MX' },
+  JA: { goal: 'everyday', reference: 'ja-JP' },
 };
 
 function withLanguageDefaults(
@@ -90,6 +92,7 @@ function withLanguageDefaults(
       reference: englishReferenceOrDefault(value?.EN?.reference),
     },
     ES: { ...defaultPreferences.ES, ...value?.ES },
+    JA: { ...defaultPreferences.JA, ...value?.JA },
   };
 }
 

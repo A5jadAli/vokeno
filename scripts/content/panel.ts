@@ -5,6 +5,7 @@
 // artifacts/content/<unit-id>/ and the command fails while a blocker or major finding stands.
 //
 // Keys and models: scripts/content/providers.ts.
+import { languageDetails } from '../../src/features/language/config';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { contentVersion } from '../../src/features/foundations/progress';
 import { exams } from '../../src/features/foundations/level-status';
@@ -31,13 +32,18 @@ if (!unitId || !sessions.length) {
 }
 
 const { track, level } = sessions[0];
-const language = { DE: 'German', ES: 'Spanish', EN: 'English' }[track];
+const language = languageDetails[track].name;
 const variety = {
   DE: 'German as spoken in Germany today',
   ES: 'Mexican Spanish as spoken today (the course reference), noting where Spain differs',
   EN: 'both American and British English as spoken today',
+  JA: 'standard Japanese as spoken in Tokyo today',
 }[track];
 const exam = exams[track]?.[level] ?? `CEFR ${level}`;
+
+/** What the app's Japanese checker does (src/features/japanese/text.ts), so keys are judged as they work. */
+const JAPANESE_KEYS =
+  ' The app also accepts, without listing them: romaji, kana or kanji; the parts before the verb in any order, in typed answers and in tiles; は, が or を left out; は for が or を; てます for て います; です left out at the end; へ for に with verbs of going; an opening such as すみません, or one that another accepted answer of the step has; ね or よ at the end. The course asks for polite speech throughout and tells the learner so. In a “type what you read” step the learner types the sounds in Latin letters, so the characters on screen cannot simply be copied. A word in {kanji|reading} is shown without its reading when the question is how to read it, and options are shuffled. The hint of a typing step appears only after a wrong try and may give the answer away. None of these is a finding.';
 
 const roles: Record<Role, { provider: Provider; model: string; brief: string }> = {
   native: {
@@ -53,7 +59,7 @@ const roles: Record<Role, { provider: Provider; model: string; brief: string }> 
   solver: {
     provider: 'xai',
     model: MODELS.xai,
-    brief: `You are a sharp learner trying to break the answer keys. Answer every marked step yourself before you read its key. Report: a correct answer the key rejects; an option other than the key that can be defended; an accepted answer that is wrong; tiles that build another correct sentence that is not accepted; a question whose details contradict the scene; and any step that can be answered without knowing ${language}. For rejected answers, make one finding per step that lists every correct answer you can think of at once, not one example. A rejected answer is a blocker only when every word and form in it is taught in this unit or the "taught earlier" list; otherwise it is minor. Answers are compared without capital letters or punctuation, so those differences are never findings.`,
+    brief: `You are a sharp learner trying to break the answer keys. Answer every marked step yourself before you read its key. Report: a correct answer the key rejects; an option other than the key that can be defended; an accepted answer that is wrong; tiles that build another correct sentence that is not accepted; a question whose details contradict the scene; and any step that can be answered without knowing ${language}. For rejected answers, make one finding per step that lists every correct answer you can think of at once, not one example. A rejected answer is a blocker only when every word and form in it is taught in this unit or the "taught earlier" list; otherwise it is minor. Answers are compared without capital letters or punctuation, so those differences are never findings.${track === 'JA' ? JAPANESE_KEYS : ''}`,
   },
 };
 

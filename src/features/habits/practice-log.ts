@@ -29,7 +29,7 @@ const codes: Record<PracticeKind, string> = {
 const kindsByCode = Object.fromEntries(
   Object.entries(codes).map(([kind, code]) => [code, kind]),
 ) as Record<string, PracticeKind>;
-const trackCodes: Record<LanguageTrack, string> = { EN: 'E', DE: 'D', ES: 'S' };
+const trackCodes: Record<LanguageTrack, string> = { EN: 'E', DE: 'D', ES: 'S', JA: 'J' };
 const tracksByCode = Object.fromEntries(
   Object.entries(trackCodes).map(([track, code]) => [code, track]),
 ) as Record<string, LanguageTrack>;

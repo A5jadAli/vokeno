@@ -5,6 +5,10 @@ export type Picture = { source: number; alt: string };
 
 /** One still per language, for the welcome, the language sheet and lists without their own. */
 export const languageStills: Record<LanguageTrack, Picture> = {
+  JA: {
+    source: require('@/assets/art/ja/language.webp'),
+    alt: 'Two friends at a tiny ramen counter in Tokyo at night',
+  },
   DE: {
     source: require('@/assets/art/de/language.webp'),
     alt: 'Two friends with coffee in a sunny Leipzig flat',
@@ -23,6 +27,11 @@ const picture = (source: number, alt: string): Picture => ({ source, alt });
 
 /** Every checkpoint and the practice exam happen in the same room. */
 const examRoom = picture(require('@/assets/art/de/cp-poster.webp'), 'Frau Schulz in the exam room');
+
+const japaneseExamRoom = picture(
+  require('@/assets/art/ja/cp-poster.webp'),
+  'Tanaka-san waits at a low desk, a cat beside her',
+);
 
 /** 9:16, behind Today and the start of a story. */
 const posters: Record<string, Picture> = {
@@ -112,6 +121,104 @@ const posters: Record<string, Picture> = {
   'de-a1-cp3': examRoom,
   'de-a1-cp4': examRoom,
   'de-a1-cp5': examRoom,
+  'ja-a1-u1': picture(
+    require('@/assets/art/ja/u01-poster.webp'),
+    'Haru opens the door of an old Tokyo house',
+  ),
+  'ja-a1-u2': picture(
+    require('@/assets/art/ja/u02-poster.webp'),
+    'Ken and Mia look at you over a globe and tea',
+  ),
+  'ja-a1-u3': picture(
+    require('@/assets/art/ja/u03-poster.webp'),
+    'A hand takes a rice ball from a shop shelf',
+  ),
+  'ja-a1-u4': picture(
+    require('@/assets/art/ja/u04-poster.webp'),
+    'Taisho puts a bowl of ramen on the counter',
+  ),
+  'ja-a1-u5': picture(
+    require('@/assets/art/ja/u05-poster.webp'),
+    'A cat sits in a box of lost things',
+  ),
+  'ja-a1-u6': picture(
+    require('@/assets/art/ja/u06-poster.webp'),
+    'Ken yawns under a kitchen clock',
+  ),
+  'ja-a1-u7': picture(
+    require('@/assets/art/ja/u07-poster.webp'),
+    'Haru at breakfast with coffee, fish and rice',
+  ),
+  'ja-a1-u8': picture(
+    require('@/assets/art/ja/u08-poster.webp'),
+    'A policeman points the way at dusk',
+  ),
+  'ja-a1-u9': picture(
+    require('@/assets/art/ja/u09-poster.webp'),
+    'A green train comes in at sunset',
+  ),
+  'ja-a1-u10': picture(require('@/assets/art/ja/u10-poster.webp'), 'Mia shows her holiday photos'),
+  'ja-a1-u11': picture(
+    require('@/assets/art/ja/u11-poster.webp'),
+    'Haru plays the guitar beside a sleeping cat',
+  ),
+  'ja-a1-u12': picture(
+    require('@/assets/art/ja/u12-poster.webp'),
+    'Taisho under an umbrella in the rain',
+  ),
+  'ja-a1-u13': picture(
+    require('@/assets/art/ja/u13-poster.webp'),
+    'Ken holds up a pink flowered shirt',
+  ),
+  'ja-a1-u14': picture(
+    require('@/assets/art/ja/u14-poster.webp'),
+    'Tanaka-san shows her family album',
+  ),
+  'ja-a1-u15': picture(
+    require('@/assets/art/ja/u15-poster.webp'),
+    'Yuki waves in front of the station',
+  ),
+  'ja-a1-u16': picture(
+    require('@/assets/art/ja/u16-poster.webp'),
+    'Tanaka-san and Mia drink tea at a mountain inn',
+  ),
+  'ja-a1-u17': picture(
+    require('@/assets/art/ja/u17-poster.webp'),
+    'Taisho watches somebody chop spring onions',
+  ),
+  'ja-a1-u18': picture(
+    require('@/assets/art/ja/u18-poster.webp'),
+    'Haru laughs on the phone, a cat on her lap',
+  ),
+  'ja-a1-u19': picture(
+    require('@/assets/art/ja/u19-poster.webp'),
+    'A cat puts its paw in a garden pond',
+  ),
+  'ja-a1-u20': picture(
+    require('@/assets/art/ja/u20-poster.webp'),
+    'Ken ill on the sofa with soup and tea',
+  ),
+  'ja-a1-u21': picture(
+    require('@/assets/art/ja/u21-poster.webp'),
+    'Taisho reads an application very critically',
+  ),
+  'ja-a1-u22': picture(
+    require('@/assets/art/ja/u22-poster.webp'),
+    'Haru and Ken on a roof at night',
+  ),
+  'ja-a1-u23': picture(
+    require('@/assets/art/ja/u23-poster.webp'),
+    'People wait in a train that has stopped',
+  ),
+  'ja-a1-u24': picture(
+    require('@/assets/art/ja/u24-poster.webp'),
+    'Taisho and Haru raise their glasses',
+  ),
+  'ja-a1-cp1': japaneseExamRoom,
+  'ja-a1-cp2': japaneseExamRoom,
+  'ja-a1-cp3': japaneseExamRoom,
+  'ja-a1-cp4': japaneseExamRoom,
+  'ja-a1-cp5': japaneseExamRoom,
 };
 
 /** 16:9, in lessons, on Story and in the episodes. */
@@ -313,10 +420,117 @@ const frames: Record<string, Picture> = {
     require('@/assets/art/de/s26-frame.webp'),
     'An old man with yellow flowers steps off a train',
   ),
+  'ja-a1-u1': picture(
+    require('@/assets/art/ja/u01-frame.webp'),
+    'Haru opens the door of an old Tokyo house',
+  ),
+  'ja-a1-u2': picture(
+    require('@/assets/art/ja/u02-frame.webp'),
+    'Ken and Mia at the kitchen table',
+  ),
+  'ja-a1-u3': picture(
+    require('@/assets/art/ja/u03-frame.webp'),
+    'A hand takes a rice ball from a shop shelf',
+  ),
+  'ja-a1-u4': picture(require('@/assets/art/ja/u04-frame.webp'), 'Taisho behind his counter'),
+  'ja-a1-u5': picture(
+    require('@/assets/art/ja/u05-frame.webp'),
+    'A cat sits in a box of lost things',
+  ),
+  'ja-a1-u6': picture(require('@/assets/art/ja/u06-frame.webp'), 'Ken yawns under a kitchen clock'),
+  'ja-a1-u7': picture(require('@/assets/art/ja/u07-frame.webp'), 'Haru with a cup of coffee'),
+  'ja-a1-u8': picture(
+    require('@/assets/art/ja/u08-frame.webp'),
+    'A policeman points the way at dusk',
+  ),
+  'ja-a1-u9': picture(
+    require('@/assets/art/ja/u09-frame.webp'),
+    'A green train comes in at sunset',
+  ),
+  'ja-a1-u10': picture(require('@/assets/art/ja/u10-frame.webp'), 'Mia shows her holiday photos'),
+  'ja-a1-u11': picture(require('@/assets/art/ja/u11-frame.webp'), 'Haru with her guitar'),
+  'ja-a1-u12': picture(
+    require('@/assets/art/ja/u12-frame.webp'),
+    'Taisho under an umbrella in the rain',
+  ),
+  'ja-a1-u13': picture(
+    require('@/assets/art/ja/u13-frame.webp'),
+    'Ken holds up a pink flowered shirt',
+  ),
+  'ja-a1-u14': picture(
+    require('@/assets/art/ja/u14-frame.webp'),
+    'Tanaka-san on the tatami, a cat asleep behind her',
+  ),
+  'ja-a1-u15': picture(
+    require('@/assets/art/ja/u15-frame.webp'),
+    'Yuki waves in front of the station',
+  ),
+  'ja-a1-u16': picture(
+    require('@/assets/art/ja/u16-frame.webp'),
+    'Tanaka-san and Mia drink tea at a mountain inn',
+  ),
+  'ja-a1-u17': picture(require('@/assets/art/ja/u17-frame.webp'), 'Taisho with his arms folded'),
+  'ja-a1-u18': picture(require('@/assets/art/ja/u18-frame.webp'), 'Haru laughs on the phone'),
+  'ja-a1-u19': picture(
+    require('@/assets/art/ja/u19-frame.webp'),
+    'A cat puts its paw in a garden pond',
+  ),
+  'ja-a1-u20': picture(
+    require('@/assets/art/ja/u20-frame.webp'),
+    'Ken in a blanket with a thermometer',
+  ),
+  'ja-a1-u21': picture(
+    require('@/assets/art/ja/u21-frame.webp'),
+    'Taisho reads an application very critically',
+  ),
+  'ja-a1-u22': picture(
+    require('@/assets/art/ja/u22-frame.webp'),
+    'Haru and Ken on a roof at night',
+  ),
+  'ja-a1-u23': picture(
+    require('@/assets/art/ja/u23-frame.webp'),
+    'People wait in a train that has stopped',
+  ),
+  'ja-a1-u24': picture(
+    require('@/assets/art/ja/u24-frame.webp'),
+    'Taisho and Haru raise their glasses',
+  ),
+  'ja-a1-story-1': picture(
+    require('@/assets/art/ja/s01-frame.webp'),
+    'Tanaka-san hurries out with a small white box',
+  ),
+  'ja-a1-story-2': picture(
+    require('@/assets/art/ja/s02-frame.webp'),
+    'A pudding stands on Taisho’s counter',
+  ),
+  'ja-a1-story-3': picture(
+    require('@/assets/art/ja/s03-frame.webp'),
+    'Ken behind the till, puddings in front of him',
+  ),
+  'ja-a1-story-4': picture(
+    require('@/assets/art/ja/s04-frame.webp'),
+    'Haru in sunglasses studies an old note',
+  ),
+  'ja-a1-story-5': picture(
+    require('@/assets/art/ja/s05-frame.webp'),
+    'Mochi sits in a box in the paper shop',
+  ),
+  'ja-a1-story-6': picture(
+    require('@/assets/art/ja/s06-frame.webp'),
+    'Tanaka-san is caught at the stove at night',
+  ),
+  'ja-a1-story-7': picture(
+    require('@/assets/art/ja/s07-frame.webp'),
+    'Taisho looks at an empty plate',
+  ),
+  'ja-a1-story-8': picture(
+    require('@/assets/art/ja/s08-frame.webp'),
+    'Taisho and Tanaka-san laugh over a pudding',
+  ),
 };
 
 /** A speaker's face, by the name on the subtitle. */
-const faces: Record<string, Picture> = {
+const germanFaces: Record<string, Picture> = {
   Alex: picture(require('@/assets/art/de/face-alex.webp'), 'Alex'),
   Lena: picture(require('@/assets/art/de/face-lena.webp'), 'Lena'),
   Jonas: picture(require('@/assets/art/de/face-jonas.webp'), 'Jonas'),
@@ -329,6 +543,23 @@ const faces: Record<string, Picture> = {
   Tom: picture(require('@/assets/art/de/face-tom.webp'), 'Tom'),
 };
 
+const japaneseFaces: Record<string, Picture> = {
+  Haru: picture(require('@/assets/art/ja/face-haru.webp'), 'Haru'),
+  Ken: picture(require('@/assets/art/ja/face-ken.webp'), 'Ken'),
+  'Tanaka-san': picture(require('@/assets/art/ja/face-tanaka.webp'), 'Tanaka-san'),
+  Taisho: picture(require('@/assets/art/ja/face-taisho.webp'), 'Taisho, the ramen cook'),
+  Mia: picture(require('@/assets/art/ja/face-mia.webp'), 'Mia'),
+  Yuki: picture(require('@/assets/art/ja/face-yuki.webp'), 'Yuki'),
+};
+
+const faces: Partial<Record<LanguageTrack, Record<string, Picture>>> = {
+  DE: germanFaces,
+  JA: japaneseFaces,
+};
+
+/** Who a general call is with. */
+const coaches: Partial<Record<LanguageTrack, string>> = { DE: 'Frau Schulz', JA: 'Haru' };
+
 /** The rude coach (coach-tone.ts), waiting and shouting. */
 const moods: Record<string, { waiting: Picture; shouting: Picture }> = {
   Lena: {
@@ -339,19 +570,24 @@ const moods: Record<string, { waiting: Picture; shouting: Picture }> = {
     waiting: picture(require('@/assets/art/de/mood-baker-wait.webp'), 'Your coach, fed up'),
     shouting: picture(require('@/assets/art/de/mood-baker-shout.webp'), 'Your coach, shouting'),
   },
+  Taisho: {
+    waiting: picture(require('@/assets/art/ja/mood-taisho-wait.webp'), 'Taisho, out of patience'),
+    shouting: picture(require('@/assets/art/ja/mood-taisho-shout.webp'), 'Taisho, shouting'),
+  },
 };
 /** Who a general call is with, or the unit's character when that one has a temper too. */
-export const moodsFor = (name: string | undefined) => moods[name ?? 'baker'];
+export const moodsFor = (track: LanguageTrack, name?: string) =>
+  moods[name ?? (track === 'JA' ? 'Taisho' : 'baker')];
 
 export const posterFor = (id: string | undefined) => (id ? posters[id] : undefined);
 export const frameFor = (id: string | undefined) => (id ? frames[id] : undefined);
 export const faceFor = (track: LanguageTrack, name: string | undefined) =>
-  track === 'DE' && name ? faces[name] : undefined;
+  name ? faces[track]?.[name] : undefined;
+export const coachFace = (track: LanguageTrack) => faceFor(track, coaches[track]);
 
 /** The first person of the cast that a text names. */
 export function castIn(track: LanguageTrack, text: string) {
-  if (track !== 'DE') return undefined;
-  return Object.keys(faces)
+  return Object.keys(faces[track] ?? {})
     .map((name) => ({ name, at: text.search(new RegExp(`\\b${name}\\b`)) }))
     .filter(({ at }) => at >= 0)
     .sort((a, b) => a.at - b.at)[0]?.name;

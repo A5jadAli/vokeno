@@ -19,13 +19,15 @@ export function cardsForPhrases(
   call: UnitCall,
   phrases: UnitCallPhrase[],
 ): [string, number][] {
-  const fragments = phrases.flatMap((item) => item.match.map((fragment) => fragment.trim()));
+  const fragments = phrases.flatMap((item) =>
+    item.match.map((fragment) => normaliseSpeech(fragment).trimEnd()),
+  );
   return getTrackLessons(track)
     .filter((lesson) => lesson.format === 'steps' && lesson.unit.id === call.unitId)
     .flatMap((lesson) =>
       lesson.phrases.flatMap((phrase, index): [string, number][] => {
         const target = normaliseSpeech(phrase.target);
-        return fragments.some((fragment) => fragment.length > 2 && target.includes(` ${fragment}`))
+        return fragments.some((fragment) => fragment.length > 3 && target.includes(fragment))
           ? [[lesson.id, index]]
           : [];
       }),

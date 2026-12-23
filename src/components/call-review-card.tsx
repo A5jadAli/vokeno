@@ -6,6 +6,7 @@ import { Eyebrow, PaperPage, paperText, Slug } from '@/components/film';
 import { Icon } from '@/components/icon';
 import { AudioIconButton } from '@/components/lesson-audio-button';
 import { lessonText, TextButton } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import {
   FontSize,
   IconSize,
@@ -20,6 +21,8 @@ import {
 } from '@/constants/theme';
 import type { CallReview } from '@/features/conversation/backend';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
+import { useReader } from '@/features/japanese/reader';
+import { explain, inline } from '@/features/japanese/text';
 import type { UnitCallPhrase } from '../../supabase/functions/_shared/unit-calls';
 
 type Props = {
@@ -47,6 +50,7 @@ export function CallReviewCard({
   accent,
 }: Props) {
   const router = useRouter();
+  const reader = useReader();
   const avoided = phrases.filter((item) => !item.used);
   return (
     <Animated.View entering={FadeInDown.duration(260)} style={styles.stack}>
@@ -67,9 +71,9 @@ export function CallReviewCard({
           {review.corrections.length ? (
             review.corrections.map((item) => (
               <View key={`${item.said}-${item.better}`}>
-                <Text style={styles.said}>{item.said}</Text>
+                <Line style={styles.said}>{item.said}</Line>
                 <View style={styles.better}>
-                  <Text style={[styles.betterText, styles.grow]}>{item.better}</Text>
+                  <Line style={[styles.betterText, styles.grow]}>{item.better}</Line>
                   <AudioIconButton
                     label={`Hear: ${item.better}`}
                     onPaper
@@ -77,13 +81,13 @@ export function CallReviewCard({
                     text={item.better}
                   />
                 </View>
-                <Text style={paperText.small}>{item.why}</Text>
+                <Text style={paperText.small}>{explain(item.why, reader)}</Text>
               </View>
             ))
           ) : (
             <Text style={paperText.body}>Nothing to correct this time.</Text>
           )}
-          {review.tip ? <Text style={paperText.body}>{review.tip}</Text> : null}
+          {review.tip ? <Text style={paperText.body}>{explain(review.tip, reader)}</Text> : null}
         </PaperPage>
       ) : null}
 
@@ -101,7 +105,7 @@ export function CallReviewCard({
               name={item.used ? 'check' : 'circle'}
               size={IconSize.chip}
             />
-            <Text style={styles.chipText}>{item.say}</Text>
+            <Text style={styles.chipText}>{inline(item.say, reader)}</Text>
           </View>
         ))}
       </View>

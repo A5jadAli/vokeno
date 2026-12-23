@@ -11,6 +11,7 @@ import {
 } from '@/components/film';
 import { Icon } from '@/components/icon';
 import { TextButton } from '@/components/lesson-ui';
+import { Line } from '@/components/line';
 import {
   FontSize,
   Grade,
@@ -25,6 +26,7 @@ import {
 } from '@/constants/theme';
 import type { Picture } from '@/features/art/pictures';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
+import { written } from '@/features/japanese/text';
 import type { LanguageTrack } from '@/features/language/config';
 
 export type SceneLine = {
@@ -159,7 +161,7 @@ export function ScenePlayer({
             return (
               <Pressable
                 accessibilityHint="Plays this line"
-                accessibilityLabel={`${item.speaker}: ${item.text}`}
+                accessibilityLabel={`${item.speaker}: ${written(item.text)}`}
                 accessibilityRole="button"
                 key={`${item.speaker}-${index}`}
                 onPress={() => {
@@ -172,11 +174,11 @@ export function ScenePlayer({
                 <Text style={[styles.name, now && { color: Grade[track].gradeDeep }]}>
                   {item.speaker}
                 </Text>
-                <Text
+                <Line
                   style={[now ? paperText.strong : paperText.body, item.changed && styles.changed]}
                 >
                   {item.text}
-                </Text>
+                </Line>
                 {english ? <Text style={styles.meaning}>{item.meaning}</Text> : null}
               </Pressable>
             );

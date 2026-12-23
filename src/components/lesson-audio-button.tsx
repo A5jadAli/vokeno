@@ -15,6 +15,7 @@ import {
   VokaFonts,
 } from '@/constants/theme';
 import type { LessonAudio } from '@/features/audio/use-lesson-audio';
+import { written } from '@/features/japanese/text';
 
 /**
  * Plays one line. `main` is the step's one play button (paper, 56); the others are 48, raised on
@@ -46,7 +47,7 @@ export function AudioIconButton({
   const face = main ? Palette.paper : onPaper ? Palette.black : Palette.raised;
   return (
     <PressableFace
-      accessibilityLabel={label}
+      accessibilityLabel={written(label)}
       accessibilityState={{ busy: loading, selected: active }}
       onPress={() =>
         active

@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from '@jest/globals';
 
-import { AUDIO_BUCKET, clipKey, findClip, LOUDNESS_FOLDER } from '@/features/audio/clips';
+import {
+  AUDIO_BUCKET,
+  clipKey,
+  findClip,
+  LOUDNESS_FOLDER,
+  spokenForm,
+} from '@/features/audio/clips';
 import { lessonLines, scenarioLines, spokenLines } from '@/features/audio/inventory';
 import { castingFor, characters } from '@/features/audio/voices';
 import { foundationLessons } from '@/features/foundations/catalog';
@@ -66,6 +72,11 @@ describe('AI voices', () => {
       const voices = people.map((person) => characters[scene.track][person]?.voice);
       expect([people.join(', '), new Set(voices).size]).toEqual([people.join(', '), people.length]);
     }
+  });
+
+  it('never sends the gap sign of a Japanese ending to the voice', () => {
+    expect(spokenForm('〜さん')).toBe('さん');
+    expect(spokenLines().filter((line) => spokenForm(line.text).includes('〜'))).toEqual([]);
   });
 
   it('makes a new clip when the words or the voice change', () => {

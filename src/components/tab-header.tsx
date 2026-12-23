@@ -31,6 +31,7 @@ export const languageAudience: Record<LanguageTrack, string> = {
   DE: 'From your first words to A1',
   ES: 'From your first words',
   EN: 'For people who know basic English',
+  JA: 'From zero to your first conversations',
 };
 
 /** The bar of every tab: the language on the left, the streak on the right (§5, Top bar). */

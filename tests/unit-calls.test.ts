@@ -8,6 +8,7 @@ import {
   phrasesUsed,
   groundReview,
   learnerWords,
+  normaliseSpeech,
   REVIEW_MIN_WORDS,
   sanitiseMemory,
   unitCallBrief,
@@ -18,7 +19,7 @@ import {
 describe('lesson-linked unit calls', () => {
   it('belong to real units, each with a character, a twist and several phrases', () => {
     const units = new Set(
-      (['ES', 'EN', 'DE'] as const)
+      (['ES', 'EN', 'DE', 'JA'] as const)
         .flatMap(getTrackLessons)
         .flatMap((lesson) => (lesson.format === 'steps' ? [lesson.unit.id] : [])),
     );
@@ -200,5 +201,38 @@ describe('after a unit call', () => {
     expect(soon[lessonId].cards![index]).toEqual([0, 100]);
     // A lesson not yet finished has no cards to move.
     expect(bringBackSooner({}, cards, 100)).toEqual({});
+  });
+
+  it('finds Japanese phrases inside a line, in kanji or kana', () => {
+    const call = getUnitCall('ja-a1-u4')!;
+    const used = phrasesUsed(call, [
+      'すみません、味噌ラーメンお願いします。',
+      'おみずおねがいします。',
+    ])
+      .filter((item) => item.used)
+      .map((item) => item.say);
+    expect(used).toEqual([
+      '{味噌|みそ}ラーメン お{願|ねが}いします。',
+      'お{水|みず} お{願|ねが}いします。',
+    ]);
+    expect(normaliseSpeech('{駅|えき} は どこ です か。')).toBe(normaliseSpeech('駅はどこですか'));
+    // Japanese has no spaces, so length is judged by characters.
+    expect(learnerWords(['はい。'])).toBeLessThan(6);
+    expect(learnerWords(['こんばんは。サムです。はじめまして。'])).toBeGreaterThanOrEqual(6);
+  });
+
+  it('keeps a Japanese correction only when the learner said the words', () => {
+    const review = groundReview(
+      {
+        corrections: [
+          { said: '{水|みず} が ください', better: '{水|みず} を ください。', why: '' },
+          { said: 'ビール が ください', better: 'ビール を ください。', why: '' },
+        ],
+        tip: '',
+        facts: [],
+      },
+      ['すみません、水がください。'],
+    );
+    expect(review.corrections.map((item) => item.better)).toEqual(['{水|みず} を ください。']);
   });
 });

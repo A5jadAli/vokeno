@@ -3,12 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/features/auth/supabase';
 import { useCoachingStore } from '@/features/coaching/store';
 import { localDay, type PracticeLog } from '@/features/habits/practice-log';
-import type { LanguageTrack } from '@/features/language/config';
+import { languageTracks as tracks, type LanguageTrack } from '@/features/language/config';
 
 export type UsageKind = 'active_day' | 'call_started' | 'call_completed';
 
 const INSTALL_KEY = 'voka-install-id';
-const tracks: LanguageTrack[] = ['EN', 'DE', 'ES'];
 
 /**
  * A random version-4 UUID for this install. It is not a secret and not tied to the account;

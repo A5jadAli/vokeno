@@ -60,6 +60,7 @@ export const Grade = {
   ES: grade('#9C8CF5', '#5B45D6'),
   EN: grade('#F08A5D', '#B5471A'),
   DE: grade('#F2B705', '#8A6500'),
+  JA: grade('#F391B4', '#A62F5C'),
   AR: grade('#4FC1CF', '#0C6F7E'),
 } as const;
 

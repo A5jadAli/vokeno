@@ -45,10 +45,12 @@ import {
   space,
   VokaFonts,
 } from '@/constants/theme';
-import { faceFor, moodsFor } from '@/features/art/pictures';
+import { coachFace, faceFor, moodsFor } from '@/features/art/pictures';
 import { haptic } from '@/features/feedback/haptics';
 import { useAssessmentStore } from '@/features/assessment/store';
 import { useCoachingStore } from '@/features/coaching/store';
+import { useReader } from '@/features/japanese/reader';
+import { inline } from '@/features/japanese/text';
 import {
   type CallReview,
   createAssessmentRequest,
@@ -226,7 +228,8 @@ export default function ConversationScreen() {
   const requestedCard = getSpeakingCard(params.card);
   const examCard = requestedCard?.track === track ? requestedCard : undefined;
   // The exam partner and the level check stay neutral, on the server too.
-  const canBeRude = track === 'DE' && !examCard && !diagnostic;
+  const rudeTrack = track === 'DE' || track === 'JA' ? track : undefined;
+  const canBeRude = rudeTrack && !examCard && !diagnostic;
   const rude = canBeRude && activeCoachTone === 'tough';
   const baseMode = getConversationMode(track);
   const mode = unitCall
@@ -254,7 +257,9 @@ export default function ConversationScreen() {
                 ? 'Run a brief spoken English check. First ask the learner to read: “The bus to the city leaves every twenty minutes.” Then ask two progressively harder everyday questions. Give a broad CEFR range only when there is enough evidence, and explain that it is an estimate rather than a certified result.'
                 : track === 'DE'
                   ? 'Run a brief spoken German check. First ask the learner to read: “Der Bus in die Stadt fährt alle zwanzig Minuten.” Then ask two progressively harder everyday questions. Give a broad CEFR range only when there is enough evidence, and explain that it is an estimate rather than a certified result.'
-                  : 'Run a brief spoken Spanish check in everyday Mexican Spanish. First ask the learner to read: “El autobús al centro sale a las nueve.” Then ask two short practical questions. Explain that the result is only a broad, non-certified estimate.',
+                  : track === 'JA'
+                    ? 'Run a brief spoken Japanese check in polite, slow Japanese. First ask the learner to say: “すみません、駅はどこですか。” Then ask two short everyday questions. Explain that the result is only a broad, non-certified estimate.'
+                    : 'Run a brief spoken Spanish check in everyday Mexican Spanish. First ask the learner to read: “El autobús al centro sale a las nueve.” Then ask two short practical questions. Explain that the result is only a broad, non-certified estimate.',
             title: 'Spoken level check',
           }
         : canBeRude
@@ -342,7 +347,7 @@ export default function ConversationScreen() {
         unitCall.phrases.filter((item) =>
           review.corrections.some((correction) =>
             item.match.some((fragment) =>
-              normaliseSpeech(correction.better).includes(` ${fragment}`),
+              normaliseSpeech(correction.better).includes(normaliseSpeech(fragment).trimEnd()),
             ),
           ),
         ),
@@ -544,7 +549,7 @@ export default function ConversationScreen() {
         signal: startAbort.signal,
         // The learner waits with a closed microphone during the greeting, so keep it short.
         starter: rude
-          ? rudeOpening({ call: unitCall, about: unit?.outcome })
+          ? rudeOpening({ track: rudeTrack, call: unitCall, about: unit?.outcome })
           : unitCall
             ? unitCallOpening(unitCall, englishReference) +
               (track === 'EN' ? '' : ` ${BRIEF_OPENING}`)
@@ -659,11 +664,15 @@ export default function ConversationScreen() {
     if (!lineLive) voiceLevel.set(0);
   }, [lineLive, voiceLevel]);
   const coachName = unitCall ? (unitCall.addressedAs ?? unitCall.character) : undefined;
-  // The rude coach has a face for waiting and one for shouting; the kind one is Frau Schulz.
-  const moods = rude ? moodsFor(unitCall?.character) : undefined;
+  // The rude coach has a face for waiting and one for shouting; the kind one has the track's own.
+  const moods = rude ? moodsFor(track, unitCall?.character) : undefined;
   const face =
     moods?.waiting ??
-    faceFor(track, unitCall?.character ?? (examCard || diagnostic ? undefined : 'Frau Schulz'));
+    (unitCall
+      ? faceFor(track, unitCall.character)
+      : examCard || diagnostic
+        ? undefined
+        : coachFace(track));
   const speaking =
     status === 'speaking' ||
     (status === 'joining' && turns.some((turn) => turn.role === 'assistant'));
@@ -682,6 +691,7 @@ export default function ConversationScreen() {
     void Linking.openSettings().catch(() =>
       setError('Open your phone settings, then Vokeno, Permissions and Microphone.'),
     );
+  const reader = useReader();
   const phrases = unitCall
     ? callPhrases.length
       ? []
@@ -890,7 +900,7 @@ export default function ConversationScreen() {
               <View style={styles.chips}>
                 {phrases.map((phrase) => (
                   <Text key={phrase} style={styles.chip}>
-                    {phrase}
+                    {inline(phrase, reader)}
                   </Text>
                 ))}
               </View>
