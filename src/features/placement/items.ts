@@ -576,6 +576,9 @@ export function placementStages(track: PlacementTrack) {
   return stages;
 }
 
+/** Japanese has no level check: everyone starts at the first scene. */
+export const hasPlacement = (track: PlacementTrack) => placementStages(track).length > 0;
+
 export type PlacementResult = {
   /** Highest stage passed, or null when the first stage was not passed. */
   secure: PlacementLevel | null;

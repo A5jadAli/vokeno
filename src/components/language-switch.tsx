@@ -2,19 +2,25 @@ import { Segmented } from '@/components/film';
 import { languageDetails, type LanguageTrack } from '@/features/language/config';
 import { openLanguages } from '@/features/launch/open';
 
-/** The language of one screen, where it can differ. With one open language there is no choice. */
+/**
+ * The language of one screen, where it can differ. With one language to offer there is no choice.
+ * `offers` leaves out the languages this screen has nothing for.
+ */
 export function LanguageSwitch({
   track,
   onChange,
+  offers = () => true,
 }: {
   track: LanguageTrack;
   onChange: (track: LanguageTrack) => void;
+  offers?: (track: LanguageTrack) => boolean;
 }) {
-  if (openLanguages.length < 2) return null;
+  const languages = openLanguages.filter(offers);
+  if (languages.length < 2) return null;
   return (
     <Segmented
       onChange={onChange}
-      options={openLanguages.map((value) => ({ value, label: languageDetails[value].name }))}
+      options={languages.map((value) => ({ value, label: languageDetails[value].name }))}
       value={track}
     />
   );

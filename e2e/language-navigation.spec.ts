@@ -79,3 +79,13 @@ test('all authored listening lessons are discoverable and open in the correct la
     }
   }
 });
+
+test('Japanese, which has no level check, never sends a learner to an empty one', async ({
+  page,
+}) => {
+  await page.goto('/learning-plan?track=JA');
+  await expect(page.getByText('Scene 1: Hajimemashite')).toBeVisible();
+  await expect(page.getByRole('button', { name: /5-minute check/ })).toHaveCount(0);
+  await page.goto('/placement?track=JA');
+  await expect(page.getByText('Scene 1: Hajimemashite')).toBeVisible();
+});

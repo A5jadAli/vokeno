@@ -11,6 +11,7 @@ import { Palette, space } from '@/constants/theme';
 import { levelCheckSentences } from '@/features/audio/spoken-texts';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
 import { useSelectedLanguage } from '@/features/language/selection';
+import { hasPlacement } from '@/features/placement/items';
 
 /** The start of the spoken check (S28): one sentence to warm up on, then the coach. */
 export default function LevelCheckScreen() {
@@ -36,7 +37,7 @@ export default function LevelCheckScreen() {
             <Text style={[lessonText.small, styles.centered]}>
               Microphone access is requested only after you tap.
             </Text>
-            {track !== 'ES' ? (
+            {track !== 'ES' && hasPlacement(track) ? (
               <TextButton
                 onPress={() => router.push('/placement' as Href)}
                 title="Prefer not to speak? Take the written check"

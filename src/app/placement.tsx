@@ -1,4 +1,4 @@
-import { type Href, useRouter } from 'expo-router';
+import { type Href, Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -29,7 +29,12 @@ import {
 import { optionOrder } from '@/features/foundations/catalog';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { useLessonAudio } from '@/features/audio/use-lesson-audio';
-import { evaluatePlacement, placementStages, stagePassed } from '@/features/placement/items';
+import {
+  evaluatePlacement,
+  hasPlacement,
+  placementStages,
+  stagePassed,
+} from '@/features/placement/items';
 import { LanguageSwitch } from '@/components/language-switch';
 import { useCoachingStore } from '@/features/coaching/store';
 import { lessonIdFromHref, levelNames } from '@/features/journey/course';
@@ -37,6 +42,7 @@ import { languageDetails, type LanguageTrack } from '@/features/language/config'
 
 export default function PlacementScreen() {
   const [track, setTrack] = useSelectedLanguage();
+  if (!hasPlacement(track)) return <Redirect href="/learning-plan" />;
   return (
     <ScreenTrack track={track}>
       <PlacementCheck key={track} track={track} onTrack={setTrack} />
@@ -107,7 +113,7 @@ function PlacementCheck({
               ? `A short ${language} check. It gets harder as you go and stops at your level. About 5 minutes.`
               : `${totalItems} short ${language} questions. About 2 minutes.`}
           </Text>
-          <LanguageSwitch onChange={onTrack} track={track} />
+          <LanguageSwitch offers={hasPlacement} onChange={onTrack} track={track} />
           <Group>
             {stages.map(([first]) => (
               <GroupRow key={first.level} title={`${first.level} · ${levelNames[first.level]}`} />

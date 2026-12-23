@@ -7,19 +7,27 @@ import { Page } from '@/components/page';
 import { space } from '@/constants/theme';
 import { scenarioPicture } from '@/features/art/pictures';
 import { contentLevel } from '@/features/foundations/level-status';
+import type { LanguageTrack } from '@/features/language/config';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { isLevelOpen } from '@/features/launch/open';
 import { getScenarios } from '@/features/listening/scenarios';
 import { useProgressStore } from '@/features/progress/store';
 
+const openScenarios = (track: LanguageTrack) =>
+  getScenarios(track).filter((item) => isLevelOpen(track, item.level));
+
 export default function ListeningLibrary() {
   const router = useRouter();
   const [track, select] = useSelectedLanguage();
   const completed = useProgressStore((state) => state.completedScenarioIds);
-  const scenarios = getScenarios(track).filter((item) => isLevelOpen(track, item.level));
+  const scenarios = openScenarios(track);
   return (
     <Page lead="Listen first, then check what you understood." title="Listening">
-      <LanguageSwitch onChange={select} track={track} />
+      <LanguageSwitch
+        offers={(value) => openScenarios(value).length > 0}
+        onChange={select}
+        track={track}
+      />
       <View style={styles.list}>
         {track === 'EN' ? (
           <Row

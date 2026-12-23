@@ -50,6 +50,7 @@ import {
 } from '@/features/journey/course';
 import type { LanguageTrack } from '@/features/language/config';
 import { isLevelOpen } from '@/features/launch/open';
+import { hasPlacement } from '@/features/placement/items';
 import { isPassLesson, usePassNeeded } from '@/features/pass/access';
 
 /** Ends a title as a sentence for screen readers, without doubling “!” or “?”. */
@@ -207,11 +208,13 @@ export function CourseView({ track }: { track: LanguageTrack }) {
           onPress={() => router.push('/learning-plan' as Href)}
           title="Change where I start"
         />
-        <GroupRow
-          icon="compass"
-          onPress={() => router.push(`/placement?track=${track}` as Href)}
-          title="Find my level with a short check"
-        />
+        {hasPlacement(track) ? (
+          <GroupRow
+            icon="compass"
+            onPress={() => router.push(`/placement?track=${track}` as Href)}
+            title="Find my level with a short check"
+          />
+        ) : null}
       </Group>
 
       <BottomSheet

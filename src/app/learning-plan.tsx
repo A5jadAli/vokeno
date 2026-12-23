@@ -14,6 +14,7 @@ import { foundationLessons } from '@/features/foundations/catalog';
 import { lessonIdFromHref } from '@/features/journey/course';
 import { useSelectedLanguage } from '@/features/language/selection';
 import { languageDetails } from '@/features/language/config';
+import { hasPlacement } from '@/features/placement/items';
 import {
   englishReferenceLabel,
   englishReferences,
@@ -74,10 +75,12 @@ export default function LearningPlanScreen() {
               onPress={start}
               title={isLesson ? 'Start the first scene' : 'Start practice'}
             />
-            <TextButton
-              onPress={() => router.push(`/placement?track=${track}` as Href)}
-              title="Not sure? Take the 5-minute check"
-            />
+            {hasPlacement(track) ? (
+              <TextButton
+                onPress={() => router.push(`/placement?track=${track}` as Href)}
+                title="Not sure? Take the 5-minute check"
+              />
+            ) : null}
           </ActionBar>
         }
         title={`How much ${language} do you know?`}
