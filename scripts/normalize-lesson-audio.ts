@@ -19,7 +19,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   closeSync,
-  mkdirSync,
   mkdtempSync,
   openSync,
   readFileSync,
@@ -199,8 +198,8 @@ async function eachKey(keys: string[], job: (key: string) => Promise<void>) {
 async function normaliseAndUpload(keys: string[], work: string) {
   for (let start = 0; start < keys.length; start += CHUNK) {
     const chunk = keys.slice(start, start + CHUNK);
-    const outDir = join(work, `chunk-${start}`);
-    mkdirSync(outDir);
+    // A new folder each time: --redo and the missing clips both start at 0 in the same run.
+    const outDir = mkdtempSync(join(work, 'chunk-'));
     await eachKey(chunk, async (key) => {
       const original = join(work, `${key}.orig.mp3`);
       writeFileSync(original, await download(`${key}.mp3`));
