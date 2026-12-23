@@ -290,6 +290,10 @@ export const japaneseA1Units21to22 = [
                 'Staff',
                 'どうして この {店|みせ} で {働|はたら}きたい です か。',
                 'Why do you want to work in this shop?',
+                {
+                  real: 'どうして こちら で {働|はたら}きたい と {思|おも}いました か。',
+                  realMeaning: 'What made you want to work here?',
+                },
               ),
               says(
                 'Sam',
@@ -319,7 +323,11 @@ export const japaneseA1Units21to22 = [
             ['サム と {申|もう}します。', 'My name is Sam. (formal)'],
             ['{自己紹介|じこしょうかい}', 'introducing yourself'],
             ['カナダ から {来|き}ました。', 'I come from Canada.'],
-            ['{音楽|おんがく} が {好|す}き です から。', 'Because I like music.'],
+            [
+              '{音楽|おんがく} が {好|す}き です から。',
+              'Because I like music.',
+              'Also: 「{好|す}き だ から です」. Both are fine.',
+            ],
             ['アルバイト', 'part-time job', 'Young people say 「バイト」.'],
             ['いつ から できます か。', 'From when can you do it?'],
           ),
@@ -430,7 +438,7 @@ export const japaneseA1Units21to22 = [
               '{大丈夫|だいじょうぶ} です。 ケンさん より {上手|じょうず} です。',
               'It’s fine. You’re better than Ken.',
             ),
-            says('Ken', '…{聞|き}こえて います。', '…I can hear you.'),
+            says('Ken', '…{聞|き}こえて います よ。', '…I can hear you.'),
           ]),
           teach(
             'Swapping skills',

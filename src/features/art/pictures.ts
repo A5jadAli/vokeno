@@ -424,6 +424,11 @@ const frames: Record<string, Picture> = {
     require('@/assets/art/ja/u01-frame.webp'),
     'Haru opens the door of an old Tokyo house',
   ),
+  // The first door is Tanaka-san's; Haru opens it in the later sessions of the unit.
+  'ja-a1-u1-door': picture(
+    require('@/assets/art/ja/s01-frame.webp'),
+    'Tanaka-san at the door of an old Tokyo house',
+  ),
   'ja-a1-u2': picture(
     require('@/assets/art/ja/u02-frame.webp'),
     'Ken and Mia at the kitchen table',

@@ -476,7 +476,7 @@ function SceneStep({ step, speech, lesson, opening }: StepProps & { step: Of<'sc
         }))}
         rate={real ? 0.92 : 0.8}
         speech={speech}
-        still={frameFor(lesson.unit.id)}
+        still={frameFor(lesson.id) ?? frameFor(lesson.unit.id)}
         timecode={opening ? '' : timecode(lesson, 'Scene')}
         title={lesson.unit.title}
         track={lesson.track}
@@ -784,7 +784,7 @@ function BuildStep({
         : null,
     );
   };
-  const still = frameFor(lesson.unit.id);
+  const still = frameFor(lesson.id) ?? frameFor(lesson.unit.id);
   return (
     <View style={styles.stack}>
       <View style={styles.wide}>

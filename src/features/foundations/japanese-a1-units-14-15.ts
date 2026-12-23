@@ -507,7 +507,7 @@ export const japaneseA1Units14to15 = [
               },
             ),
             says('Sam', 'いい です ね！ ぜひ！', 'Lovely! I’d love to!'),
-            says('Yuki', 'よかった！ じゃあ、 {十一時|じゅういちじ} に。', 'Great! Eleven, then.'),
+            says('Yuki', 'よかった！ じゃあ、 {日曜日|にちようび} に。', 'Great! Sunday it is.'),
           ]),
           rule(
             '「ませんか」 invites',
@@ -599,8 +599,8 @@ export const japaneseA1Units14to15 = [
             ),
             says(
               'Ken',
-              '{小|ちい}さい です よ。 {庭|にわ} で しましょう。',
-              'It’s small. Let’s do it in the garden.',
+              '{狭|せま}い です よ。 {庭|にわ} で しましょう。',
+              'There’s no space. Let’s do it in the garden.',
             ),
             says('Mia', '{私|わたし} は ケーキ を {作|つく}ります。', 'I’ll make the cake.'),
             says('Haru', 'バナナ ケーキ を {作|つく}りましょう！', 'Let’s make a banana cake!'),
@@ -845,7 +845,11 @@ export const japaneseA1Units14to15 = [
                 'あ、 すみません、 {十分|じゅっぷん} {遅|おく}れます！',
                 'Oh, sorry, I’ll be ten minutes late!',
               ),
-              says('Sam', '{大丈夫|だいじょうぶ} です。 {待|ま}ちます。', 'No problem. I’ll wait.'),
+              says(
+                'Sam',
+                '{大丈夫|だいじょうぶ} です。 {待|ま}って います。',
+                'No problem. I’ll be waiting.',
+              ),
             ],
           ),
           teach(
@@ -853,7 +857,11 @@ export const japaneseA1Units14to15 = [
             ['どこ で {会|あ}いましょう か。', 'Where shall we meet?'],
             ['{何時|なんじ} が いい です か。', 'What time suits you?'],
             ['{遅|おく}れます。', 'I’ll be late.'],
-            ['{待|ま}ちます', 'wait'],
+            [
+              '{待|ま}ちます',
+              'wait',
+              'To someone on the way: 「{待|ま}って います」, I’ll be here waiting.',
+            ],
             ['じゃあ、 また {明日|あした}。', 'See you tomorrow, then.'],
           ),
           build(

@@ -41,7 +41,7 @@ export const japaneseA1Units11to13 = [
             says('Ken', 'えっ、 {本当|ほんとう} です か。', 'What, really?'),
             says(
               'Tanaka-san',
-              '{昔|むかし} は ギター を {弾|ひ}きました よ。',
+              '{昔|むかし} は ギター を {弾|ひ}いて いました よ。',
               'I used to play the guitar, you know.',
             ),
           ]),
@@ -518,7 +518,7 @@ export const japaneseA1Units11to13 = [
           teach(
             'Four pairs',
             ['{大|おお}きい', 'big'],
-            ['{小|ちい}さい', 'small'],
+            ['{小|ちい}さい', 'small', 'For a cramped room people also say 「{狭|せま}い」.'],
             ['{新|あたら}しい', 'new'],
             ['{古|ふる}い', 'old (things)', 'Never for people.'],
             ['{高|たか}い', 'expensive; high'],
@@ -1065,7 +1065,10 @@ export const japaneseA1Units11to13 = [
               'いい です ね！ でも、 この ジャケット は その ジャケット より {高|たか}い です ね。',
               'Nice! But this jacket is more expensive than that one.',
             ),
-            says('Clerk', 'こちら は {新|あたら}しい です から。', 'That’s because it’s new.'),
+            says('Clerk', 'こちら は {新|あたら}しい です から。', 'That’s because it’s new.', {
+              real: 'こちら は {新作|しんさく} です ので。',
+              realMeaning: 'This one has only just come in.',
+            }),
           ]),
           rule(
             '「より」: than',
@@ -1169,7 +1172,7 @@ export const japaneseA1Units11to13 = [
                 'いらっしゃいませ。 {何|なに} か お{探|さが}し です か。',
                 'Welcome. Are you looking for something?',
               ),
-              says('Sam', 'いいえ、 {見|み}て いる だけ です。', 'No, I’m just looking.'),
+              says('Sam', 'あ、 {見|み}て いる だけ です。', 'Oh, I’m just looking.'),
               says(
                 'Sam',
                 '…すみません、 これ を {試着|しちゃく} して も いい です か。',

@@ -410,9 +410,9 @@ const cp2: Paper = {
       W('u6-open'),
     ),
     build(
-      'Your friend asks about your mornings. Say: “I don’t eat breakfast.”',
-      '{朝|あさ}ご{飯|はん} を {食|た}べません。',
-      '「{食|た}べます」 becomes 「{食|た}べません」.',
+      'Your friend asks about your mornings. Say: “Breakfast? I don’t eat it.”',
+      '{朝|あさ}ご{飯|はん} は {食|た}べません。',
+      '「{食|た}べます」 becomes 「{食|た}べません」, with 「は」 for what you don’t do.',
       { extra: ['が', '{飲|の}みません。'], ...W('u7-object') },
     ),
     choose(
@@ -473,10 +473,10 @@ const cp2: Paper = {
     choose(
       'Read his diary. How was the restaurant?',
       ['good but far away', 'good and near', 'not good'],
-      '「おいしかった です。 でも、 {遠|とお}い です。」',
+      '「おいしかった です。 でも、 {遠|とお}かった です。」',
       {
         context:
-          '{友達|ともだち} と {魚|さかな} を {食|た}べました。 おいしかった です。 でも、 {遠|とお}い です。',
+          '{友達|ともだち} と {魚|さかな} を {食|た}べました。 おいしかった です。 でも、 {遠|とお}かった です。',
         ...R('u10-how'),
       },
     ),
@@ -517,12 +517,12 @@ const cp3: Paper = {
     type(
       'Ask Mia what kind of music Haru likes.',
       [
-        'どんな {音楽|おんがく} が {好|す}き です か。',
         'ハルさん は どんな {音楽|おんがく} が {好|す}き です か。',
+        'どんな {音楽|おんがく} が {好|す}き です か。',
         'どんな {音楽|おんがく} が {好|す}き？',
       ],
-      'donna ongaku ga …',
-      '「どんな {音楽|おんがく} が {好|す}き です か」.',
+      'Haru-san wa donna …',
+      '「ハルさん は どんな {音楽|おんがく} が {好|す}き です か」. Name her: without 「ハルさん は」 you would be asking about Mia.',
       W('u11-like'),
     ),
     choose(
@@ -722,7 +722,7 @@ const cp3: Paper = {
       W('u14-count'),
     ),
     build(
-      'Invite her: “Would you like to have lunch together?”',
+      'Invite her: “Would you like to eat together?”',
       '{一緒|いっしょ} に ご{飯|はん} を {食|た}べません か。',
       '「〜ません か」 is the kind way to invite.',
       { extra: ['{食|た}べました', 'が'], ...W('u15-invite') },
@@ -856,9 +856,9 @@ const cp4: Paper = {
     speak(
       'At the pharmacy for Ken: say what’s wrong, since when, ask for medicine and ask when to take it.',
       [
-        '{友達|ともだち} は {頭|あたま} が {痛|いた}い です。',
-        '{昨日|きのう} から {熱|ねつ} が あります。',
-        '{薬|くすり} を ください。 いつ {飲|の}みます か。',
+        '{友達|ともだち} は {昨日|きのう} から {熱|ねつ} が あります。',
+        '{風邪|かぜ} の {薬|くすり} は あります か。',
+        'いつ {飲|の}みます か。',
       ],
       {
         mission: {
@@ -1153,10 +1153,10 @@ const testOne: Paper = {
     choose(
       'Read. What does Mia ask Ken to do?',
       ['buy eggs', 'make breakfast', 'call Haru'],
-      '「{卵|たまご} を {買|か}って ください」.',
+      '「{卵|たまご} を {買|か}って きて ください」: please go and get eggs.',
       {
         context:
-          'ケンさん、 {明日|あした} ケーキ を {作|つく}ります。 {仕事|しごと} の {後|あと}、 {卵|たまご} を {買|か}って ください。 ミア',
+          'ケンさん、 {明日|あした} ケーキ を {作|つく}ります。 {仕事|しごと} の {後|あと}、 {卵|たまご} を {買|か}って きて ください。 ミア',
         ...R('u17-please'),
       },
     ),
@@ -1176,7 +1176,7 @@ const testOne: Paper = {
       'You heard 「{次|つぎ} は {渋谷|しぶや}」.',
       {
         audio:
-          '{次|つぎ} は {渋谷|しぶや}、 {渋谷|しぶや} です。 {出口|でぐち} は {右|みぎ} です。',
+          '{次|つぎ} は {渋谷|しぶや}、 {渋谷|しぶや} です。 お{出口|でぐち} は {右側|みぎがわ} です。',
         ...L('u9-station'),
       },
     ),
@@ -1186,7 +1186,7 @@ const testOne: Paper = {
       'You heard 「{銀行|ぎんこう} の {前|まえ}」.',
       {
         audio:
-          '{駅|えき} は にぎやか です から、 {銀行|ぎんこう} の {前|まえ} で {会|あ}いましょう。',
+          '{駅|えき} は {人|ひと} が たくさん います から、 {銀行|ぎんこう} の {前|まえ} で {会|あ}いましょう。',
         ...L('u15-meet'),
       },
     ),

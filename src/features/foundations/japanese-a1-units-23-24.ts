@@ -130,8 +130,8 @@ export const japaneseA1Units23to24 = [
             says('Haru', 'サムさん は？', 'And Sam?'),
             says(
               'Sam',
-              '{来|き}ました けど、 {誰|だれ} も いません でした。',
-              'I came, but nobody was there.',
+              '{行|い}きました けど、 {誰|だれ} も いません でした。',
+              'I went, but nobody was there.',
             ),
             says('Haru', 'え？ どこ へ {行|い}きました か。', 'Huh? Where did you go?'),
             says('Sam', '…{渋谷|しぶや} です。', '…Shibuya.'),
@@ -244,6 +244,11 @@ export const japaneseA1Units23to24 = [
               'Haru',
               'すみません、 {明日|あした} {三時|さんじ} の {予約|よやく} です けど、 {時間|じかん} を {変|か}えて も いい です か。',
               'Hello, I have an appointment tomorrow at three. Could I change the time?',
+              {
+                real: 'すみません、 {明日|あした} の {三時|さんじ} に {予約|よやく} して いる ハル です けど、 {時間|じかん} を {変|か}えられます か。',
+                realMeaning:
+                  'Hello, this is Haru, I have an appointment tomorrow at three. Could I change the time?',
+              },
             ),
             says('Staff', 'はい。 いつ が いい です か。', 'Yes. When would suit you?', {
               real: 'かしこまりました。 いつ が よろしい です か。',
@@ -550,7 +555,7 @@ export const japaneseA1Units23to24 = [
               '{私|わたし} は カナダ から です。',
             ],
             'kanada …',
-            '「カナダ から {来|き}ました」.',
+            '「カナダ です」, or 「カナダ から {来|き}ました」.',
           ),
           choose(
             'Everyone lifts a glass. What do you call out?',
@@ -608,6 +613,10 @@ export const japaneseA1Units23to24 = [
                 'Taisho',
                 '…よし。 {今日|きょう} は {無料|むりょう} だ！',
                 '…Right. Tonight it’s free!',
+                {
+                  real: '…よし。 {今日|きょう} は おれ の おごり だ！',
+                  realMeaning: '…Right. Tonight it’s on me!',
+                },
               ),
             ],
           ),
@@ -684,6 +693,10 @@ export const japaneseA1Units23to24 = [
                 'Kenji',
                 'どうして {日本|にほん} に {来|き}ました か。',
                 'Why did you come to Japan?',
+                {
+                  real: 'どうして {日本|にほん} に {来|き}た ん です か。',
+                  realMeaning: 'What brought you to Japan?',
+                },
               ),
               says(
                 'Sam',
@@ -796,6 +809,10 @@ export const japaneseA1Units23to24 = [
                 'Sam',
                 '{大丈夫|だいじょうぶ} です よ。 どこ から {来|き}ました か。',
                 'It’s all right. Where do you come from?',
+                {
+                  real: '{大丈夫|だいじょうぶ} です よ。 どこ から {来|き}た ん です か。',
+                  realMeaning: 'It’s all right. Where have you come from?',
+                },
               ),
               says(
                 'Ravi',

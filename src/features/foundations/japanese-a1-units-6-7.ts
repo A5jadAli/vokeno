@@ -455,7 +455,7 @@ export const japaneseA1Units6to7 = [
             { context: 'まって' },
           ),
           type(
-            'A note on the door. Type what you read.',
+            'Ken is going to the shop. This is on his list, in Haru’s writing. Type what you read.',
             ['すし を ください'],
             'su-shi …',
             'A whole sentence, no small letters.',
@@ -676,9 +676,9 @@ export const japaneseA1Units6to7 = [
             ['{肉|にく}', 'meat'],
           ),
           build(
-            'Say: “I don’t eat meat.”',
-            '{肉|にく} を {食|た}べません。',
-            'You may also hear 「{肉|にく} は {食|た}べません」, which stresses meat.',
+            'They offer you grilled meat. Say: “Meat? I don’t eat it.”',
+            '{肉|にく} は {食|た}べません。',
+            '「は」 is natural in a “not” sentence: as for meat, I don’t eat it. 「{肉|にく} を {食|た}べません」 is correct too.',
             { extra: ['{食|た}べます。', 'に'] },
           ),
           type(

@@ -139,6 +139,10 @@ export const japaneseA1Units19to20 = [
               'Staff',
               '{靴|くつ} で {入|はい}らない で ください。',
               'Please don’t come in with your shoes on.',
+              {
+                real: '{靴|くつ} の まま {入|はい}らない で ください。',
+                realMeaning: 'Please don’t come in with your shoes on.',
+              },
             ),
             says('Sam', 'すみません…', 'Sorry…'),
             says('Staff', '…それ は {食|た}べない で ください！', '…Please don’t eat that!'),
@@ -284,7 +288,11 @@ export const japaneseA1Units19to20 = [
             ['{外|そと}', 'outside'],
             ['{中|なか}', 'inside'],
             ['{禁煙|きんえん} です。', 'No smoking.'],
-            ['から', 'because, since', 'Comes after the reason: 「{雨|あめ} です から」.'],
+            [
+              'から',
+              'because, since',
+              'Comes after the reason: 「{雨|あめ} です から」. Softer, and just as common: 「{雨|あめ} な ので」.',
+            ],
           ),
           choose(
             'You ask to pay by card. Staff: 「カード は ちょっと…」 What now?',
@@ -294,10 +302,10 @@ export const japaneseA1Units19to20 = [
           choose(
             'Listen. Why can’t you sit there?',
             ['It’s reserved.', 'It’s broken.', 'It’s raining.'],
-            'You heard 「{申|もう}し{訳|わけ} ありません。 この {席|せき} は {予約|よやく} が あります。」',
+            'You heard 「{申|もう}し{訳|わけ} ありません。 この {席|せき} は {予約|よやく} が {入|はい}って います。」',
             {
               audio:
-                '{申|もう}し{訳|わけ} ありません。 この {席|せき} は {予約|よやく} が あります。',
+                '{申|もう}し{訳|わけ} ありません。 この {席|せき} は {予約|よやく} が {入|はい}って います。',
             },
           ),
           build(
@@ -464,7 +472,6 @@ export const japaneseA1Units19to20 = [
             [
               '{友達|ともだち} を {呼|よ}んで も いい です。',
               '{部屋|へや} で タバコ を {吸|す}って は いけません。',
-              '{夜|よる} は {静|しず}か に して ください。',
               '{寝|ね}て います から、 {夜|よる} は {静|しず}か に して ください。',
               '{台所|だいどころ} は {十二時|じゅうにじ} まで {使|つか}って も いい です。',
             ],
@@ -518,7 +525,11 @@ export const japaneseA1Units19to20 = [
               'Because you sang. For five hours.',
             ),
             says('Ken', '{私|わたし} は {足|あし} が {痛|いた}い です。', 'My feet hurt.'),
-            says('Tanaka-san', 'ケンさん、 {踊|おど}りました か！', 'Ken, did you dance?!'),
+            says(
+              'Tanaka-san',
+              'ケンさん は {踊|おど}りました から ね。 {三時間|さんじかん}。',
+              'Because you danced, Ken. For three hours.',
+            ),
           ]),
           teach(
             'The body',
@@ -831,6 +842,11 @@ export const japaneseA1Units19to20 = [
                 'Sam',
                 'おはよう ございます、 サム です。 すみません、 {熱|ねつ} が あります から、 {今日|きょう} は {休|やす}みます。',
                 'Good morning, this is Sam. I’m sorry, I have a fever, so I’m taking today off.',
+                {
+                  real: 'おはよう ございます、 サム です。 すみません、 {熱|ねつ} が ある ので、 {今日|きょう} は {休|やす}ませて いただきます。',
+                  realMeaning:
+                    'Good morning, this is Sam. I’m sorry, I have a fever, so may I take today off?',
+                },
               ),
               says(
                 'Passerby',

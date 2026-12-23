@@ -761,7 +761,7 @@ export const japaneseA1Units16to18 = [
                 'カレー を {入|い}れて ください。 {終|お}わり です！',
                 'Put the curry in. Done!',
               ),
-              says('Sam', '…「カレー」 を {買|か}いません でした。', '…I didn’t buy the “curry”.'),
+              says('Sam', '…「カレー」 を {忘|わす}れました。', '…I forgot the “curry”.'),
             ],
             'Japanese curry comes as a block, like chocolate. Every supermarket has a whole wall of it.',
           ),
@@ -1089,7 +1089,7 @@ export const japaneseA1Units16to18 = [
             ),
             says(
               'Yuki',
-              '{知|し}って います よ。 {有名|ゆうめい} です。 どこ で {働|はたら}いて います か。',
+              '{知|し}って います よ。 {有名|ゆうめい} です ね。 どこ で {働|はたら}いて います か。',
               'I do. It’s famous. Where do you work?',
             ),
             says(
@@ -1158,10 +1158,10 @@ export const japaneseA1Units16to18 = [
           choose(
             'Listen. What does he have?',
             ['a bicycle', 'a car', 'a cat'],
-            'You heard 「{車|くるま} は {持|も}って いません。 {自転車|じてんしゃ} を {持|も}って います。」',
+            'You heard 「{車|くるま} は {持|も}って いません。 でも、 {自転車|じてんしゃ} は {持|も}って います。」',
             {
               audio:
-                '{車|くるま} は {持|も}って いません。 {自転車|じてんしゃ} を {持|も}って います。',
+                '{車|くるま} は {持|も}って いません。 でも、 {自転車|じてんしゃ} は {持|も}って います。',
             },
           ),
           kana(
@@ -1213,8 +1213,8 @@ export const japaneseA1Units16to18 = [
               says('Staff', '{少々|しょうしょう} お{待|ま}ち ください。', 'One moment, please.'),
               says(
                 'Staff',
-                'もしもし？ あります よ。 {猫|ねこ} の {写真|しゃしん} が {入|はい}って います ね。',
-                'Hello? We have it. There’s a photo of a cat inside.',
+                'お{待|ま}たせ しました。 あります よ。 {猫|ねこ} の {写真|しゃしん} が {入|はい}って います ね。',
+                'Thank you for waiting. We have it. There’s a photo of a cat inside.',
               ),
               says('Sam', 'はい！ それ です！', 'Yes! That’s it!'),
             ],

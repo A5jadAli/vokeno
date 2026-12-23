@@ -89,7 +89,7 @@ export const japaneseA1Stories: Story[] = [
             also: ['はじめまして', 'はじめまして モチ', 'こんばんは モチ'],
             words: [['〜さん', 'polite, even for a cat']],
           },
-          l('Haru', '「さん」！ モチ は うれしい です。', '“Mr Mochi”! He’s delighted.'),
+          l('Haru', '「さん」！ モチ、 よかった です ね。', '“Mr Mochi”! Lucky you, Mochi.'),
         ),
         r(
           'Please be good to me',
@@ -285,7 +285,7 @@ export const japaneseA1Stories: Story[] = [
             ],
             words: [['プリン', 'pudding']],
           },
-          l('Taisho', 'だめ だ！ ありません！', 'No! There is none!'),
+          l('Taisho', 'だめ だ！ {一|ひと}つ だけ だ！', 'No! There’s only the one!'),
         ),
       ),
       turn(
@@ -616,8 +616,8 @@ export const japaneseA1Stories: Story[] = [
         [
           l(
             'Haru',
-            'でも、 {大将|たいしょう} は {書|か}きません でした。 きれい な {字|じ} です。',
-            'But Taisho didn’t write it. It’s beautiful handwriting.',
+            'でも、 {大将|たいしょう} の {字|じ} じゃ ない です。 とても きれい です。',
+            'But it’s not Taisho’s handwriting. It’s beautiful.',
           ),
         ],
         'Mochi sits on the note. What do you say?',
@@ -795,7 +795,7 @@ export const japaneseA1Stories: Story[] = [
           },
           l(
             'Clerk',
-            'ありがとう ございます。 {木曜日|もくようび} まで です ね？',
+            'ありがとう ございます。 {木曜日|もくようび} まで に、 です ね？',
             'Thank you. You need it by Thursday, right?',
           ),
         ),
@@ -931,7 +931,7 @@ export const japaneseA1Stories: Story[] = [
           ),
           l(
             'Tanaka-san',
-            '{毎日|まいにち} {言|い}いました。 「{声|こえ} が {小|ちい}さい！」',
+            '{毎日|まいにち} {言|い}って いました。 「{声|こえ} が {小|ちい}さい！」',
             'I told him every day: “Speak up!”',
           ),
         ],

@@ -138,12 +138,12 @@ export const japaneseA1Units8to10 = [
               real: 'モチ、 どこ に いる の？',
               realMeaning: 'Mochi, where are you?',
             }),
-            says('Haru', '{私|わたし} の {部屋|へや} に いません。', 'She’s not in my room.'),
+            says('Haru', '{私|わたし} の {部屋|へや} に は いません。', 'She’s not in my room.'),
             says('Sam', '{台所|だいどころ} に います か。', 'Is she in the kitchen?'),
             says(
               'Ken',
-              '{台所|だいどころ} に いません。 でも、 {魚|さかな} も ありません。',
-              'Not in the kitchen. But the fish isn’t there either.',
+              '{台所|だいどころ} に も いません。 でも、 {魚|さかな} も ありません。',
+              'Not in the kitchen either. But the fish is gone too.',
             ),
             says(
               'Tanaka-san',
@@ -1107,7 +1107,7 @@ export const japaneseA1Units8to10 = [
           ),
           build(
             'Say: “I didn’t go to work yesterday.”',
-            '{昨日|きのう} {会社|かいしゃ} へ {行|い}きません でした。',
+            '{昨日|きのう} は {会社|かいしゃ} へ {行|い}きません でした。',
             'not go, then 「でした」.',
             { extra: ['{行|い}きました。', 'を'] },
           ),

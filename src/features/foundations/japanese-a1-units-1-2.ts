@@ -539,7 +539,7 @@ export const japaneseA1Units1to2 = [
             ['ん', 'n', 'It looks like a handwritten n.', 'にほん', 'Japan'],
           ),
           type(
-            'It is printed on a pencil. Read it, and type what you read.',
+            'It stands on a children’s map of the world. Read it, and type what you read.',
             ['にほん'],
             'Three beats: ni, ho, n.',
             '「{日本|にほん}」: Japan.',

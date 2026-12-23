@@ -426,10 +426,10 @@ export const japaneseA1Units3to5 = [
             ['と', 'to', 'A TOE with a nail in it. Ouch.', 'ひとつ', 'one'],
           ),
           type(
-            'Read the sign at the rice ball shop, and type it.',
+            'You are going to the rice ball shop. Haru has left you a note. Type what you read.',
             ['ひとつ ください'],
             'hi-to-tsu …',
-            '“One, please.” Every character on that sign is now yours.',
+            '“One, please.” Every character on that note is now yours.',
             { context: 'ひとつ ください' },
           ),
           speak(
