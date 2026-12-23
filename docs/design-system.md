@@ -126,4 +126,4 @@ Before Film (23–24 October 2026): tokens and the lint rule, colour roles and t
 
 ## What is open
 
-`src/features/launch/open.ts` decides what learners can start. Today that is German A1; everything else says "Coming soon". `EXPO_PUBLIC_VOKA_ALL_COURSES=1` opens everything for tests. Metro caches that value, so the browser suite builds with its own cache folder; never set it in a shell you publish from.
+`src/features/launch/open.ts` decides what learners can start. Today that is German A1 and Japanese A1; everything else says "Coming soon". `EXPO_PUBLIC_VOKA_ALL_COURSES=1` opens everything for tests. Metro caches that value, so the browser suite builds with its own cache folder; never set it in a shell you publish from.

@@ -322,7 +322,7 @@ export const unitCalls: UnitCall[] = [
       'Haru, a lively flatmate in her twenties who plays guitar in a band. Warm, playful, polite enough for a first meeting.',
     scene:
       'It is the learner’s first evening in the shared house in Koenji, Tokyo. Meet at the front door, exchange names, say the lines that belong to a first meeting, then go in.',
-    learnerGoal: 'Greet Haru, say their name, say it is nice to meet her, and say goodnight.',
+    learnerGoal: 'Greet Haru, introduce yourself, say it is nice to meet her, and say goodnight.',
     twist:
       'Get the learner’s name slightly wrong once and check it as a question (「…さんですか」), so they have to say no or yes. Do not ask where they are from; that comes in the next unit.',
     phrases: [
@@ -348,7 +348,7 @@ export const unitCalls: UnitCall[] = [
     scene:
       'The learner sits down at your counter. Ask how many people, take the order, serve the ramen, ask how it is, and take the money at the end.',
     learnerGoal:
-      'Say they are alone, order a ramen, ask for one more thing, say it was delicious and ask for the bill.',
+      'Say you are alone, order a ramen, ask for one more thing, say it was delicious and ask for the bill.',
     twist:
       'The first ramen they order has just run out: say ありません and let them order another. You have 味噌, 塩 and 醤油 ramen, 餃子, ビール and お水. One thing costs 900 yen.',
     phrases: [
