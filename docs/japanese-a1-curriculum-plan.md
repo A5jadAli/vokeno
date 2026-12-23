@@ -71,6 +71,6 @@ A fourth review the same day read every Japanese line of the course, the story a
 
 ## What is not proven
 
-**Voices:** all 2,081 lines were recorded on 23 December with OpenAI speech, and every clip was heard blind by two transcribers told to write hiragana only. A transcript in kanji hides a wrong reading (角 is 角 whether the voice said かど or かく), so the sounds were compared with the reading in the lesson. 142 clips were taken again, the misread ones from their kana. This checks the words, not the pitch accent or how natural they sound. The volume-matched copies are not made yet (an owner's step, `docs/content-pipeline.md`), so voices may differ a little in loudness.
+**Voices:** all 2,081 lines were recorded on 23 December with OpenAI speech, and every clip was heard blind by two transcribers told to write hiragana only. A transcript in kanji hides a wrong reading (角 is 角 whether the voice said かど or かく), so the sounds were compared with the reading in the lesson. 142 clips were taken again, the misread ones from their kana. This checks the words, not the pitch accent or how natural they sound. All of them have a volume-matched copy.
 
 No native speaker has read it yet (the native-level review above was done by Claude), and no learner has taken it. The same warning as for German: lessons alone are not enough hours for A1; the calls, the story and review have to be used too.
