@@ -6,11 +6,11 @@
 
 No level is claimed: every one is a starter set until it passes the gates in `docs/curriculum-standards-audit.md`.
 
-| Course     | Built                                                                                                                                                                                                                        | Next                                                                              |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| German A1  | 27 units, 4 checkpoints, a practice exam in two papers and a 26-episode spoken story (`docs/german-a1-review.md`, 22 December, branch `german-a1-speak`); all units meet the content standard; older A2 and B1 short lessons | Panel or native review of Units 2–27 (written by hand); unit calls for Units 2–27 |
-| Spanish A1 | Units 1–7 and Checkpoint 1; Units 6 and 7 meet the standard (Unit 7 written by the harness); older starter and A2 lessons                                                                                                    | Units 8–25 and Checkpoints 2–6, each with its unit call                           |
-| English    | Starts at A2, for people who know basic English. Three A1 units as a warm-up; 20 older A2–B2 short lessons                                                                                                                   | A2 units (London setting, `docs/english-curriculum-plan.md`)                      |
+| Course     | Built                                                                                                                                                                                              | Next                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| German A1  | 27 units, 4 checkpoints, a practice exam in two papers and a 26-episode spoken story (`docs/german-a1-review.md`, 22 December); all units meet the content standard; older A2 and B1 short lessons | Panel or native review of Units 2–27 (written by hand); unit calls for Units 2–27 |
+| Spanish A1 | Units 1–7 and Checkpoint 1; Units 6 and 7 meet the standard (Unit 7 written by the harness); older starter and A2 lessons                                                                          | Units 8–25 and Checkpoints 2–6, each with its unit call                           |
+| English    | Starts at A2, for people who know basic English. Three A1 units as a warm-up; 20 older A2–B2 short lessons                                                                                         | A2 units (London setting, `docs/english-curriculum-plan.md`)                      |
 
 Unit calls (a three-minute call with the unit's character) exist for Spanish Units 1–6 and the English warm-up. A new call reaches learners only after the owner deploys `realtime-session`.
 
@@ -45,14 +45,7 @@ The app is restyled to Design Foundation 2.0, "Film" (`docs/design-system.md`, a
 
 In this order:
 
-1. **The 1.12.0 store build.**
-   - Upgrade the nine held Expo patch packages, so `expo-doctor` and CI pass again. `expo-updates` 57.0.27 fixes an Android start-up crash.
-   - Re-check the production audit (`scripts/audit-production.mjs`), whose exceptions expired on 8 November:
-     - `node-forge` is fixed in 1.4.3;
-     - `decode-uri-component` 0.5.0 (through the `query-string` override) has a new advisory;
-     - `zod` 3.x and `braces` have no fixed release: renew those exceptions with a new date and reason.
-   - Add `react-native-svg` (the voice line as one path), `expo-video`, the ringer check for the answer chime, and the black navigation bar.
-   - Ship the redesign inside this build.
+1. **After 1.12.0** (the Film design, the Expo patches and the clean audit are in it): `react-native-svg` (the voice line as one path), `expo-video`, the ringer check for the answer chime, and the black navigation bar. Each needs a new build.
 2. **The Take** (`docs/the-take.md`), the proposed main selling point. Your recorded voice plays your part in the unit's scene, checked by what a listener understood, and your first take is kept beside your latest. The word matcher is built and tested (`src/features/take/heard.ts`). Part 1 (record and play, no server) comes next; part 2 needs a function deploy.
 3. **Learning engine:**
    - a daily review that grows with what is due (German takes up to 20 cards; Spanish and English still 8);
@@ -63,10 +56,9 @@ In this order:
 
 ## Waiting on the owner
 
-- **Push:** main was pushed on 21 November. CI stays red until item 1 of the app work is done (the Expo patches and the audit).
 - **Release and deploy:** publish the content to the preview channel (an OTA is a release), and deploy `realtime-session` for new unit calls.
 - **Studyssey website:** its Vokeno section reads the latest GitHub release and switches to the dark app, 27 scenes and the real download size by itself once a release newer than 1.11.0 is out (`web/src/lib/vokeno-release.ts` there).
-- **German A1 in Film:** look at the screens, merge `german-a1-speak`, then publish. The code, pictures and fonts can go by OTA to 1.11.0; the dark splash and dark system keyboard and dialogs (`app.json`) arrive only with the next store build. The simpler screens of 22 December are listed in `docs/design-system.md`. `speech-check` has been live since 22 December and is on in the owner's test app only; to let the app listen to learners in the story, set `EXPO_PUBLIC_VOKA_SPEECH_CHECK=1` for the build. `gpt-transcribe` cost $0.0045 a minute on 22 December, and the privacy policy must say that recordings are sent for transcription and not stored. Each line is at most 12 seconds; the limits are 30 lines a day for a guest and 100 for an account.
+- **German A1 in Film:** on main since 22 December and in the 1.12.0 build. The simpler screens of 22 December are listed in `docs/design-system.md`. `speech-check` has been live since 22 December and is on in the owner's test app only; to let the app listen to learners in the story, set `EXPO_PUBLIC_VOKA_SPEECH_CHECK=1` for the build. `gpt-transcribe` cost $0.0045 a minute on 22 December, and the privacy policy must say that recordings are sent for transcription and not stored. Each line is at most 12 seconds; the limits are 30 lines a day for a guest and 100 for an account.
 - **AI models, two dates:** OpenAI shuts down `gpt-4o-mini-tts` on **6 January 2027** and `gpt-4o-mini` on **14 January 2027** ([deprecations](https://developers.openai.com/api/docs/deprecations)).
   - `realtime-session` and `writing-feedback` were deployed on 22 December and checked from the owner's phone. They use `gpt-6-luna` first for writing feedback, level estimates and call reviews, and nothing live depends on `gpt-4o-mini` in them any more. No old model setting is stored on the server.
   - After 6 January `lesson-audio` cannot record new clips until it moves to another voice model. German A1 is fully recorded, so this stops only new or repaired units, including the content harness.
@@ -84,7 +76,7 @@ In this order:
 - **Shared main folder:** other sessions edit it at the same time. Stage only your own changes and check the commit on a clean checkout.
 - **Port 4173:** the browser suite uses it. Wait for it, never stop another session's server.
 - **Evidence before "done":** re-run the checks yourself; never trust a report, including a model's.
-- **Validate:** `npm run validate` fails on `expo-doctor` until the Expo patches land. Until then run `format:check`, `typecheck`, `lint`, `test:ci` and `test:e2e`.
+- **Validate:** `npm run validate` passes again since 1.12.0, and CI runs it with the browser tests and the audit.
 
 ## Proof so far
 

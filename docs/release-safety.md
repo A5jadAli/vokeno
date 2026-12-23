@@ -85,8 +85,4 @@ The `preview` EAS profile sets `ORG_GRADLE_PROJECT_reactNativeArchitectures=arm6
 
 ## Held versions
 
-Nine SDK 57 packages are held one patch behind, on purpose, in `expo.install.exclude` in `package.json`: `expo`, `expo-asset`, `expo-constants`, `expo-glass-effect`, `expo-linking`, `expo-notifications`, `expo-router`, `expo-splash-screen` and `expo-updates`. Expo released their patches on 5 November 2026, during the Film redesign. Most of them are native, so upgrading would change the native fingerprint. They are held so the native layer stays fixed while the redesign is built and checked; the upgrade goes into the store build that ships the redesign. The exclude keeps `expo-doctor`, and so `npm run validate`, passing while they are held.
-
-One of them matters for the release: `expo-updates` 57.0.27 fixes an Android startup crash, `Compiling JS failed: Buffer is smaller than the size stated in the file header`, caused by a truncated update asset (expo/expo#51715).
-
-Before the redesign ships, remove the exclude and upgrade all nine in the next store build, with the full checks.
+None. The nine Expo packages held during the Film redesign were upgraded for 1.12.0 on 23 December 2026, including `expo-updates` 57.0.29 with the fix for the Android start-up crash. The same change cleared the production audit: `decode-uri-component`, `node-forge` and `plist` (under `simple-plist`) are pinned to fixed versions in `overrides`, and `scripts/audit-production.mjs` has no exceptions left.

@@ -161,7 +161,7 @@ A finding is a claim, not a fact. For each blocker and major finding, open the s
 - If a reviewer is often wrong about the same thing, fix what it is shown (`renderUnit`, `knownBefore` in `scripts/content/lib.ts`) or its brief (`scripts/content/panel.ts`), not the author.
 - If a learner or a native reader finds a class of error the panel missed, add it to the role briefs and note it here.
 - Every worktree has its own packages (`cp -al`), never a link to the main folder's. With a link, builds share one cached copy of the app's route folder and can silently contain another worktree's screens (15 November: a 1.1 MB bundle where 5.6 MB was right).
-- The harness runs `format:check`, `typecheck`, `lint` and `test:ci`, not `npm run validate`: validate's first step, `expo-doctor`, fails on every branch while the Expo patch upgrades wait for the 1.12.0 store build, and a content unit changes no packages.
+- The harness runs `format:check`, `typecheck`, `lint` and `test:ci`, not `npm run validate`: validate's first step, `expo-doctor`, checks packages against Expo's servers, and a content unit changes no packages.
 
 ## By hand
 
